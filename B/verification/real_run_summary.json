@@ -1,0 +1,639 @@
+{
+  "package": "B/runs/b_offline",
+  "manifest_sha256": "8dc4f8c72ef91a53d5fe851eb8125e4bfeab99fee7f3ea3ce6b62459cd9731cf",
+  "coverage": {
+    "candidate_count": 60,
+    "status_counts": {
+      "context_unresolved": 1,
+      "fulltext_missing": 30,
+      "context_ready": 27,
+      "citation_not_found": 2
+    },
+    "independent_document_work_count": 30,
+    "parsed_document_count": 30,
+    "located_edge_count": 27
+  },
+  "per_target": {
+    "doi:10.48550/arxiv.1703.03130": 9,
+    "doi:10.48550/arxiv.2205.06983": 18
+  },
+  "documents": [
+    {
+      "document_id": "DOC_2272c8fb9f485f01e3474904df6ed5a28db7c981fb5dc538a4d06b9b65d532a1",
+      "work_id": "doi:10.48550/arxiv.2404.05961",
+      "source_url": "https://arxiv.org/pdf/2404.05961",
+      "sha256": "2272c8fb9f485f01e3474904df6ed5a28db7c981fb5dc538a4d06b9b65d532a1",
+      "page_count": 28,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_c1c4f48cbbfb977a40b7ec15714efb50da26213265a6c3ff6247ddbb7b20009e",
+      "work_id": "doi:10.1038/s41598-024-61886-7",
+      "source_url": "https://www.nature.com/articles/s41598-024-61886-7.pdf",
+      "sha256": "c1c4f48cbbfb977a40b7ec15714efb50da26213265a6c3ff6247ddbb7b20009e",
+      "page_count": 22,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+      "work_id": "doi:10.1145/3701551.3703555",
+      "source_url": "https://arxiv.org/pdf/2408.12153",
+      "sha256": "d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+      "page_count": 17,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_30cac3a4a8d40f774aba99797817d8d512fd19d14303593c31ae46f2d4feb109",
+      "work_id": "doi:10.48550/arxiv.2405.12211",
+      "source_url": "https://arxiv.org/pdf/2405.12211",
+      "sha256": "30cac3a4a8d40f774aba99797817d8d512fd19d14303593c31ae46f2d4feb109",
+      "page_count": 29,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_97a70af848b3f2e1df79ee83901cdc331740673e21c93a84930faacfe070ce7b",
+      "work_id": "arxiv:2610.31932",
+      "source_url": "https://arxiv.org/pdf/2610.31932",
+      "sha256": "97a70af848b3f2e1df79ee83901cdc331740673e21c93a84930faacfe070ce7b",
+      "page_count": 9,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_ce0a512b658039a4f7bda6fd66f2accacdef39bf48e4f9037e3e0e1d96872efa",
+      "work_id": "arxiv:2611.04216",
+      "source_url": "https://arxiv.org/pdf/2611.04216",
+      "sha256": "ce0a512b658039a4f7bda6fd66f2accacdef39bf48e4f9037e3e0e1d96872efa",
+      "page_count": 13,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_9447a062146e39de00f36817f2d209e4cb68d1131aea11990b931fdadfec2231",
+      "work_id": "arxiv:2611.11862",
+      "source_url": "https://arxiv.org/pdf/2611.11862",
+      "sha256": "9447a062146e39de00f36817f2d209e4cb68d1131aea11990b931fdadfec2231",
+      "page_count": 38,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+      "work_id": "arxiv:2611.18088",
+      "source_url": "https://arxiv.org/pdf/2611.18088",
+      "sha256": "caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+      "page_count": 41,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_6ddca386951f1ab859d64fb83fa8d6a6c1c4467f06e08bb5c93fc3b9a5e77af8",
+      "work_id": "doi:10.48550/arxiv.2601.06932",
+      "source_url": "https://arxiv.org/pdf/2601.06932",
+      "sha256": "6ddca386951f1ab859d64fb83fa8d6a6c1c4467f06e08bb5c93fc3b9a5e77af8",
+      "page_count": 25,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_4486d4fe36370a7f85d3bf13d83ef50687abec7a87e40a168f09f8388b01d228",
+      "work_id": "doi:10.48550/arxiv.2509.05385",
+      "source_url": "https://arxiv.org/pdf/2509.05385",
+      "sha256": "4486d4fe36370a7f85d3bf13d83ef50687abec7a87e40a168f09f8388b01d228",
+      "page_count": 11,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_d0cf9fbb579b1c9805c54989367dd1cc8bb959537bb3e2eff088bf33d8876cfe",
+      "work_id": "doi:10.1016/j.jss.2026.113001",
+      "source_url": "https://arxiv.org/pdf/2604.24028",
+      "sha256": "d0cf9fbb579b1c9805c54989367dd1cc8bb959537bb3e2eff088bf33d8876cfe",
+      "page_count": 52,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_5cdc69d8a7fbd9013efa221aeb9f8f917d43b9790d02a173635455e69403e28c",
+      "work_id": "doi:10.48550/arxiv.2305.03111",
+      "source_url": "http://arxiv.org/pdf/2305.03111",
+      "sha256": "5cdc69d8a7fbd9013efa221aeb9f8f917d43b9790d02a173635455e69403e28c",
+      "page_count": 28,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_ceee8729821dcd776c559baff20f6f1af0e1c0372fef895024b52d9ef76db283",
+      "work_id": "doi:10.48550/arxiv.2304.11015",
+      "source_url": "http://arxiv.org/pdf/2304.11015",
+      "sha256": "ceee8729821dcd776c559baff20f6f1af0e1c0372fef895024b52d9ef76db283",
+      "page_count": 34,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_d11c0b10d6eb706f93ec262b00a27b40d36fb4f9bb3f8a061d574a418fe39887",
+      "work_id": "doi:10.48550/arxiv.2308.15363",
+      "source_url": "https://arxiv.org/pdf/2308.15363",
+      "sha256": "d11c0b10d6eb706f93ec262b00a27b40d36fb4f9bb3f8a061d574a418fe39887",
+      "page_count": 22,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_8a6c0a67fe20ebefb8a25e504cfb6d42436b25f88793fd1e2e07e2d1cb29653b",
+      "work_id": "doi:10.48550/arxiv.2305.09645",
+      "source_url": "http://arxiv.org/pdf/2305.09645",
+      "sha256": "8a6c0a67fe20ebefb8a25e504cfb6d42436b25f88793fd1e2e07e2d1cb29653b",
+      "page_count": 15,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_0103be09f523b09c1a76351829f8bf33f9b27e761482e65ca2b6b8fc521f57f4",
+      "work_id": "doi:10.48550/arxiv.2302.05965",
+      "source_url": "http://arxiv.org/pdf/2302.05965",
+      "sha256": "0103be09f523b09c1a76351829f8bf33f9b27e761482e65ca2b6b8fc521f57f4",
+      "page_count": 9,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_9f7535fae850deaedbb0215e28f82c66cbca2305c3006ea42f3bdb41a52290ee",
+      "work_id": "doi:10.48550/arxiv.2302.08468",
+      "source_url": "https://arxiv.org/pdf/2302.08468",
+      "sha256": "9f7535fae850deaedbb0215e28f82c66cbca2305c3006ea42f3bdb41a52290ee",
+      "page_count": 23,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_6013e706475b22826b1793e5471fcd5af4c33097f2e885f5e1db38d0300a1a79",
+      "work_id": "doi:10.48550/arxiv.2405.16755",
+      "source_url": "https://arxiv.org/pdf/2405.16755",
+      "sha256": "6013e706475b22826b1793e5471fcd5af4c33097f2e885f5e1db38d0300a1a79",
+      "page_count": 41,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_db79ddf4411915f6c129f4a707b8476912c1585734698688584ffdac8f64d11d",
+      "work_id": "doi:10.48550/arxiv.2303.13547",
+      "source_url": "http://arxiv.org/pdf/2303.13547",
+      "sha256": "db79ddf4411915f6c129f4a707b8476912c1585734698688584ffdac8f64d11d",
+      "page_count": 7,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_d41ef23656bb388829ab567ee3bc1b74e75732fda720483d075f23c6406bd084",
+      "work_id": "doi:10.48550/arxiv.2301.07507",
+      "source_url": "http://arxiv.org/pdf/2301.07507",
+      "sha256": "d41ef23656bb388829ab567ee3bc1b74e75732fda720483d075f23c6406bd084",
+      "page_count": 10,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_bdcc0b622384cc15f1baf180bd53805733fa32ec3e3491100afc080fc1d13387",
+      "work_id": "doi:10.1145/3737873",
+      "source_url": "https://arxiv.org/pdf/2407.15186",
+      "sha256": "bdcc0b622384cc15f1baf180bd53805733fa32ec3e3491100afc080fc1d13387",
+      "page_count": 36,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "work_id": "doi:10.1038/s41598-026-39128-9",
+      "source_url": "https://www.nature.com/articles/s41598-026-39128-9_reference.pdf",
+      "sha256": "7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "page_count": 31,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_50e90c82d7e72325c9582c409c4f2a8ff00c5d6d5787775ff8381f26226725ce",
+      "work_id": "doi:10.1145/3786640",
+      "source_url": "https://arxiv.org/pdf/2602.12064",
+      "sha256": "50e90c82d7e72325c9582c409c4f2a8ff00c5d6d5787775ff8381f26226725ce",
+      "page_count": 15,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_fffa418b1ef8d3f1d5dbab42a5a6e2b5744343daf3f712392e5178ae17e1e938",
+      "work_id": "doi:10.48550/arxiv.2305.16265",
+      "source_url": "https://arxiv.org/pdf/2305.16265",
+      "sha256": "fffa418b1ef8d3f1d5dbab42a5a6e2b5744343daf3f712392e5178ae17e1e938",
+      "page_count": 8,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "work_id": "doi:10.18653/v1/2023.findings-emnlp.48",
+      "source_url": "https://aclanthology.org/2023.findings-emnlp.48.pdf",
+      "sha256": "ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_count": 10,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+      "work_id": "doi:10.48550/arxiv.2307.05074",
+      "source_url": "https://arxiv.org/pdf/2307.05074",
+      "sha256": "5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+      "page_count": 16,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_ac62e953663309d15ec2e446434fd774b0ad8ae94350d97f6818ff06fb301a4f",
+      "work_id": "doi:10.48550/arxiv.2407.14568",
+      "source_url": "https://arxiv.org/pdf/2407.14568",
+      "sha256": "ac62e953663309d15ec2e446434fd774b0ad8ae94350d97f6818ff06fb301a4f",
+      "page_count": 13,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_c6e956032ef596e6d3bfc9f90764621774b8d3ee97b1d4122b9d506a99ee957c",
+      "work_id": "doi:10.48550/arxiv.2512.22744",
+      "source_url": "https://arxiv.org/pdf/2512.22744",
+      "sha256": "c6e956032ef596e6d3bfc9f90764621774b8d3ee97b1d4122b9d506a99ee957c",
+      "page_count": 35,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_abf0f5eb78d7bfe94105e38ccc29fb81c18e130431acdc4a57761cea7842851f",
+      "work_id": "doi:10.48550/arxiv.2606.01246",
+      "source_url": "https://arxiv.org/pdf/2606.01246",
+      "sha256": "abf0f5eb78d7bfe94105e38ccc29fb81c18e130431acdc4a57761cea7842851f",
+      "page_count": 25,
+      "parse_status": "parsed"
+    },
+    {
+      "document_id": "DOC_1fa15b8d694b003f7e33a75c2f0224effda3dd7f0b7f519257f65fc84b987444",
+      "work_id": "doi:10.48550/arxiv.2502.11022",
+      "source_url": "https://arxiv.org/pdf/2502.11022",
+      "sha256": "1fa15b8d694b003f7e33a75c2f0224effda3dd7f0b7f519257f65fc84b987444",
+      "page_count": 27,
+      "parse_status": "parsed"
+    }
+  ],
+  "review_queue": [
+    {
+      "context_id": "CTX_85efb2c45cddba91501ea67c",
+      "document_id": "DOC_c1c4f48cbbfb977a40b7ec15714efb50da26213265a6c3ff6247ddbb7b20009e",
+      "page_start": 4,
+      "page_end": 4,
+      "quote": "Attention mechanisms have gained traction in deep learning(DL) models addressing ABSA sub-components, recognized for their effectiveness in semantically linking aspects with contextual words.In addressing aspect-based sentiment classification, Liu et al. identified a gap in current neural attention models, which tend to highlight sentiment words without adequately linking them to the relevant aspects within a sentence.This shortcoming becomes particularly evident in sentences with multiple aspects and complex structures.They introduced a novel attention-based model that incorporates dual mechanisms: a sentence-level attention for global aspect relevance, and a context-level attention that accounts for the sequence and interrelation of words.Their empirical results showed that this dual mechanism approach significantly improves performance over existing models 60 .Lin et al. advanced the interpretability of sentence embeddings by leveraging a self-attention mechanism.Their novel approach represents embeddings as 2-D matrices, allowing each row to focus on distinct segments of a sentence.This not only enhances the model's performance on tasks such as author profiling, sentiment classification, and textual entailment, but also provides an intuitive method for visualizing the parts of the sentence that contribute to the embedding's formation 61 .Chen et al. explored the integration of Graph Convolutional Networks (GCN) with co-attention mechanisms to enhance aspect-based sentiment analysis (ABSA).Their model effectively utilizes both semantic and syntactic information to filter out irrelevant context, demonstrating significant improvements in identifying the sentiment polarity of specific aspects within sentences 62 .Wang et al. targeted the challenge of discerning sentiment polarity towards specific aspects in text, a task complicated by the subtleties of language and the presence of multiple aspects within a single sentence.Their solution involves a novel encoding of syntactic information into a unified aspect-oriented dependency tree structure.By deploying a relational graph attention network (R-GAT) that operates on this refined tree structure, their method more accurately identifies connections between aspects and opinion words, leading to notable improvements in sentiment analysis performance on prominent datasets 63 .",
+      "human_review_status": "passed",
+      "reviewer": "刘怡博",
+      "review_notes": "正文一致，页码正确，参考文献对应正确。",
+      "review_id": "REV_27bb21d3996863709a353863"
+    },
+    {
+      "context_id": "CTX_734a6badf4a283795824be58",
+      "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+      "page_start": 5,
+      "page_end": 5,
+      "quote": "the user interests, the user's behavior history is non-stationary, and its vague information used directly to guide the diffusion model denoising can impair the final recommendation effect.Therefore, we propose for the first time to use a multi-interest model [2,14] as our GEM, which can extract the user's relatively stationary interests through rules designed for specific tasks, powerful dynamic routing [22] or self-attentive [18] mechanisms, providing clearer information during the reversing process.Moreover, existing models only train on the diffusion module, leading to unstable representation learning of items and difficulty in converging to an optimal effect.This is because the guidance extracted by the GEM does not fit well with the user due to a lack of training.Therefore, we propose a guidance loss that is unrelated to diffusion module and solely trains the GEM module, which can make the learning of item representation more stable and the extracted guidance more precise.",
+      "human_review_status": "accepted_with_notes",
+      "reviewer": "刘怡博",
+      "review_notes": "quote比原文引用多了一整段，但是基本没有影响，页码正确，参考文献对应正确。",
+      "review_id": "REV_fb1c251182c0ef98ef5da1d6"
+    },
+    {
+      "context_id": "CTX_f68fd163d80607d0910171a3",
+      "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+      "page_start": 6,
+      "page_end": 6,
+      "quote": "which extracts the latest K-sub sequence g u ∈ R K×d , where F denotes the encoding function, and d is the size of embedding.Model-based GEM, following the prior works [18,2], we apply the self-attentive mechanism to our guidance extraction module.The original user behavior sequence S u is first encoded by F as H u = F(S u ).The self-attentive method extracts the attention weights A ∈ R N ×K using a two-layer MLP with Tanh hidden activation as",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_e8ea38c0cea304d9d6add534",
+      "document_id": "DOC_30cac3a4a8d40f774aba99797817d8d512fd19d14303593c31ae46f2d4feb109",
+      "page_start": 25,
+      "page_end": 25,
+      "quote": "Self-attention (Lin et al., 2017;Vaswani et al., 2017) is attention mechanism that allows the model to relate to different parts of the same input.In images, self-attention, considers pixel location in feature maps to calculate similar correlation, for a given image.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_1a1f80513d00c3c7deff8130",
+      "document_id": "DOC_97a70af848b3f2e1df79ee83901cdc331740673e21c93a84930faacfe070ce7b",
+      "page_start": 1,
+      "page_end": 2,
+      "quote": "Multi-stage ranking pipelines balance retrieval efficiency and effectiveness by combining an efficient first-stage retriever (e.g., BM25 [19], bi-encoder [9]) with a more effective but less efficient re-ranker (e.g.cross-encoder [15]).Recent neural retrieval models offer more favorable efficiency-effectiveness trade-offs.Late-interaction models such as Col-BERT [10] pre-compute document token representations and rely on specialized indexes such as PLAID [21] for efficient (but space-intensive) storage, candidate generation, and retrieval.This makes them well-suited as end-to-end retrieval systems.However, they still tend to be less effective than cross-encoders [20].This leaves a gap between the expressive but costly scoring of cross-encoders and the efficient but more constrained interactions of late-interaction models.Several architectures have explored intermediate designs between independently encoded retrieval models and fully joint cross-encoders.Mid-fusion approaches such as PreTTR [13] and MORES [7] process queries and documents separately in early layers and jointly in later ones.Starting from a cross-encoder, MICE [26] follows this direction and aims to improve efficiency while largely retaining effectiveness by (1) removing superfluous interactions from the costly self-attention mechanism [12], and (2) enabling the pre-computation of document representations.It is composed of two parts: the contextualization layers, where document and query representations are contextualized independently, and the interaction layers, where frozen document representations interact with the query to detect matching signals.By doing so, it preserves richer interactions than MaxSim while reducing inference-time computation further than mid-fusion approaches by limiting those interactions.More recently, the \"Fast But Not Late\" KaLM-Reranker [32] similarly pre-computes document-side representations before introducing query-document interactions at scoring time, but within an encoder-decoder architecture [31], thus less suited for the IR task than an encoder-only [30].",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_c807105d57ea0c0be6601783",
+      "document_id": "DOC_ce0a512b658039a4f7bda6fd66f2accacdef39bf48e4f9037e3e0e1d96872efa",
+      "page_start": 1,
+      "page_end": 1,
+      "quote": "Transformers [34] have become a central paradigm in visual representation learning, with self-attention [24] serving as a key mechanism for capturing long-range dependencies.Since the advent of Vision Transformers (ViTs) [10,33], self-attention has delivered strong performance across image classification [33,38], object detection [3,22], segmentation [4,43], and multi-modal tasks [30], highlighting the value of global context in modern vision pipelines.However, self-attention scales quadratically with token length, which limits applicability to high-resolution images.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_d18aa725c31fbaf6b23a022b",
+      "document_id": "DOC_9447a062146e39de00f36817f2d209e4cb68d1131aea11990b931fdadfec2231",
+      "page_start": 21,
+      "page_end": 21,
+      "quote": "Related to the grokking experiments in this paper, a smaller body of prior work explores methods that directly regularize attention patterns (Xu et al., 2015;Lin et al., 2017;Attanasio et al., 2022).",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_51ce4f7993f9d41d3f038cf6",
+      "document_id": "DOC_caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+      "page_start": 1,
+      "page_end": 2,
+      "quote": "Transformer architectures [78] underpin modern artificial intelligence, achieving strong performance in natural language processing [18,17,6,8,57,65], computer vision [21,66,62,47,1], general machine learning [71,38,54,45], and reinforcement learning [34,12].Their success is driven by large-scale pretraining, enabling effective transfer to downstream tasks [64,19,63,74].By replacing recurrence and convolution with self-attention, Transformers model global token interactions and capture long-range dependencies, yielding rich contextual representations [46,79,16,73,52,55,60].As a result, Transformers form the core architecture of large language models.Despite their empirical success, a rigorous theoretical understanding of their internal representations remains limited, an issue that becomes increasingly critical as these models continue to scale.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_4961dd09bfd48f00ca0f788d",
+      "document_id": "DOC_caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+      "page_start": 39,
+      "page_end": 39,
+      "quote": "thanks to (47).By Lemma G.1, we obtain (46).Next we show that for all δ > 0 sufficiently small and for all T > 0 large, there exists t = t(δ, T ) > 0 such that |x(t) -α| < δ and |x ′ (t)| < δ.If this is true, then we can find a sequence τ n → ∞ such that x(τ n ) → α and x ′ (τ n ) → 0. Passing τ n → ∞ in (45), we have A(α) = 0. To this end, we consider two cases: Subcase 1: There exists T > T δ such that x(t) ≤ α + δ for all t ≥ T .In this case, we have t ∈ [T, T + 2] such that x(T + 2) -x(T ) = 2x ′ (t).Hence",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_d4d86b5ba6ebe5ede7a66629",
+      "document_id": "DOC_4486d4fe36370a7f85d3bf13d83ef50687abec7a87e40a168f09f8388b01d228",
+      "page_start": 3,
+      "page_end": 3,
+      "quote": "Embedding Similarity.Embedding Similarity (Lin et al. 2017) ES measures the semantic similarity between the predicted answer and the ground truth answer.Let u pred , v true denote the embedding vectors of the predicted and ground truth answers, respectively.The formula is,",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_d5bc856a46d08fb2f84dc38d",
+      "document_id": "DOC_d0cf9fbb579b1c9805c54989367dd1cc8bb959537bb3e2eff088bf33d8876cfe",
+      "page_start": 40,
+      "page_end": 40,
+      "quote": "Robustness to irrelevant input variations has been closely linked to a model's ability to focus on task-relevant features rather than superficial signals (Goodfellow et al., 2015).Attention-based architectures are particularly effective in this regard, as they explicitly assign different importance weights to input elements and suppress noisy or uninformative components (Vaswani et al., 2017;Lin et al., 2017).So the approach proposed by Sun et al., which incorporates attention mechanisms, demonstrates moderate performance and relatively stable degradation trends.Moreover, VPFinder consistently maintains high performance across all noise ratios, showing minimal degradation even under heavy noise injection.This stability suggests that VPFinder is more effective at suppressing irrelevant information and focusing on vulnerability-related features.The results provide strong evidence that VPFinder 's attention-based design offers superior robustness to noise compared to existing methods, thereby positively answering RQ5.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_660ba1a3363635f6c2789d87",
+      "document_id": "DOC_5cdc69d8a7fbd9013efa221aeb9f8f917d43b9790d02a173635455e69403e28c",
+      "page_start": 28,
+      "page_end": 28,
+      "quote": "The fundamental principle of a cross-domain text-to-SQL parser involves the construction of an encoder to learn representations of questions and schemas, followed by a decoder to generate SQLs [37].For example, IRNET [12] designs an encoder consisting of attention-based Bi-LSTM for learning question and schema representations, and a decoder to predict SQLs based on the encoded intermediate representations.RATSQL [43], SDSQL [17], LGESQL [5], and S 2 SQL [18], Proton [44] enhance the representation learning of natural language questions and database schema via relational graph neural network.R 2 SQL [16], SCORE [54], and STAR [4] enhance contextual learning for conversational text-to-SQL tasks.Later, sequence-to-sequence pre-trained language models (PLMs) such as T5 [38] become popular in text-to-SQL tasks due to their portability and capability of generation across different datasets.These models achieve impressive results by finetuning with minimal effort.Furthermore, RASAT [36] enhances T5's structural information encoding via schema alignment into the encoder, while Graphix [27] equips T5 with multi-hop reasoning to achieve state-of-the-art results on complicated cross-domain text-to-SQL tasks.In recent years, LLMs such as ChatGPT [33], Palm [8], OPT [56], have attracted considerable attention due to their powerful zero-shot reasoning and domain generalization capabilities.ChatGPT can perform exceptionally well on semantic parsing tasks, including text-to-SQL tasks, with minimal input data.In fact, in the BIRD project, ChatGPT even performs more impressively than initially expected.",
+      "human_review_status": "accepted_with_notes",
+      "reviewer": "刘怡博",
+      "review_notes": "正文一致，页码正确，参考文献对应正确。特殊字符，如S²的上标2会显示成为S_2。",
+      "review_id": "REV_bb60162635349152a4ef9401"
+    },
+    {
+      "context_id": "CTX_e3d29607daeb71016add118b",
+      "document_id": "DOC_ceee8729821dcd776c559baff20f6f1af0e1c0372fef895024b52d9ef76db283",
+      "page_start": 7,
+      "page_end": 7,
+      "quote": "Graphix-3B+PICARD (DB content used) [Li et al., 2023b] 77.6 74 SHiP+PICARD (DB content used) [Zhao et al., 2022] 76.6 73.1 N-best Rerankers + PICARD (DB content used) [Zeng et al., 2022] 75.9 72.2 RASAT+PICARD (DB content used) [Qi et al., 2022] 75.5 70.9",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_a57e534a5802139bdda51474",
+      "document_id": "DOC_d11c0b10d6eb706f93ec262b00a27b40d36fb4f9bb3f8a061d574a418fe39887",
+      "page_start": 2,
+      "page_end": 2,
+      "quote": "Extensive studies of Text-to-SQL have been conducted in both database and natural language processing communities.Some early studies tackle Text-to-SQL task with pre-defined rules or query enumeration [4,40,44], or treat it as a sequence-to-sequence task, focusing on training machine learning models with an encoderdecoder architecture [6,36,38].With rapid advancement of deep learning, numerous techniques are applied to help Text-to-SQL task, such as attention mechanism [27], graph representation [17,23,38,51,55,60], syntax parsing [15,22,43,52], etc.One of the most representative is BERT [11], which has been widely used in Text-to-SQL and achieved SOTA performances at that time [5,56].Besides, to narrow the gap between Text-to-SQL research and its real-world deployment, numerous large-scale benchmark datasets have been released, including WikiSQL [62], Spider [57], KaggleDBQA [21], BIRD [24] etc.With these great efforts, the research communities have made impressive progress in Text-to-SQL.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_0f50474a14596a45f237e8ef",
+      "document_id": "DOC_8a6c0a67fe20ebefb8a25e504cfb6d42436b25f88793fd1e2e07e2d1cb29653b",
+      "page_start": 6,
+      "page_end": 7,
+      "quote": "We compare our method with competitive fulldata supervised-tuning baselines tailored to these tasks.Specifically, our method is a general iterative reading-then-reasoning (IRR) framework that can be used for different LLMs.And we test our IRR with two different LLMs, i.e., Davinci-003 (textdavinci-003 (Ouyang et al., 2022b)) and Chat-GPT (i.e., gpt-3.5-turbofoot_1), under zero-shot and few-shot settingsfoot_2 .Considering the evolution of the closed large language model, e.g., ChatGPT, we have further conducted supplementary experiments on three datasets (i.e., WebQSP, WTQ, and Spider) using the latest August version of ChatGPT.The results are presented in Appendix A. For KGQA, we select KV-Mem (Miller et al., 2016), GragtNet (Sun et al., 2018), EmbedKGQA (Saxena et al., 2020), NSM (He et al., 2021), and UniKGQA (Jiang et al., 2023).For TableQA, we select MAPO (Liang et al., 2018), TAPAS (Herzig et al., 2020;Eisenschlos et al., 2020), UnifiedSKG (T5-3B) (Xie et al., 2022), TAPEX (Liu et al., 2022), and DATER (Ye et al., 2023).For Text-to-SQL, we select RAT-SQL+BERT Large (Wang et al., 2020), TKK-Large (Gao et al., 2022a), T5-3B+PICARD (Raffel et al., 2020), RASAT+PICARD (Qi et al., 2022), and RESDSQL-3B+NatSQL (Li et al., 2023a).",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_ca5e46debb707ce1156e586d",
+      "document_id": "DOC_0103be09f523b09c1a76351829f8bf33f9b27e761482e65ca2b6b8fc521f57f4",
+      "page_start": 6,
+      "page_end": 6,
+      "quote": "T5-3B (Scholak, Schucher, and Bahdanau 2021) 71.5 74.4 68.0 70.1 T5-3B + PICARD (Scholak, Schucher, and Bahdanau 2021) 75.5 79.3 71.9 75.1 RASAT + PICARD (Qi et al. 2022) 75.3 80.5 70.9 75.5",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_1f462ba8ef74cb3fc4d3fff5",
+      "document_id": "DOC_6013e706475b22826b1793e5471fcd5af4c33097f2e885f5e1db38d0300a1a79",
+      "page_start": 3,
+      "page_end": 3,
+      "quote": "Generating accurate SQL queries from natural language questions, known as text-to-SQL, is an active research area in NLP and database fields.Initial progress involved custom templates (Zelle and Mooney, 1996), requiring significant manual effort.More recent approaches leverage transformer-based, sequence-to-sequence models (Vaswani et al., 2017;Sutskever et al., 2014), which are well-suited for tasks involving sequence generation, including text-to-SQL (Qin et al., 2022).Initial sequence-to-sequence models, such as IRNet (Guo et al., 2019), used bidirectional LSTM architectures with self-attention for encoding queries and database schemas.To better integrate schema information, models like RAT-SQL (Wang et al., 2019) and RASAT (Qi et al., 2022) incorporated relation-aware self-attention, while SADGA (Cai et al., 2021) and LGESQL (Cao et al., 2021) employed graph neural networks for schema-query relationships.Despite these advancements, sequence-tosequence models still fall short of human-level performance, with none achieving over 80% execution accuracy on the Spider hold-out test set (Yu et al., 2018).",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_38ff2f11e587a8765b9dc891",
+      "document_id": "DOC_db79ddf4411915f6c129f4a707b8476912c1585734698688584ffdac8f64d11d",
+      "page_start": 2,
+      "page_end": 3,
+      "quote": "(3) Spider-DK (Gan et al., 2021b) Baselines.Due to our exclusive reliance on execution-based evaluation, we did not employ baselines such as RatSQL (Wang et al., 2019) and LGESQL (Cao et al., 2021), which generate only SQL skeletons without generating values.Instead, we primarily utilized three baselines: (1) PICARD (Scholak et al., 2021) is a method for constraining auto-regressive decoders of language models through incremental parsing.(2) RASAT (Qi et al., 2022) introduces relation-aware selfattention into transformer models and also utilizes constrained auto-regressive decoders.(3) RESD-SQL (Li et al., 2023) proposes a ranking-enhanced encoding and skeleton-aware decoding framework to decouple the schema linking and the skeleton parsing.Among those, PICARD and RASAT are based on T5-3B (Raffel et al., 2020) model.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_0a1b9792290adc44a621a7ef",
+      "document_id": "DOC_db79ddf4411915f6c129f4a707b8476912c1585734698688584ffdac8f64d11d",
+      "page_start": 6,
+      "page_end": 6,
+      "quote": "Currently, several methods have been attempted to explore the improvement of large-scale language models for Text-to-SQL models.The PICARD (Scholak et al., 2021) and RASAT (Qi et al., 2022) utilize the T5-3B model, but still require the training data for fine-tuning.Rajkumar et al. (2022) investigated the Text-to-SQL capabilities of the GPT3 model in a zero-shot setting.Cheng et al. (2022) proposed the BINDER model based on the GPT3 codex, which has similar Text-to-SQL generation capabilities with the need for in-context exemplar annotations.However, these works do not provide a comprehensive evaluation of Textto-SQL and are limited to a few datasets without other robustness settings.In this work, we are the first to evaluate the comprehensive Text-to-SQL capabilities of ChatGPT.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_8a9c94ff3bb1b75bceb49abe",
+      "document_id": "DOC_d41ef23656bb388829ab567ee3bc1b74e75732fda720483d075f23c6406bd084",
+      "page_start": 7,
+      "page_end": 7,
+      "quote": "Recently, the text-to-text PLM T5 has been proven effectiveness in text-to-SQL (Shaw et al. 2021;Qin et al. 2022c).Besides, (Scholak, Schucher, and Bahdanau 2021) designs a constrained decoding process, namely PICARD, to detect and refuse erroneous tokens during the beam-search phase.Xie et al. (2022) further injects the knowledge from other structural knowledge grounding tasks into T5 with multitask to boost performance on text-to-SQL.Despite effectiveness, these methods still struggle to generate SQLs in the more challenging and complex scenarios without explicit and implicit structural information.However, GRAPHIX-T5 can overcome this issue by an argument of graph representation learning in the encoder.Concurrently, RASAT (Qi et al. 2022) also attempts to provide T5 with the structural information by adding edge embedding into the multi-head selfattention, while we keep the pre-trained transformers complete in order to benefit the most from prior semantic knowledge, which leads to better performance.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_acf34fff7bef0a16edcf8c6f",
+      "document_id": "DOC_bdcc0b622384cc15f1baf180bd53805733fa32ec3e3491100afc080fc1d13387",
+      "page_start": 5,
+      "page_end": 5,
+      "quote": "• Enhanced Performance: Figure 2 illustrates the progression of mainstreaming approaches within the Text-to-SQL domain, as indicated by the Execution Accuracy in the SPIDER test dataset [129].As we can see, LLM-based methods have significantly improved the SOTA performance, demonstrating the remarkable capabilities of LLM-based methods.The listed references [25,34,35,58,62,75,85,87,92,93] support this observation.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_76e28f2edfd9b49434f88c8d",
+      "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "page_start": 2,
+      "page_end": 2,
+      "quote": "Building on this formulation, prior Text2SQL research has progressed from sequence-to-sequence encoder-decoder models to structure-aware decoding and schema-centric representations.Early encoder-decoder approaches jointly encoded questions and schema tokens (tables and columns), often enhanced by schema linking features, and then generated SQL with attention and copy mechanisms 8,9 .Grammar-constrained decoding enforced syntactic validity through production rules, though sometimes at the cost of flexibility 10 .Relation-aware encoders, exemplified by RAT-SQL, modeled tables, columns, and foreign-key relations as structured graphs to strengthen question-schema grounding and improve compositional generalization 11 .These structure-aware ideas have further inspired broader semantic parsing efforts, including mapping natural language to graph query languages such as Cypher via heterogeneous graph representations 12 , and integrating relational structures with graph neural networks for multilingual and conversational parsing settings 13 .Other complementary directions include using intermediate sketches to simplify decoding, applying beam search with heuristic pruning, and introducing post-processing modules to fix type mismatches or syntactic errors 3,4 .",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_69c5ef135c620870cebd47de",
+      "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "page_start": 4,
+      "page_end": 4,
+      "quote": "introduced to highlight relevant parts of the input during decoding, improving alignment between natural language and schema elements 37,38 .These models usually encode the question together with a serialized version of the database schema and then decode the SQL token by token, often with copy mechanisms to help insert the correct tables and columns.Building on this foundation, subsequent research emphasized more effective use of contextual signals to improve schema linking and column selection.Some methods introduced specialized schema encoders or graph-based representations to capture table-column relationships and foreign-key dependencies, thereby providing richer context for the decoder 10,11 .Others explored intermediate sketch representations or type constraints to guide decoding toward more plausible SQL structures 4,39 .Editing-based methods treat SQL generation as iterative modifications of an existing SQL, enabling better handling of context in multi-turn or follow-up scenarios where previous interactions influence the current SQL [40][41][42][43][44] .RESDSQL 45 decouples schema linking from SQL decoding, treating the identification of relevant tables and columns as a separate step before generation.This separation helps reduce interference during decoding, but the linking step largely relies on simplified relevance estimation between the question and schema items.As a result, it often ignores important semantic details in the question, which can introduce irrelevant tables or columns and miss critical ones needed for accurate SQL generation.Although these approaches often rely on coarse contextual signals and may include irrelevant or omit critical schema items, they nonetheless establish a solid foundation for Text2SQL by demonstrating the effectiveness of joint question-schema encoding.This shows the need for finer-grained, question-aware schema representations that link questions to the right tables and columns for SQL generation.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_e8bfd97596917624c4dadd13",
+      "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "page_start": 5,
+      "page_end": 5,
+      "quote": "Beyond general-purpose applications, domain-specific adaptations have emerged to address specialized requirements: innovative approaches have been developed for financial industry applications by incorporating Python-based processing with large language models 19 , while spatial database SQL has been enhanced through GPT-based methods that integrate geographic and spatial knowledge directly into prompts, requiring only minimal training examples 20 .Similarly, efforts to adapt and evaluate LLMs for low-resource languages have led to the creation of new benchmarks, such as TURSpider for Turkish, to measure and improve model performance outside of English-centric domains.59 While these methods use the reasoning ability of LLMs, they still depend on handcrafted prompt engineering and mostly treat the model as a standalone generator 10,11,60,61 .This dependence makes them sensitive to prompt design and less reliable when generating SQLs of different complexity.In contrast, our framework moves away from the standalone setting by using the LLM in a more specific role, as a Complexity-Aware SQL Refiner within a three-stage pipeline.With support from schema selection and structure-aware generation, TriSQL enables the LLM to concentrate on refining SQLs generated from complex questions.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_0daa12b96441e7be60541c27",
+      "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+      "page_start": 16,
+      "page_end": 17,
+      "quote": "To better understand this advantage, Figure 3 compares TriSQL with representative baselines.Traditional baseline methods such as T5-3B, RAT-SQL + GAP + NatSQL, and RASAT + PICARD achieve EM scores in the range of 68.1 to 70.6, with corresponding EX scores between 70.0 and 75.7 10,11 .Advanced methods exhibit more varied performance characteristics, revealing an inherent trade-off between exact matching and execution robustness.DIN-SQL + CodeX davinci exemplifies this challenge, achieving a high EX score of 78.0% but suffering a substantial decline in EM to 57.0% 21 .This disparity suggests that while the model generates executable queries, they often deviate significantly from the expected ground truth in terms of syntactic structure.Conversely, RESDSQL-large + NatSQL maintains better balance with an EM of 76.7% and EX of 78.2% 45 , yet still fails to achieve optimal performance on both metrics simultaneously.In contrast, TriSQL distinguishes itself by successfully bridging this performance gap.Unlike previous methods that optimize for either syntactic accuracy or execution success, TriSQL achieves superior execution accuracy without compromising exact match performance.The consistent superiority across both metrics demonstrates that TriSQL generates SQL queries that are not only executable but also closely aligned with expected query structures, making it particularly suitable for real-world database applications where both correctness and reliability are essential.Spider EM Spider EX Spider-DK Spider-Syn Spider-Real Efficiency 50 60 70 80 90 -TriSQL -Best Baseline Figure 4. Radar chart comparison of TriSQL with the strongest baseline across six dimensions, including EM, EX, three dataset variants, and computational efficiency./ ACCEPTED MANUSCRIPT",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_e9e61fb2c649db4e58272a6d",
+      "document_id": "DOC_50e90c82d7e72325c9582c409c4f2a8ff00c5d6d5787775ff8381f26226725ce",
+      "page_start": 1,
+      "page_end": 2,
+      "quote": "Real-world Text-to-SQL tasks often face challenges such as massive databases, dirty values, ambiguous user questions, and vague column names [8][9][10][11] .A new generation of Text-to-SQL benchmarks, represented by BIRD-bench [8], is dedicated to constructing tasks closer to real-world scenarios, providing a solid data foundation for building practical natural language interfaces for databases.Numerous recent models have achieved remarkable progress on BIRD-bench.To improve Text-to-SQL accuracy, researchers have invested great amounts of effort to improve the underlying model architecture [12][13][14][15][16][17][18][19][20][21].",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_f7c7d79de2ae913d9e020392",
+      "document_id": "DOC_fffa418b1ef8d3f1d5dbab42a5a6e2b5744343daf3f712392e5178ae17e1e938",
+      "page_start": 3,
+      "page_end": 4,
+      "quote": "To measure this aspect, our UNITE benchmark contains various SQL patterns.Traditionally, Spider dataset is widely used for model training and evaluation, however, the distinct pattern overlap ratio in the last column of Table 1 demonstrates the necessity of evaluating over a broader datasets.We also show SQL complexity measures in Appendix Table 2: Comparison of different state-of-the-art models on UNITE.The last column \"Prev.\"reports execution accuracy from previous works (Qi et al., 2022;Xu et al., 2022;Shi et al., 2020;Yu et al., 2020;Deng et al., 2021).Columns Spider and UNITE represent models trained with Spider or UNITE, respectively.The overall average refers to all test sets in our benchmark, while the out-domain average considers datasets with test sets only.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_179dec8a3dce27cd2dbfb755",
+      "document_id": "DOC_fffa418b1ef8d3f1d5dbab42a5a6e2b5744343daf3f712392e5178ae17e1e938",
+      "page_start": 4,
+      "page_end": 4,
+      "quote": "We compare six state-of-the-art models in our experiments: Codex Chen et al. ( 2021), a 175B GPT model further fine-tuned on public code; UL-20B (Tay et al., 2022), a 20B Seq2Seq model pretrained with mixture of denoisers; T5-3B, Shaw et al. (2021) showed competitive performance of T5-3B for text-to-SQL task; RASAT, Qi et al. (2022) further improved the T5-3B model by explicitly modeling the relationship between NLQs and schemas; SmBoP (Rubin and Berant, 2021), a semi-autoregressive bottom-up parser that generates SQL tree reversely from leaf nodes to root node; PICARD (Scholak et al., 2021), a constrained beam search decoding method that generates SQL sequentially and discards illegal gener-ations with incremental parsing.Settings.We report zero-shot and 3-shot performance for Codex, by following prompt design in Rajkumar et al. (2022).For other fine-tuning based models, we report performance with the original public checkpoints trained on Spider datasetfoot_0 .We also re-train T5-3B and RASAT with our UNITE training set, which is a combination of the seven training sets in Table 1.We use codebase from previous works and keep hyperparameters unchanged.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_4220bb2459dda3e91ecf7104",
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_start": 1,
+      "page_end": 1,
+      "quote": "Recently, with the rapid development of language models, many work (Qi et al., 2022;Li et al., 2023) have leveraged one encoder-decoder-based model to fit the entire training set, directly transformed SQL queries into a serialization structure and aligned them with natural languages.However, such methods can easily lead to structural errors in the generated SQL, e.g., missing \"JOIN IN\" operations, conducting incorrect comparison operations, etc.The observed phenomenon can be attributed to the underestimation of the inherent structural characteristics as well as the gap between specific knowledge and general knowledge.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_4515b1b7734984d1ae73a7d0",
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_start": 4,
+      "page_end": 4,
+      "quote": "We design a simple yet effective SQL prompt to make the language model learn the SQL character during encoding.The input of ith sample mainly contains three parts, the question Q i , the database schema S, involving S i =< T , C >, and the SQL prompt SP i .We follow (Qi et al., 2022) to serialize the inputs.Formally,",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_918056fa2dbbd660bc0713b8",
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_start": 5,
+      "page_end": 6,
+      "quote": "Spider-DK, Spider-Syn, and Spider-Realistic To evaluate the robustness of our model, we employ a training strategy using the Spider training set while assessing its performance on three distinct evaluation sets: Spider-DK (Gan et al., 2021b), Spider-Syn (Gan et al., 2021a), and Spider-Realistic (Deng et al., 2020).The Spider-DK evaluation set consists of 535 samples and focuses on the integration of domain knowledge to rephrase RAT-SQL+GAP+NatSQL (Gan et al., 2021c) 73.7 75.0 --BRIDGE (Lin et al., 2020) 71.1 70.3 85.7 91.1 LGESQL + ELECTRA (Xu et al., 2020) 75.1 ---T5-3B (Shaw et al., 2020) 71.5 74.4 --UnifiedSKG(T5-Base) (Xie et al., 2022) 71.7 -86.0 -UNISAR (Dou et al., 2022) 70.0 -86.7 91.7 Uni-Parser(T5-Base) (Liu et al., 2022) 61.2 -85.8 91.3 Uni-Parser(T5-Large) (Liu et al., 2022) --86.9 92.1 ChatGPT (Liu et al., 2023) -70.1 --RASAT + PICARD (Qi et al., 2022) 75.3 80.5 --RESDSQL(T5-3B)+NATSQL (Li et al., 2023) 80.5 84.2 --RESDSQL(T5-3B)+NATSQL+ReFSQL 83.1 86.2 --RESDSQL(Flan-T5)+NATSQL 84.8 87.0 90.2 92.8 RESDSQL(Flan-T5)+NATSQL+ReFSQL 86.6 88.1 91.7 93.4",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_cc1cfa039d0abdbef9e33e1c",
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_start": 6,
+      "page_end": 6,
+      "quote": "• RATSQL: (Qi et al., 2022) improves the encoder by adding the relation-aware selfattention module.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_da3b972ce80d9805596c630e",
+      "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+      "page_start": 8,
+      "page_end": 8,
+      "quote": "In recent studies, significant advancements have been made in enhancing the performance of seq-toseq models for text-to-SQL tasks, focusing on both the encoding and decoding stages.(Qi et al., 2022) introduce relation-aware self-attention into the T5 encoder, enabling the capture of important structural information such as schema linking.(Scholak et al., 2021) proposes a beam search constraint during inference to ensure the generation of grammatically correct decoding results.(Li et al., 2023)enhance the encoder by incorporating the most relevant schema items into the input sequence, leading to improved performance.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_e660b71cb2a6a37726ceb0ee",
+      "document_id": "DOC_5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+      "page_start": 3,
+      "page_end": 3,
+      "quote": "On the encoder side, Guo et al. [18] proposed IRNET, using attention-based Bi-LSTM for encoding and an intermediate representation-based decoder for SQL prediction.Later, [19,20] introduced graph-based encoders to construct schema graphs and improve input representations.Works such as RATSQL [1], SDSQL [5], LGESQL [21], S 2 SQL [22], R 2 SQL [23], SCORE [24], and STAR [25] further improved structural reasoning by modelling relations between schemas and questions.GRAPHIX-T5 [6] overcomes the limitations of previous methods by incorporating graph representation learning in the encoder.Concurrently, RASAT [26] also provided T5 with structural information by adding edge embedding into multi-head self-attention.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_b2f1734b6b6ec278dc4fd66a",
+      "document_id": "DOC_5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+      "page_start": 8,
+      "page_end": 8,
+      "quote": "Fine-tuning T5-3B baselines: PICARD [3] is a technique that constrains auto-regressive decoders in language models through incremental parsing; RASAT [26], which incorporates relation-aware self-attention into transformer models while also utilizing constrained auto-regressive decoders; and RESD-SQL [5], which introduces a ranking-enhanced encoding and skeleton-aware decoding framework to effectively separate schema linking and skeleton parsing.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_88657d952846314afeb13287",
+      "document_id": "DOC_5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+      "page_start": 9,
+      "page_end": 9,
+      "quote": "Method EX TS T5-3B + PICARD [3] 79.3 69.4 RASAT + PICARD [26] 80.5 70.3 T5-3B RESDSQL-3B + NatSQL [5] 84.1 73.5 Few-shot [12] 61.5 50.4 Codex-cushman Few-shot + Schema [12] 63.7 53.0 Few-shot [12] 60.8 51.2 Few-shot + Schema [12] 67.0 55.1 Few-shot [14] 71.0 61.5 DIN-SQL [14] 75.6 69.9",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_afdf09a2dad2403d1ccc707a",
+      "document_id": "DOC_ac62e953663309d15ec2e446434fd774b0ad8ae94350d97f6818ff06fb301a4f",
+      "page_start": 2,
+      "page_end": 2,
+      "quote": "In this section, we present an overview of the methodologies applied in Text-to-SQL conversion.The task presents significant challenges that stem primarily from the complexities of accurately interpreting natural language and generating corresponding SQL queries, as extensively documented in recent surveys [13,31].Both database management and natural language processing (NLP) research communities have invested considerable effort in addressing these challenges.Early Text-to-SQL approaches were predominantly based on predefined rules or templates [1,32,34].These methods conceptualized the conversion task as a straightforward mapping exercise from natural language to SQL.Other techniques approached the problem from a sequence-to-sequence learning perspective, applying encoder-decoder models to capture the translation process [3,28,30].However, recent advancements have seen the emergence of hybrid methods that synergize the strengths of both database and NLP technologies.These include approaches that consider schema relations [12,18,23,30,39,41,46] and others that incorporate syntax parsing techniques [11,16,33,40].Notably, models based on BERT [5], a groundbreaking NLP framework, have been particularly effective in this group, achieving state-of-the-art results in Text-to-SQL conversion [2,43].",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_16d2b3b88ff2a58df8bf81c0",
+      "document_id": "DOC_c6e956032ef596e6d3bfc9f90764621774b8d3ee97b1d4122b9d506a99ee957c",
+      "page_start": 3,
+      "page_end": 3,
+      "quote": "Recently, some studies have begun incorporating structural information from questions and SQL queries (Feng et al., 2020;Yu et al., 2021).Some of these methods model questions and database schemas as interconnected graphs (Wang et al., 2020;Hui & et al., 2022;Qi et al., 2022;Bazaga et al., 2023), while others represent SQL queries using abstract syntax trees (AST) (Chen et al., 2023a;Gong et al., 2025).Unlike plain text, SQL queries have a natural nested structure-their inherent hierarchical structural information is critical for representing SQL's semantic meaning.For example, SQLens (Gong et al., 2025) predicts clause-level semantic correctness in SQL queries by aggregating weak supervision signals from DB-based checks and LLM-based evaluations on AST.Yet these approaches focus largely on the syntactic details of questions and SQL queries, making it difficult to capture global semantic intent from a macroscopic perspective.",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_99c46ce9aec0590d485b9d00",
+      "document_id": "DOC_abf0f5eb78d7bfe94105e38ccc29fb81c18e130431acdc4a57761cea7842851f",
+      "page_start": 2,
+      "page_end": 2,
+      "quote": "Early Text-to-SQL work studies schema-aware modeling, value grounding, intermediate representations, constrained decoding, and semantic evaluation (Bogin et al., 2019;Wang et al., 2020;Lin et al., 2020;Zhong et al., 2020;Gan et al., 2021;Qi et al., 2022).Recent LLM-based systems improve a single generator through prompt design, task decomposition, task alignment, and selfcorrection (Gao et al., 2024;Pourreza and Rafiei, 2023;Qu et al., 2024;Xie et al., 2024;Lee et al., 2025b).Another line adapts SQL-oriented models through synthetic data, open-source specialization, self-taught reasoning, execution-driven bootstrapping, reward modeling, self-play fine-tuning, and execution-grounded reinforcement learning (Yang et al., 2024;Li et al., 2024;He et al., 2025;Zhang et al., 2025a,b;Ma et al., 2025;Pourreza et al., 2025b;Yao et al., 2025).",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_469b10959f0a430be0d3b73c",
+      "document_id": "DOC_1fa15b8d694b003f7e33a75c2f0224effda3dd7f0b7f519257f65fc84b987444",
+      "page_start": 13,
+      "page_end": 13,
+      "quote": "Early research on Text-to-SQL primarily focused on meticulously designed rule-based methods, such as those in (Baik et al., 2020;Li and Jagadish, 2014a,b;Quamar et al., 2022;Sen et al., 2020), these methods used predefined rules or semantic parsers to translate NLQs into SQL but were inflexible and inadequate for handling increasingly complex database structures.With the rise of deep learning, the focus of Text-to-SQL research has gradually shifted towards methods that utilize deep neural networks, such as attention mechanisms (Liu et al., 2023) and graph-based encoding strategies (Hui et al., 2022;Li et al., 2023b;Qi et al., 2022;Wang et al., 2020;Xu et al., 2018;Zheng et al., 2022;Yu et al., 2021;Xiang et al., 2023).Alternatively, some approaches treat Text-to-SQL as a sequence-to-sequence problem by using encoder-decoder structured Pre-trained Language Models (PLMs) to generate SQL queries (Cai et al., 2018;Popescu et al., 2022;Qi et al., 2022).",
+      "human_review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "context_id": "CTX_3aef44b6004b60915f1f9797",
+      "document_id": "DOC_1fa15b8d694b003f7e33a75c2f0224effda3dd7f0b7f519257f65fc84b987444",
+      "page_start": 13,
+      "page_end": 13,
+      "quote": "In recent years, large language models (LLMs), which have demonstrated remarkable success across various domains, have also garnered increasing attention in the Text-to-SQL field (Dong et al., 2023;Gan et al., 2021;Gao et al., 2024;Li et al., 2023a;Lin et al., 2020;Pourreza and Rafiei, 2024;Qi et al., 2022;Rubin and Berant, 2021;Scholak et al., 2021).Current literature primarily focuses on two approaches with LLMs: prompt engineering and pretraining/fine-tuning. Prompt engineering methods typically involve using specific reasoning workflows which can be categorized into several reasoning modes, including Chain-of-Thought (CoT) (Wei et al., 2022) and its variants (Pourreza and Rafiei, 2024;Liu and Tan, 2023;Zhang et al., 2024bZhang et al., , 2023)), Least-to-Most (Zhou et al., 2023;Gan et al., 2021;Arora et al., 2023), and Decomposition (Khot et al., 2023;Tai et al., 2023;Pourreza and Rafiei, 2024;Wang et al., 2025;Xie et al., 2024).To evaluate Text-to-SQL model performance in practical applications, several large-scale benchmark datasets have been developed and released, including WikiSQL (Zhong et al., 2017), Spider (Yu et al., 2018), KaggleDBQA (Lee et al., 2021), BIRD (Li et al., 2023c), and Bull (Zhang et al., 2024a) etc.",
+      "human_review_status": "pending",
+      "reviewer": null
+    }
+  ]
+}

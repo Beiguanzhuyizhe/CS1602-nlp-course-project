@@ -1,46 +1,67 @@
-# B 模块实施进度（待实现模板）
+# B 模块实施进度
 
-当前状态：**NOT_STARTED**。本文件为完工时必须填写的模板，不代表已经实现或真实运行。按 A 同样的 7 节结构保留，不删除失败和未完成项。
+状态：IMPLEMENTED / REAL_RUN_PARTIAL / INITIAL_HUMAN_REVIEW_RECORDED。2026-12-08 实际运行；首批 3 条由刘怡博核验，带已知限制交付。
 
 ## 1. 已完成内容
 
-待填写：功能表、完成/部分/未完成、对应代码与产物；特别列下载、版本、解析、书目-callout、定位、扩读与离线。
+实现 run/tool/validate CLI、PDF 获取、SHA-256 缓存、GROBID TEI 解析、规范正文、DOI/标题加作者书目匹配、正文 callout 关联、物理页范围、失败状态、累计扩读与备用版本排除、请求幂等和验证器。未修改 A/C/D 或公共契约。
 
 ## 2. 真实运行数字
 
-待填写：A 输入 run/hash、真实运行时间、候选数、尝试/成功获取独立作品数、版本数、解析成功数、可定位边数、未知原因。fixture 数字另表，不和真实数据混算。附正式 B 包位置。
+A run=lin_zhouhan_final；输入 SHA-256=0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9。
+60 个候选各一条状态；30 篇独立论文取得并解析；27 条候选边 context_ready，41 条真实语境，覆盖两篇代表作。30 条 fulltext_missing，2 条 citation_not_found，1 条 context_unresolved。
+这是规则定位结果，不是正向评价或人工通读。fixture 另行运行并标记 synthetic_fixture。
+精确来源、hash、原文和待审队列见 verification/real_run_summary.json。
 
 ## 3. 实际过程中的证据触发动作
 
-待填写：至少一个实际获取/扩读/换版本或停止过程，写观察、原因、动作、结果、对应 request/event/context ID；标清真实或 fixture。
+真实请求 verification/expand_request.json 将首条段落扩到章节，产生新 context，保留 parent_context_id 和所有旧资源。累计包 runs/b_expanded。重复请求重放没有增加语境。备用版本排除和失败保留已通过合成测试，未声称取得额外真实版本。
 
 ## 4. 测试与复现
 
-待填写：B01–B12 各项结果、测试命令/日志、人工位置核验、纯离线与可移动目录命令、失败及修复。不写未经运行的“全部通过”。
+在 B 目录：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe verification/check_delivery.py
+```
+
+结果见 verification/regression.log 和 delivery_checks.json。真实包和离线包验证无错误；禁用 requests GET/POST 后重跑返回契约规定的 2，覆盖数字和 context ID 一致。整包复制到 C 盘临时目录后验证无错误。真实扩读及幂等请求返回 0。
+B01–B03、B05–B12 核心自动断言已覆盖；B04 合成跨页通过，三篇真实页面由 agent 视觉抽查，首批 3 条由刘怡博确认页码及参考文献，结果见 reviewed/review_changes.jsonl。此抽查不涵盖全部语境或所有双栏/跨页情形。单测不能替代真实版面验收。
 
 ## 5. 开源使用
 
-待填写：项目、版本/commit、实际 import/调用位置、改造内容、许可证；“实际使用”和“只借鉴”分开。
+GROBID Docker 镜像实际为 grobid/grobid:0.9.1-full，容器 nlp-grobid，Apache-2.0；通过 HTTP processFulltextDocument 调用。Python 使用 requests（Apache-2.0）、lxml（BSD）、PyMuPDF（AGPL/商业双许可）；安装版本见依赖锁。未使用 LLM 改写原文或生成语义标签。
 
 ## 6. 待人工与其他模块接续
 
-### 6.1 组装出口索引（必须填）
+### 6.1 组装出口索引
 
-- 当前推荐 B 包：待填。
-- 公共接口版本、manifest/hash：待填。
-- 上游 A 包与 hash：待填。
-- python_exe/cwd、config、依赖锁：待填。
-- documents/contexts/candidate_status/attempts/coverage 的实际路径：待填。
-- run / tool / validate / --offline 的实际命令：待填。
+推荐本地包 B/runs/b_offline（包含修正后的段落物理页聚合）；初始包 B/runs/b_initial；扩读包 B/runs/b_expanded。接口版本 1.0.0。manifest hash 见 verification/real_run_summary.json；完整文件 hash 在包 manifest 内。
+Python 3.12，cwd=B，解释器 .venv/Scripts/python.exe，配置 configs/default.json，锁 requirements.lock.txt。
+包内 raw/documents.jsonl、contexts.jsonl、candidate_status.jsonl、acquisition_attempts.jsonl、coverage.json 为组装出口。
 
-### 6.2 C/D 接入方式（必须填）
+```powershell
+# 输出目录必须不存在
+.\.venv\Scripts\python.exe -m module_b run --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --config configs/default.json --out runs/b_new
+.\.venv\Scripts\python.exe -m module_b run --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --config configs/default.json --out runs/b_new_offline --offline
+.\.venv\Scripts\python.exe -m module_b validate --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --package runs/b_offline
+.\.venv\Scripts\python.exe -m module_b tool --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --package runs/b_offline --request verification/expand_request.json --out runs/b_new_expanded --offline
+```
 
-待填：按公共契约 §3/§5 哪些字段和动作已支持；扩读产生的新累计包怎么取；资源相对路径与已知兼容限制；回归 fixture 位置。
+### 6.2 C/D 接入方式
+
+以 manifest 为入口，退出码 2 仍有可消费数据。工具输出 tool_result.json，其 output_package_path 为点号，相对该文件父目录解析。新包是累计快照，D 无需合并，旧 ID 保留。无新增上下文时返回 failed/no_additional_context。
+全文包和缓存保留本地，不提交 Git；C/D 需要另外复制整个包。Git 仅交代码、配置、测试和紧凑审计记录。不能声称克隆 Git 即有 PDF。验证与扩读无需原缓存；重新获取和换版本需要缓存或网络。跨盘无法表达缓存相对路径时将使用包内新缓存目录。
 
 ### 6.3 待人工事项
 
-待填：哪些真实位置已核验，哪些解析/版本冲突需确认，是否缺配置；没有就写无，不留“待填”。
+刘怡博已在本聊天核验首批 3 条：样本0原文、页码与书目一致；样本1接受多出一段的上下文，页码与书目一致；样本2原文、页码与书目一致，但存在上标显示失真。记录在 reviewed/review_changes.jsonl，raw 不改。其余 38 条尚未逐条人工核验。C/D 引用数学符号时应回查 PDF；不能把整段的所有陈述归给一个目标引用。
 
 ## 7. 已知限制
 
-待填：全文缺失、解析错配、版权/缓存、图谱与正文不一致、未实现增强功能，及其对 C/D 结论范围的影响。
+只支持 PDF，HTML 或登录页明确拒绝。公开版本补找限 A URL 及其 arXiv 标识，未做标题搜索。GROBID 的公式、空格、断词和双栏顺序可能失真；quote 始终直接取规范文本切片，不做二次改写。未输出 bbox，使用段落/标记坐标页范围。B 不判断用途、情感或身份。全文缺失和未定位不能解释为无影响。
+
+人工抽查已知限制：样本1额外保留一段上下文，样本2存在 S² 到 S_2 的符号显示差异。为保持 offset 与原始产物可审计，未手工改写 canonical text 或 raw quote。

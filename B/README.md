@@ -1,6 +1,6 @@
 # B 任务书：全文获取、解析与目标引用定位
 
-状态：本目录目前只有任务书与进度模板，代码尚待 B 实现。公共接口见 [INTERFACE_CONTRACT.md](../INTERFACE_CONTRACT.md) §1–3、§5–6。不要凭自己的偏好改字段后让 C/D 适配。
+状态：B 已实现并完成真实批处理及离线回归，首批 3 条真人定位核验已记录，附上下文及符号解析限制。实际结果、命令和限制见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)。公共接口见 [INTERFACE_CONTRACT.md](../INTERFACE_CONTRACT.md) §1–3、§5–6。
 
 ## 1. 责任与完成标准
 

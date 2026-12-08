@@ -1,0 +1,9 @@
+{
+  "request_id": "cli_expansion",
+  "candidate_id": "Cc17e8f3bcebaf275bb16",
+  "action": "expand_context",
+  "args": {
+    "context_id": "CTX_85efb2c45cddba91501ea67c",
+    "scope": "section"
+  }
+}

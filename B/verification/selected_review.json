@@ -1,0 +1,110 @@
+[
+  {
+    "context_id": "CTX_85efb2c45cddba91501ea67c",
+    "candidate_id": "Cc17e8f3bcebaf275bb16",
+    "target_work_id": "doi:10.48550/arxiv.1703.03130",
+    "citing_work_id": "doi:10.1038/s41598-024-61886-7",
+    "document_id": "DOC_c1c4f48cbbfb977a40b7ec15714efb50da26213265a6c3ff6247ddbb7b20009e",
+    "parent_context_id": null,
+    "context_scope": "paragraph",
+    "citation_link_status": "verified",
+    "bibliography_entry": {
+      "entry_id": "b77",
+      "raw_text": "A structured self-attentive sentence embedding ZLin arXiv:1703.03130 CoRR 2017",
+      "target_match_basis": "title_authors"
+    },
+    "callout": {
+      "marker": "61",
+      "bibliography_entry_id": "b77"
+    },
+    "quote": "Attention mechanisms have gained traction in deep learning(DL) models addressing ABSA sub-components, recognized for their effectiveness in semantically linking aspects with contextual words.In addressing aspect-based sentiment classification, Liu et al. identified a gap in current neural attention models, which tend to highlight sentiment words without adequately linking them to the relevant aspects within a sentence.This shortcoming becomes particularly evident in sentences with multiple aspects and complex structures.They introduced a novel attention-based model that incorporates dual mechanisms: a sentence-level attention for global aspect relevance, and a context-level attention that accounts for the sequence and interrelation of words.Their empirical results showed that this dual mechanism approach significantly improves performance over existing models 60 .Lin et al. advanced the interpretability of sentence embeddings by leveraging a self-attention mechanism.Their novel approach represents embeddings as 2-D matrices, allowing each row to focus on distinct segments of a sentence.This not only enhances the model's performance on tasks such as author profiling, sentiment classification, and textual entailment, but also provides an intuitive method for visualizing the parts of the sentence that contribute to the embedding's formation 61 .Chen et al. explored the integration of Graph Convolutional Networks (GCN) with co-attention mechanisms to enhance aspect-based sentiment analysis (ABSA).Their model effectively utilizes both semantic and syntactic information to filter out irrelevant context, demonstrating significant improvements in identifying the sentiment polarity of specific aspects within sentences 62 .Wang et al. targeted the challenge of discerning sentiment polarity towards specific aspects in text, a task complicated by the subtleties of language and the presence of multiple aspects within a single sentence.Their solution involves a novel encoding of syntactic information into a unified aspect-oriented dependency tree structure.By deploying a relational graph attention network (R-GAT) that operates on this refined tree structure, their method more accurately identifies connections between aspects and opinion words, leading to notable improvements in sentiment analysis performance on prominent datasets 63 .",
+    "span_start": 14417,
+    "span_end": 16779,
+    "text_basis": "parser_canonical_text",
+    "location": {
+      "kind": "pdf",
+      "page_start": 4,
+      "page_end": 4,
+      "section": "Innovative approaches to sentiment analysis leveraging attention mechanisms",
+      "paragraph_id": "p12",
+      "bbox": null
+    },
+    "extraction_warnings": [
+      "Parser reading order and physical page range require visual review."
+    ],
+    "schema_version": "1.0.0",
+    "run_id": "b_d040871f70a2418ba9cb695115ab9180"
+  },
+  {
+    "context_id": "CTX_734a6badf4a283795824be58",
+    "candidate_id": "Cedcf2fb3f31617e40323",
+    "target_work_id": "doi:10.48550/arxiv.1703.03130",
+    "citing_work_id": "doi:10.1145/3701551.3703555",
+    "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+    "parent_context_id": null,
+    "context_scope": "paragraph",
+    "citation_link_status": "verified",
+    "bibliography_entry": {
+      "entry_id": "b17",
+      "raw_text": "A STRUCTURED SELF-ATTENTIVE SENTENCE EMBEDDING ZhouhanLin en-US",
+      "target_match_basis": "title_authors"
+    },
+    "callout": {
+      "marker": "[18]",
+      "bibliography_entry_id": "b17"
+    },
+    "quote": "the user interests, the user's behavior history is non-stationary, and its vague information used directly to guide the diffusion model denoising can impair the final recommendation effect.Therefore, we propose for the first time to use a multi-interest model [2,14] as our GEM, which can extract the user's relatively stationary interests through rules designed for specific tasks, powerful dynamic routing [22] or self-attentive [18] mechanisms, providing clearer information during the reversing process.Moreover, existing models only train on the diffusion module, leading to unstable representation learning of items and difficulty in converging to an optimal effect.This is because the guidance extracted by the GEM does not fit well with the user due to a lack of training.Therefore, we propose a guidance loss that is unrelated to diffusion module and solely trains the GEM module, which can make the learning of item representation more stable and the extracted guidance more precise.",
+    "span_start": 11248,
+    "span_end": 12241,
+    "text_basis": "parser_canonical_text",
+    "location": {
+      "kind": "pdf",
+      "page_start": 5,
+      "page_end": 5,
+      "section": "Guidance Extraction Module Diffusion Aggregation Module",
+      "paragraph_id": "p24",
+      "bbox": null
+    },
+    "extraction_warnings": [
+      "Parser reading order and physical page range require visual review."
+    ],
+    "schema_version": "1.0.0",
+    "run_id": "b_d040871f70a2418ba9cb695115ab9180"
+  },
+  {
+    "context_id": "CTX_660ba1a3363635f6c2789d87",
+    "candidate_id": "Caa7deafe89f952482e85",
+    "target_work_id": "doi:10.48550/arxiv.2205.06983",
+    "citing_work_id": "doi:10.48550/arxiv.2305.03111",
+    "document_id": "DOC_5cdc69d8a7fbd9013efa221aeb9f8f917d43b9790d02a173635455e69403e28c",
+    "parent_context_id": null,
+    "context_scope": "paragraph",
+    "citation_link_status": "verified",
+    "bibliography_entry": {
+      "entry_id": "b36",
+      "raw_text": "RASAT: Integrating relational structures into pretrained Seq2Seq model for text-to-SQL JiexingQi JingyaoTang ZiweiHe XiangpengWan YuCheng ChenghuZhou XinbingWang QuanshiZhang ZhouhanLin Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing the 2022 Conference on Empirical Methods in Natural Language ProcessingAbu Dhabi, United Arab Emirates Association for Computational Linguistics December 2022",
+      "target_match_basis": "title_authors"
+    },
+    "callout": {
+      "marker": "[36]",
+      "bibliography_entry_id": "b36"
+    },
+    "quote": "The fundamental principle of a cross-domain text-to-SQL parser involves the construction of an encoder to learn representations of questions and schemas, followed by a decoder to generate SQLs [37].For example, IRNET [12] designs an encoder consisting of attention-based Bi-LSTM for learning question and schema representations, and a decoder to predict SQLs based on the encoded intermediate representations.RATSQL [43], SDSQL [17], LGESQL [5], and S 2 SQL [18], Proton [44] enhance the representation learning of natural language questions and database schema via relational graph neural network.R 2 SQL [16], SCORE [54], and STAR [4] enhance contextual learning for conversational text-to-SQL tasks.Later, sequence-to-sequence pre-trained language models (PLMs) such as T5 [38] become popular in text-to-SQL tasks due to their portability and capability of generation across different datasets.These models achieve impressive results by finetuning with minimal effort.Furthermore, RASAT [36] enhances T5's structural information encoding via schema alignment into the encoder, while Graphix [27] equips T5 with multi-hop reasoning to achieve state-of-the-art results on complicated cross-domain text-to-SQL tasks.In recent years, LLMs such as ChatGPT [33], Palm [8], OPT [56], have attracted considerable attention due to their powerful zero-shot reasoning and domain generalization capabilities.ChatGPT can perform exceptionally well on semantic parsing tasks, including text-to-SQL tasks, with minimal input data.In fact, in the BIRD project, ChatGPT even performs more impressively than initially expected.",
+    "span_start": 50938,
+    "span_end": 52550,
+    "text_basis": "parser_canonical_text",
+    "location": {
+      "kind": "pdf",
+      "page_start": 28,
+      "page_end": 28,
+      "section": "B.13 Study about Text-to-SQL Models",
+      "paragraph_id": "p104",
+      "bbox": null
+    },
+    "extraction_warnings": [
+      "Parser reading order and physical page range require visual review."
+    ],
+    "schema_version": "1.0.0",
+    "run_id": "b_d040871f70a2418ba9cb695115ab9180"
+  }
+]
