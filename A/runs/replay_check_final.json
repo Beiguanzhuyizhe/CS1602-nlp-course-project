@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "handoff.json": true,
+    "coverage.json": true,
+    "offline_network_requests_zero": true
+  },
+  "passed": true,
+  "ignored_fields": [
+    "run_id",
+    "retrieval_mode"
+  ]
+}

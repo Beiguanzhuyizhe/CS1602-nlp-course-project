@@ -1,0 +1,131 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "slug": {
+      "title": "Slug",
+      "type": "string"
+    },
+    "scholar_name": {
+      "title": "Scholar Name",
+      "type": "string"
+    },
+    "english_name": {
+      "title": "English Name",
+      "type": "string"
+    },
+    "institution": {
+      "default": "Shanghai Jiao Tong University",
+      "title": "Institution",
+      "type": "string"
+    },
+    "homepage": {
+      "title": "Homepage",
+      "type": "string"
+    },
+    "anchor_titles": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Anchor Titles",
+      "type": "array"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "from_year": {
+      "default": 1900,
+      "title": "From Year",
+      "type": "integer"
+    },
+    "recent_since": {
+      "default": 2022,
+      "title": "Recent Since",
+      "type": "integer"
+    },
+    "representatives": {
+      "default": 2,
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Representatives",
+      "type": "integer"
+    },
+    "candidates_per_work": {
+      "default": 30,
+      "maximum": 300,
+      "minimum": 1,
+      "title": "Candidates Per Work",
+      "type": "integer"
+    },
+    "seed": {
+      "default": 42,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "exclude_self_citations": {
+      "default": true,
+      "title": "Exclude Self Citations",
+      "type": "boolean"
+    },
+    "require_homepage_listing": {
+      "default": true,
+      "title": "Require Homepage Listing",
+      "type": "boolean"
+    },
+    "max_author_works": {
+      "default": 500,
+      "minimum": 1,
+      "title": "Max Author Works",
+      "type": "integer"
+    },
+    "max_citing_scan": {
+      "default": 300,
+      "minimum": 1,
+      "title": "Max Citing Scan",
+      "type": "integer"
+    },
+    "max_requests": {
+      "default": 80,
+      "minimum": 1,
+      "title": "Max Requests",
+      "type": "integer"
+    },
+    "max_seconds": {
+      "default": 600,
+      "minimum": 1,
+      "title": "Max Seconds",
+      "type": "integer"
+    },
+    "provider": {
+      "default": "auto",
+      "enum": [
+        "s2",
+        "openalex",
+        "auto"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "topic_patterns": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Topic Patterns",
+      "type": "object"
+    }
+  },
+  "required": [
+    "slug",
+    "scholar_name",
+    "english_name",
+    "homepage",
+    "anchor_titles",
+    "as_of"
+  ],
+  "title": "Spec",
+  "type": "object"
+}

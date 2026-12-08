@@ -1,0 +1,27 @@
+{
+  "slug": "lin_zhouhan",
+  "scholar_name": "林洲汉",
+  "english_name": "Zhouhan Lin",
+  "institution": "Shanghai Jiao Tong University",
+  "homepage": "https://hantek.github.io/",
+  "anchor_titles": ["A Structured Self-attentive Sentence Embedding", "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL", "Neural Language Modeling by Jointly Learning Syntax and Lexicon"],
+  "as_of": "2026-12-06",
+  "recent_since": 2022,
+  "representatives": 2,
+  "candidates_per_work": 30,
+  "seed": 42,
+  "exclude_self_citations": true,
+  "require_homepage_listing": true,
+  "max_author_works": 500,
+  "max_citing_scan": 300,
+  "max_requests": 80,
+  "max_seconds": 600,
+  "provider": "auto",
+  "topic_patterns": {
+    "sentence_representation": ["sentence embedding", "self-attentive"],
+    "semantic_parsing": ["text-to-sql", "parsing", "syntax", "lexicon"],
+    "language_modeling": ["language model", "language modeling", "llm", "summarization", "dialog"],
+    "graph_learning": ["graph", "gnn"],
+    "efficient_architecture": ["compression", "compressor", "few multiplications", "memory decoder"]
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "source": "scholar_homepage",
+    "url": "https://hantek.github.io/",
+    "retrieved_at": "2026-12-06T10:10:33.452002+00:00",
+    "sha256": "e8f52eed26d65b483670f0c464d2cf5f8ace8c944dd2274258007950a817a60b",
+    "cache_key": "f4f9bc1b1abbd421b6b9e5c5b58c2230f2bc8ebc23277b63ddcafd632a07c78b",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/author/3146592?fields=name%2Caffiliations%2Chomepage%2CpaperCount%2CcitationCount%2CexternalIds",
+    "retrieved_at": "2026-12-06T10:10:34.373728+00:00",
+    "sha256": "c0b13cc6af60f0df1168998659e6f2d843cea30684cba7077795f7793a84a91f",
+    "cache_key": "f988fcd27f4efc4140f3fd8f6ea81c6c51c1b3277d94471f8a699a059213ea7b",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+    "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+    "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+    "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=0",
+    "retrieved_at": "2026-12-06T10:10:36.867479+00:00",
+    "sha256": "5274053cbae3787d66071376a501ce87f861639a9edf0a95160bf2a5c22be640",
+    "cache_key": "a0512922096a567ba084a9fe78fa109c9faac3d81fd786896543c45ff926e5d3",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=100",
+    "retrieved_at": "2026-12-06T10:10:42.818707+00:00",
+    "sha256": "48eeef1678a0eda7c4a5e59577d9b1a7510720653da1b0adaaac52ac29b359ce",
+    "cache_key": "bb7d1eb5a99ced582435ebf381a471160d3ce642990cd96fe21b352427868b6a",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=200",
+    "retrieved_at": "2026-12-06T10:10:49.799707+00:00",
+    "sha256": "e58ac38bc0f48328a6b9e1edcf658cc88aeab8d023777217e0a0948e4097f80c",
+    "cache_key": "e5439d83529712f51a2c29400674e50d2a9719efd22a237c3c9683a3f80bb792",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/14793aa93920cb8f748776cc45c3895de6df5fbf/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=0",
+    "retrieved_at": "2026-12-06T10:10:51.271169+00:00",
+    "sha256": "024b6c9a9b21d645a7ef472c7c680c71b3b0e5223ac69de24bd40593e5083ada",
+    "cache_key": "74b93c5979b566816a576597d031390b0df440b15840567fdbaaaa0432e15a10",
+    "retrieval_mode": "cache"
+  },
+  {
+    "source": "s2",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/14793aa93920cb8f748776cc45c3895de6df5fbf/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=100",
+    "retrieved_at": "2026-12-06T10:10:52.289934+00:00",
+    "sha256": "159d39fa76f486fe2055e7582cee00b4865f5ed4e66b52f90c0a21623e252d86",
+    "cache_key": "3d2e45db3c90288a5891da62ceee454435c2b340a8f6a083b8adbfd038c011d7",
+    "retrieval_mode": "cache"
+  }
+]

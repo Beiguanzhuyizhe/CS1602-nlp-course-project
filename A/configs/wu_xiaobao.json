@@ -1,0 +1,19 @@
+{
+  "slug": "wu_xiaobao",
+  "scholar_name": "吴小宝",
+  "english_name": "Xiaobao Wu",
+  "institution": "Shanghai Jiao Tong University",
+  "homepage": "https://bobxwu.github.io/",
+  "anchor_titles": ["FASTopic: Pretrained Transformer is a Fast, Adaptive, Stable, and Transferable Topic Model", "Effective Neural Topic Modeling with Embedding Clustering Regularization", "Towards the TopMost: A Topic Modeling System Toolkit"],
+  "as_of": "2026-12-06",
+  "recent_since": 2024,
+  "representatives": 2,
+  "candidates_per_work": 30,
+  "max_citing_scan": 300,
+  "provider": "auto",
+  "topic_patterns": {
+    "topic_modeling": ["topic model", "topic distribution"],
+    "factuality": ["knowledge edit", "fact-check", "contamination", "antileak"],
+    "language_model": ["language model", "llm"]
+  }
+}

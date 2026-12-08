@@ -1,0 +1,7 @@
+{
+  "url": "https://api.semanticscholar.org/graph/v1/author/3146592?fields=name%2Caffiliations%2Chomepage%2CpaperCount%2CcitationCount%2CexternalIds",
+  "retrieved_at": "2026-12-06T10:10:34.373728+00:00",
+  "sha256": "c0b13cc6af60f0df1168998659e6f2d843cea30684cba7077795f7793a84a91f",
+  "status": 200,
+  "content_type": "application/json"
+}

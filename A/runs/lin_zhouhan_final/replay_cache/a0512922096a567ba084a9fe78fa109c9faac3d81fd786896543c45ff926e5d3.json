@@ -1,0 +1,7 @@
+{
+  "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=0",
+  "retrieved_at": "2026-12-06T10:10:36.867479+00:00",
+  "sha256": "5274053cbae3787d66071376a501ce87f861639a9edf0a95160bf2a5c22be640",
+  "status": 200,
+  "content_type": "application/json"
+}

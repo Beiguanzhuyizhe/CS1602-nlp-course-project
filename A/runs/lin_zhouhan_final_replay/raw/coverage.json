@@ -1,0 +1,44 @@
+{
+  "run_id": "lin_zhouhan_final_replay",
+  "status": "completed",
+  "publication_pool": 52,
+  "representatives": 2,
+  "scanned_citation_edges": 477,
+  "eligible_citation_edges": 465,
+  "selected_citation_edges": 60,
+  "unique_selected_citing_works": 60,
+  "selected_with_fulltext_url": 38,
+  "fulltexts_fetched": 0,
+  "bodies_verified": 0,
+  "positive_influence_confirmed": null,
+  "citation_pages": [
+    {
+      "path": "/author/3146592/papers",
+      "retrieved_rows": 52,
+      "complete": true,
+      "limit": 500,
+      "provider_order": "unspecified"
+    },
+    {
+      "path": "/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations",
+      "retrieved_rows": 300,
+      "complete": false,
+      "limit": 300,
+      "provider_order": "unspecified"
+    },
+    {
+      "path": "/paper/14793aa93920cb8f748776cc45c3895de6df5fbf/citations",
+      "retrieved_rows": 177,
+      "complete": true,
+      "limit": 300,
+      "provider_order": "unspecified"
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "Selected candidates are graph edges, not confirmed positive influence.",
+    "Sampling and recent/high-citation ranking are restricted to retrieved pool; not global citation recall.",
+    "Fulltext URLs are untested hints; B must fetch and verify versions.",
+    "Citation counts reflect fetch time, not a reconstructed as-of historical count."
+  ]
+}

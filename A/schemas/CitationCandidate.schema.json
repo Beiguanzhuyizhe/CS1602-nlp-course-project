@@ -1,0 +1,80 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "target_work_id": {
+      "title": "Target Work Id",
+      "type": "string"
+    },
+    "citing_work_id": {
+      "title": "Citing Work Id",
+      "type": "string"
+    },
+    "source_edge": {
+      "additionalProperties": true,
+      "title": "Source Edge",
+      "type": "object"
+    },
+    "selection_reason": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Selection Reason",
+      "type": "array"
+    },
+    "self_citation": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Citation"
+    },
+    "self_citation_basis": {
+      "title": "Self Citation Basis",
+      "type": "string"
+    },
+    "chronology_status": {
+      "title": "Chronology Status",
+      "type": "string"
+    },
+    "dedup_group": {
+      "title": "Dedup Group",
+      "type": "string"
+    },
+    "verification_status": {
+      "default": "graph_edge_only_body_unchecked",
+      "title": "Verification Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "candidate_id",
+    "target_work_id",
+    "citing_work_id",
+    "source_edge",
+    "selection_reason",
+    "self_citation",
+    "self_citation_basis",
+    "chronology_status",
+    "dedup_group"
+  ],
+  "title": "CitationCandidate",
+  "type": "object"
+}

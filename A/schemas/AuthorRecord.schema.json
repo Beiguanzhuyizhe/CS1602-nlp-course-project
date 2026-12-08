@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "Provenance": {
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "cache_key": {
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "retrieval_mode": {
+          "enum": [
+            "online",
+            "cache"
+          ],
+          "title": "Retrieval Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "url",
+        "retrieved_at",
+        "sha256",
+        "cache_key",
+        "retrieval_mode"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "author_id": {
+      "title": "Author Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "provider": {
+      "title": "Provider",
+      "type": "string"
+    },
+    "provider_id": {
+      "title": "Provider Id",
+      "type": "string"
+    },
+    "homepage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Homepage"
+    },
+    "affiliations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Affiliations",
+      "type": "array"
+    },
+    "external_ids": {
+      "additionalProperties": true,
+      "title": "External Ids",
+      "type": "object"
+    },
+    "match_status": {
+      "enum": [
+        "verified",
+        "rejected",
+        "needs_review"
+      ],
+      "title": "Match Status",
+      "type": "string"
+    },
+    "match_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Match Reasons",
+      "type": "array"
+    },
+    "provenance": {
+      "items": {
+        "$ref": "#/$defs/Provenance"
+      },
+      "title": "Provenance",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "author_id",
+    "name",
+    "provider",
+    "provider_id",
+    "match_status",
+    "match_reasons",
+    "provenance"
+  ],
+  "title": "AuthorRecord",
+  "type": "object"
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "lin_zhouhan_final_replay",
+  "module_version": "0.1.0",
+  "schema_version": "1.0.0",
+  "started_mode": "offline",
+  "finished_at": "2026-12-06T10:16:20.074201+00:00",
+  "input_sha256": "657299b1ff2ebfe8cffdda6030a090bb4ed3d464d7970dd44a95f0984baaa35b",
+  "code_sha256": "515eb127119529cce3d07d79d8c7fc17a98a4ca17aaf2c6c21464685f0933754",
+  "requests": 0,
+  "cache_hits": 8,
+  "elapsed_seconds": 0.48,
+  "packages": {
+    "pydantic": "2.14.4",
+    "pyalex": "0.21",
+    "requests": "2.34.2",
+    "tenacity": "9.2.1",
+    "python-dotenv": "1.2.4"
+  },
+  "status": "completed",
+  "model": null,
+  "training_required": false,
+  "credentials_logged": false
+}

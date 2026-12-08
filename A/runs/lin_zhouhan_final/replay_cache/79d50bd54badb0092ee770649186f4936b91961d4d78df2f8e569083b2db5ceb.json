@@ -1,0 +1,7 @@
+{
+  "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+  "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+  "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+  "status": 200,
+  "content_type": "application/json"
+}

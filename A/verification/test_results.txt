@@ -1,0 +1,22 @@
+test_openalex_forward_direction_not_target_references (test_discovery.AdapterTests.test_openalex_forward_direction_not_target_references) ... ok
+test_s2_pagination_not_just_first_page (test_discovery.AdapterTests.test_s2_pagination_not_just_first_page) ... ok
+test_exact_name_alone_not_verified (test_discovery.IdentityTests.test_exact_name_alone_not_verified) ... ok
+test_only_real_homepage_author_links (test_discovery.IdentityTests.test_only_real_homepage_author_links) ... ok
+test_shared_institution_host_different_homepage_is_not_identity (test_discovery.IdentityTests.test_shared_institution_host_different_homepage_is_not_identity) ... ok
+test_full_pipeline_contract_without_external_services (test_discovery.IntegrationTests.test_full_pipeline_contract_without_external_services) ... ok
+test_chronology_does_not_assume_same_year_is_later (test_discovery.NormalizationTests.test_chronology_does_not_assume_same_year_is_later) ... ok
+test_conflicting_strong_ids_remain_separate (test_discovery.NormalizationTests.test_conflicting_strong_ids_remain_separate) ... ok
+test_namesake_not_auto_excluded_as_self_citation (test_discovery.NormalizationTests.test_namesake_not_auto_excluded_as_self_citation) ... ok
+test_same_title_different_doi_not_auto_merged (test_discovery.NormalizationTests.test_same_title_different_doi_not_auto_merged) ... ok
+test_transitive_identifier_bridge_is_one_work (test_discovery.NormalizationTests.test_transitive_identifier_bridge_is_one_work) ... ok
+test_versions_do_not_inflate_independent_support (test_discovery.NormalizationTests.test_versions_do_not_inflate_independent_support) ... ok
+test_sampling_reproducible_and_filtered (test_discovery.SelectionTests.test_sampling_reproducible_and_filtered) ... ok
+test_unlisted_high_count_not_selected (test_discovery.SelectionTests.test_unlisted_high_count_not_selected) ... ok
+test_budget_bounds_retry_loop (test_discovery.TransportTests.test_budget_bounds_retry_loop) ... ok
+test_offline_cache_miss_never_calls_network (test_discovery.TransportTests.test_offline_cache_miss_never_calls_network) ... ok
+test_secret_redaction_cache_integrity_and_offline (test_discovery.TransportTests.test_secret_redaction_cache_integrity_and_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.109s
+
+OK
