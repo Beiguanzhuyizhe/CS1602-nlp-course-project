@@ -1,0 +1,681 @@
+[
+  {
+    "work_id": "doi:10.48550/arxiv.2404.05961",
+    "title": "LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders",
+    "before": [
+      "https://arxiv.org/pdf/2404.05961"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2404.05961"
+  },
+  {
+    "work_id": "doi:10.3390/biomedinformatics4020062",
+    "title": "Recent Advances in Large Language Models for Healthcare",
+    "before": [
+      "https://www.mdpi.com/2673-7426/4/2/62/pdf?version=1713274062"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.3390/biomedinformatics4020062"
+  },
+  {
+    "work_id": "doi:10.1016/j.xplc.2024.101223",
+    "title": "Cropformer: An interpretable deep learning framework for crop genomic prediction",
+    "before": [
+      "https://doi.org/10.1016/j.xplc.2024.101223"
+    ],
+    "status": "matched",
+    "added": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11956090/pdf/main.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.xplc.2024.101223"
+  },
+  {
+    "work_id": "doi:10.1038/s41598-024-61886-7",
+    "title": "Unifying aspect-based sentiment analysis BERT and multi-layered graph convolutional networks for comprehensive sentiment dissection",
+    "before": [
+      "https://www.nature.com/articles/s41598-024-61886-7.pdf"
+    ],
+    "status": "matched",
+    "added": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11637190/pdf/41598_2024_Article_61886.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1038/s41598-024-61886-7"
+  },
+  {
+    "work_id": "doi:10.1145/3701551.3703555",
+    "title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+    "before": [
+      "https://arxiv.org/pdf/2408.12153"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3701551.3703555"
+  },
+  {
+    "work_id": "doi:10.1145/3691620.3695495",
+    "title": "ART: A Unified Unsupervised Framework for Incident Management in Microservice Systems",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://nkcs.iops.ai/wp-content/uploads/2024/09/ART24_to_ASE.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3691620.3695495",
+    "crossref_status": "matched",
+    "catalog_source": "https://nkcs.iops.ai/wp-content/uploads/2024/09/ART24_to_ASE.pdf",
+    "catalog_discovery": "Manually researched source hints, not automatic web search"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2405.12211",
+    "title": "Slicedit: Zero-Shot Video Editing With Text-to-Image Diffusion Models Using Spatio-Temporal Slices",
+    "before": [
+      "https://arxiv.org/pdf/2405.12211"
+    ],
+    "status": "matched",
+    "added": [
+      "https://raw.githubusercontent.com/mlresearch/v235/main/assets/cohen24a/cohen24a.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2405.12211"
+  },
+  {
+    "work_id": "doi:10.1109/tkde.2025.3538706",
+    "title": "TagRec: Temporal-Aware Graph Contrastive Learning With Theoretical Augmentation for Sequential Recommendation",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/tkde.2025.3538706",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1109/tmi.2024.3412402",
+    "title": "Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://zhenqifu.github.io/personal_page/24_TMI.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/tmi.2024.3412402",
+    "crossref_status": "matched",
+    "catalog_source": "https://zhenqifu.github.io/personal_page/24_TMI.pdf",
+    "catalog_discovery": "Manually researched source hints, not automatic web search"
+  },
+  {
+    "work_id": "doi:10.1016/j.autcon.2024.105479",
+    "title": "Deep learning-assisted high-resolution sonar detection of local damage in underwater structures",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.autcon.2024.105479",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "arxiv:2610.31932",
+    "title": "MICE to Meet You: From Re-ranking Only to End-to-End Retrieval",
+    "before": [
+      "https://arxiv.org/pdf/2610.31932"
+    ],
+    "status": "no_doi",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "arxiv:2611.04216",
+    "title": "LiSA: Linear Stochastic Attention for Long-Range Visual Modeling",
+    "before": [
+      "https://arxiv.org/pdf/2611.04216"
+    ],
+    "status": "no_doi",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "arxiv:2611.11862",
+    "title": "Are UFOs Real? Introducing Unified Factored Organizers",
+    "before": [
+      "https://arxiv.org/pdf/2611.11862"
+    ],
+    "status": "no_doi",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "arxiv:2611.18088",
+    "title": "Two-Clustering Regime of Token Dynamics in Causal Attention",
+    "before": [
+      "https://arxiv.org/pdf/2611.18088"
+    ],
+    "status": "no_doi",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.1002/adom.202501822",
+    "title": "Simplified Deep Learning Driven Design of Blue Light Grating Couplers",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/adom.202501822"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1002/adom.202501822"
+  },
+  {
+    "work_id": "doi:10.1007/s00530-026-02379-7",
+    "title": "Learning complementary features via cross-modal attention for robust 6-DoF grasping",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s00530-026-02379-7.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s00530-026-02379-7",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1007/s00703-026-01200-4",
+    "title": "Enhancing cyclone intensity estimation with dynamic temporal decay attention and recurrent neural networks",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s00703-026-01200-4.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s00703-026-01200-4",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1007/s10291-026-02082-0",
+    "title": "A transformer-based stochastic model and application to robust Doppler velocity estimation on smartphones in complex environments",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s10291-026-02082-0.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s10291-026-02082-0",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1007/s10489-025-06950-z",
+    "title": "Cross-domain recommendation based on three-phase cross-attention and multi-granularity transfer meta-network",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s10489-025-06950-z.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-025-06950-z",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1007/s10489-026-07097-1",
+    "title": "Mamba-integrated spatio-temporal attention graph convolutional network for session-based recommendation",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s10489-026-07097-1.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-026-07097-1",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.3390/electronics14010185",
+    "title": "Multi-Label Text Classification Based on Label-Sentence Bi-Attention Fusion Network with Multi-Level Feature Extraction",
+    "before": [
+      "https://www.mdpi.com/2079-9292/14/1/185/pdf?version=1736050568"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.3390/electronics14010185"
+  },
+  {
+    "work_id": "doi:10.1007/s00521-024-10677-2",
+    "title": "Traffic sign recognition model based on scale sequence features and high-order spatial interactions",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s00521-024-10677-2.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s00521-024-10677-2",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.3390/s24102987",
+    "title": "Discriminating Spectral–Spatial Feature Extraction for Hyperspectral Image Classification: A Review",
+    "before": [
+      "https://doi.org/10.3390/s24102987"
+    ],
+    "status": "matched",
+    "added": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11124790/pdf/sensors-24-02987.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.3390/s24102987"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2601.06932",
+    "title": "Symphonym: Universal Phonetic Embeddings for Cross-Script Toponym Matching via Teacher-Student Distillation",
+    "before": [
+      "https://arxiv.org/pdf/2601.06932"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2509.05385",
+    "title": "A Lightweight Framework for Trigger-Guided LoRA-Based Self-Adaptation in LLMs",
+    "before": [
+      "https://arxiv.org/pdf/2509.05385"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2509.05385"
+  },
+  {
+    "work_id": "doi:10.30534/ijatcse/2025/011422025",
+    "title": "A Comparative Study of Attention Mechanisms in Deep Learning Models for Aspect-based Sentiment Analysis of Customer Reviews",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://doi.org/10.30534/ijatcse/2025/011422025"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.30534/ijatcse/2025/011422025"
+  },
+  {
+    "work_id": "doi:10.1109/cict64037.2024.10899740",
+    "title": "An Automated Self-Attention Enhanced Deep Learning Model for Dental Caries Detection",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/cict64037.2024.10899740",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1007/s10489-024-05894-0",
+    "title": "Multimodal market information fusion for stock price trend prediction in the pharmaceutical sector",
+    "before": [
+      "https://doi.org/10.1007/s10489-024-05894-0"
+    ],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s10489-024-05894-0.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-024-05894-0"
+  },
+  {
+    "work_id": "doi:10.1007/s00530-025-01704-w",
+    "title": "EDCM-EA: event prediction based on event development context mining considering event arguments",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s00530-025-01704-w.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s00530-025-01704-w",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1016/j.jss.2026.113001",
+    "title": "Vulnerability Identification by Harnessing Inter-connected Multi-Source Information",
+    "before": [
+      "https://arxiv.org/pdf/2604.24028"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.jss.2026.113001"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.03111",
+    "title": "Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs",
+    "before": [
+      "http://arxiv.org/pdf/2305.03111",
+      "https://arxiv.org/pdf/2305.03111"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2304.11015",
+    "title": "DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction",
+    "before": [
+      "http://arxiv.org/pdf/2304.11015",
+      "https://arxiv.org/pdf/2304.11015"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2308.15363",
+    "title": "Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation",
+    "before": [
+      "https://arxiv.org/pdf/2308.15363"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.09645",
+    "title": "StructGPT: A General Framework for Large Language Model to Reason over Structured Data",
+    "before": [
+      "http://arxiv.org/pdf/2305.09645",
+      "https://arxiv.org/pdf/2305.09645"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2302.05965",
+    "title": "RESDSQL: Decoupling Schema Linking and Skeleton Parsing for Text-to-SQL",
+    "before": [
+      "http://arxiv.org/pdf/2302.05965",
+      "https://arxiv.org/pdf/2302.05965"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2302.08468",
+    "title": "LEVER: Learning to Verify Language-to-Code Generation with Execution",
+    "before": [
+      "https://arxiv.org/pdf/2302.08468"
+    ],
+    "status": "matched",
+    "added": [
+      "https://proceedings.mlr.press/v202/ni23b/ni23b.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2302.08468"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2405.16755",
+    "title": "CHESS: Contextual Harnessing for Efficient SQL Synthesis",
+    "before": [
+      "https://arxiv.org/pdf/2405.16755"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2405.16755"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2303.13547",
+    "title": "A comprehensive evaluation of ChatGPT's zero-shot Text-to-SQL capability",
+    "before": [
+      "http://arxiv.org/pdf/2303.13547",
+      "https://arxiv.org/pdf/2303.13547"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2303.13547"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2301.07507",
+    "title": "Graphix-T5: Mixing Pre-Trained Transformers with Graph-Aware Layers for Text-to-SQL Parsing",
+    "before": [
+      "http://arxiv.org/pdf/2301.07507",
+      "https://arxiv.org/pdf/2301.07507"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.1145/3737873",
+    "title": "A Survey on Employing Large Language Models for Text-to-SQL Tasks",
+    "before": [
+      "https://arxiv.org/pdf/2407.15186",
+      "https://dl.acm.org/doi/pdf/10.1145/3737873"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3737873"
+  },
+  {
+    "work_id": "doi:10.1007/s41060-025-00995-6",
+    "title": "MTC-SQL: a memory-enhanced and task-decomposed correction method for text-to-SQL",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://link.springer.com/content/pdf/10.1007/s41060-025-00995-6.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1007/s41060-025-00995-6",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1016/j.neucom.2026.132865",
+    "title": "Enhanced Text-to-SQL using cooperative reinforcement learning for small language models",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.neucom.2026.132865",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1016/j.neucom.2026.134202",
+    "title": "Are we too focused on single query language? Investigating text-to-SQL/SPARQL/Cypher task complexity via fine-tuning unbiased T5 models",
+    "before": [
+      "https://doi.org/10.1016/j.neucom.2026.134202"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.neucom.2026.134202"
+  },
+  {
+    "work_id": "doi:10.1038/s41598-026-39128-9",
+    "title": "A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs",
+    "before": [
+      "https://www.nature.com/articles/s41598-026-39128-9_reference.pdf"
+    ],
+    "status": "matched",
+    "added": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12953869/pdf/41598_2026_Article_39128.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1038/s41598-026-39128-9"
+  },
+  {
+    "work_id": "doi:10.1063/5.0318228",
+    "title": "A comparative analysis of NLP models for Text-to-SQL generation",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1063/5.0318228",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1109/taslpro.2026.3724417",
+    "title": "LLCE-SQL: Data-Efficient Text-to-SQL Training via Logic-Linking Driven Collaborative Evolution",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/taslpro.2026.3724417",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.1145/3786640",
+    "title": "DIVER: A Robust Text-to-SQL System with Dynamic Interactive Value Linking and Evidence Reasoning",
+    "before": [
+      "https://arxiv.org/pdf/2602.12064",
+      "https://doi.org/10.1145/3786640"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3786640"
+  },
+  {
+    "work_id": "doi:10.1145/3822183.3822294",
+    "title": "ASTormer++: A Study on a Chinese Medical Text-to-SQL Model Integrating Conceptual Understanding and Efficiency Optimization",
+    "before": [
+      "https://dl.acm.org/doi/pdf/10.1145/3822183.3822294?download=true"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3822183.3822294"
+  },
+  {
+    "work_id": "doi:10.1145/3847445.3847476",
+    "title": "SCORE-SQL: Semantic Alignment and Continuous Relational Reasoning for Text-to-SQL",
+    "before": [
+      "https://dl.acm.org/doi/pdf/10.1145/3847445.3847476?download=true"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1145/3847445.3847476"
+  },
+  {
+    "work_id": "doi:10.14778/3801059.3801074",
+    "title": "OpenSQL: Data-Efficient Text-to-SQL for Open-Source LLMs via Synthesized Intermediate Supervision",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://dbgroup.cs.tsinghua.edu.cn/ligl/papers/VLDB26-OpenSQL.pdf",
+      "https://www.vldb.org/pvldb/vol19/p1628-li.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.14778/3801059.3801074",
+    "crossref_status": "matched",
+    "catalog_source": "https://www.vldb.org/pvldb/vol19/p1628-li.pdf",
+    "catalog_discovery": "Manually researched source hints, not automatic web search"
+  },
+  {
+    "work_id": "doi:10.48786/edbt.2025.16",
+    "title": "Analysis of Text-to-SQL Benchmarks: Limitations, Challenges and Opportunities",
+    "before": [],
+    "status": "matched",
+    "added": [
+      "https://zenodo.org/records/21256707/files/paper-41.pdf"
+    ],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48786/edbt.2025.16"
+  },
+  {
+    "work_id": "doi:10.1109/aibdf67964.2025.11440751",
+    "title": "Lightweight Text-to-SQL Enhancement via Schema Ranking and Skeleton-Constrained CoT Distillation",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/aibdf67964.2025.11440751",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.16265",
+    "title": "UNITE: A Unified Benchmark for Text-to-SQL Evaluation",
+    "before": [
+      "https://arxiv.org/pdf/2305.16265"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.16265"
+  },
+  {
+    "work_id": "doi:10.18653/v1/2023.findings-emnlp.48",
+    "title": "ReFSQL: A Retrieval-Augmentation Framework for Text-to-SQL Generation",
+    "before": [
+      "https://aclanthology.org/2023.findings-emnlp.48.pdf"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.18653/v1/2023.findings-emnlp.48"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2307.05074",
+    "title": "Retrieval-augmented GPT-3.5-based Text-to-SQL Framework with Sample-aware Prompting and Dynamic Revision Chain",
+    "before": [
+      "https://arxiv.org/pdf/2307.05074"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2407.14568",
+    "title": "SQLfuse: Enhancing Text-to-SQL Performance through Comprehensive LLM Synergy",
+    "before": [
+      "https://arxiv.org/pdf/2407.14568"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2407.14568"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2512.22744",
+    "title": "Bridging Global Intent with Local Details: A Hierarchical Representation Approach for Semantic Validation in Text-to-SQL",
+    "before": [
+      "https://arxiv.org/pdf/2512.22744"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2512.22744"
+  },
+  {
+    "work_id": "doi:10.1109/ichci67614.2025.11291703",
+    "title": "Prism-SQL: A Self-Judging Dual-Path Refraction Framework for Multi-Turn Text-to-SQL",
+    "before": [],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.1109/ichci67614.2025.11291703",
+    "crossref_status": "matched"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2606.01246",
+    "title": "SIRIUS-SQL: Anchoring Multi-Candidate Text-to-SQL in Execution Feedback",
+    "before": [
+      "https://arxiv.org/pdf/2606.01246"
+    ],
+    "status": "matched",
+    "added": [],
+    "error": null,
+    "metadata_url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2606.01246"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2502.11022",
+    "title": "MultiTEND: A Multilingual Benchmark for Natural Language to NoSQL Query Translation",
+    "before": [
+      "https://arxiv.org/pdf/2502.11022"
+    ],
+    "status": "metadata_mismatch",
+    "added": [],
+    "error": null
+  }
+]

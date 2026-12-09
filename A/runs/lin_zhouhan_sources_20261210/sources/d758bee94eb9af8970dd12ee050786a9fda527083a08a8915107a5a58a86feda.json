@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works/https://doi.org/10.30534/ijatcse/2025/011422025",
+  "retrieved_at": "2026-12-09T18:07:27.180519+00:00",
+  "sha256": "77fe6cd58075d1c39657be99dc973277c6265b8f126ca0c37dcfde6086171d2c",
+  "status": 200,
+  "content_type": "application/json"
+}

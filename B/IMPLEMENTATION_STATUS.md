@@ -65,3 +65,7 @@ Python 3.12，cwd=B，解释器 .venv/Scripts/python.exe，配置 configs/defaul
 只支持 PDF，HTML 或登录页明确拒绝。公开版本补找限 A URL 及其 arXiv 标识，未做标题搜索。GROBID 的公式、空格、断词和双栏顺序可能失真；quote 始终直接取规范文本切片，不做二次改写。未输出 bbox，使用段落/标记坐标页范围。B 不判断用途、情感或身份。全文缺失和未定位不能解释为无影响。
 
 人工抽查已知限制：样本1额外保留一段上下文，样本2存在 S² 到 S_2 的符号显示差异。为保持 offset 与原始产物可审计，未手工改写 canonical text 或 raw quote。
+
+## 2026-12-10 新来源与 Windows 接续验收
+
+新增配置 configs/enriched.json 和 verification/verify_enriched_handoff.py；原处理代码保持不变。推荐本机新包 runs/bc_offline_20261210/b_offline，来自补全后的 A 输入。36 篇取得并解析、33 条候选定位、48 条语境；24 条缺全文、2 条 context_unresolved、1 条 citation_not_found。GROBID 0.9.1-crf，与此前 full 版区分。10 项回归通过，B/C 离线验证与一次真实扩读/恢复通过；不代表语义核查正确。产物仍在本地且被 runs/ 忽略，协作者需复制完整包。详见根目录 INTEGRATION_20261210.md 和 verification/enrichment_20261210.json。

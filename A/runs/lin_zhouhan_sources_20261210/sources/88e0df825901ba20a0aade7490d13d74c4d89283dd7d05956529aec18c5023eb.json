@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.09645",
+  "retrieved_at": "2026-12-09T18:07:30.935774+00:00",
+  "sha256": "2c8b5939abc99f7e62ce4ab192fa06db3ad5d21608786d4311bdabdf01c00b08",
+  "status": 200,
+  "content_type": "application/json"
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.neucom.2026.132865",
+  "retrieved_at": "2026-12-09T18:07:34.582581+00:00",
+  "sha256": "88444d9fb8f50ab00c04a40075f724659fd9be9cee7b3181876ab64f1af28bec",
+  "status": 200,
+  "content_type": "application/json"
+}

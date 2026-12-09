@@ -26,3 +26,6 @@ A/runs/lin_zhouhan_initial/
 A/runs/lin_zhouhan_v2/
 A/runs/lin_zhouhan_replay_v1/
 A/runs/lin_zhouhan_replay_v2/
+# Intermediate source-enrichment experiments; final snapshot is tracked.
+A/runs/lin_zhouhan_enriched_20261210/
+A/runs/lin_zhouhan_enriched_v2_20261210/

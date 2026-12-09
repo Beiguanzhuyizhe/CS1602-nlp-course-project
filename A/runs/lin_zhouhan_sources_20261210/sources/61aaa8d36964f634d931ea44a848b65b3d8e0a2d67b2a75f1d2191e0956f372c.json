@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works/https://doi.org/10.3390/biomedinformatics4020062",
+  "retrieved_at": "2026-12-09T18:07:17.489964+00:00",
+  "sha256": "c0e392b02a7bc66497f73877725f57846227d19aa00088e3a29adee0f4b22d30",
+  "status": 200,
+  "content_type": "application/json"
+}

@@ -15,9 +15,19 @@ def main():
     r.add_argument("--offline",action="store_true")
     v=sub.add_parser("validate")
     v.add_argument("handoff")
+    e=sub.add_parser("enrich", help="Add traceable fulltext locations without resampling candidates")
+    e.add_argument("--handoff", required=True)
+    e.add_argument("--out", required=True)
+    e.add_argument("--cache", required=True)
+    e.add_argument("--offline", action="store_true")
+    e.add_argument("--catalog", help="Optional explicitly reviewed source hints; not automatic search")
     s=sub.add_parser("schemas")
     s.add_argument("--out",default="schemas")
     args=p.parse_args()
+    if args.command=="enrich":
+        from .fulltext import enrich
+        print(json.dumps(enrich(args.handoff,args.out,args.cache,offline=args.offline,catalog=args.catalog),ensure_ascii=False))
+        return 0
     if args.command=="run":
         load_dotenv(args.env_file, override=False)
         manifest, coverage=run(args.spec,args.out,args.cache,offline=args.offline)

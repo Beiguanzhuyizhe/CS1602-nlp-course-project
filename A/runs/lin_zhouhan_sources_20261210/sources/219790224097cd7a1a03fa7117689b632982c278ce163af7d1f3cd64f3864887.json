@@ -1,0 +1,7 @@
+{
+  "url": "https://api.crossref.org/works/10.1007/s10489-025-06950-z",
+  "retrieved_at": "2026-12-09T18:11:01.661494+00:00",
+  "sha256": "be7393f5944d04daaf1516e1b63638b0d02ec4b7e3edf19843b237a108fa27a3",
+  "status": 200,
+  "content_type": "application/json"
+}

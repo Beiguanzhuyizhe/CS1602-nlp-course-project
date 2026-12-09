@@ -1,0 +1,610 @@
+{
+  "module": "A_fulltext_enrichment",
+  "schema_version": "1.0.0",
+  "input_sha256": "0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9",
+  "handoff_sha256": "4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287",
+  "data_kind": "real",
+  "sources": [
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2404.05961",
+      "retrieved_at": "2026-12-09T18:07:17.025398+00:00",
+      "sha256": "03200f3669934be176ffc4bed066d1ab5cb265dae5a3de9c6d4cb23ce39a3414",
+      "cache_key": "e172e14c42368de04af5be4589c12283e87058c5d0e8c0f0153420fea7471efb",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.3390/biomedinformatics4020062",
+      "retrieved_at": "2026-12-09T18:07:17.489964+00:00",
+      "sha256": "c0e392b02a7bc66497f73877725f57846227d19aa00088e3a29adee0f4b22d30",
+      "cache_key": "61aaa8d36964f634d931ea44a848b65b3d8e0a2d67b2a75f1d2191e0956f372c",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.xplc.2024.101223",
+      "retrieved_at": "2026-12-09T18:07:18.035045+00:00",
+      "sha256": "e382eebba3e8aab236c4261891b3578f9fd3dad7c058557663495a06a654c83c",
+      "cache_key": "767d73277fdfd48b1bb7b956369b44cac42b7904c011b41547392ff78e6812da",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1038/s41598-024-61886-7",
+      "retrieved_at": "2026-12-09T18:07:18.517007+00:00",
+      "sha256": "74241d155cbbe454322d164e8d99d082bf1415bbfcb2a6900f5d60c04d014cc0",
+      "cache_key": "43e37dff63f9b4b1492152279bd9d9850b59664c45a838a05defbb90552179ba",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3701551.3703555",
+      "retrieved_at": "2026-12-09T18:07:18.991437+00:00",
+      "sha256": "c4efd302341478c781bb357475c92fa2bafbbbbbe53619a3583ead0ed669c05a",
+      "cache_key": "25f29b5299e58c2312954d98a95257a50beff898e1800c0f190de06c316e1034",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3691620.3695495",
+      "retrieved_at": "2026-12-09T18:07:19.444750+00:00",
+      "sha256": "82301a6ead41790303266d9543322bc042991d2132502c0419400bd60045b7ec",
+      "cache_key": "1ae9ad82667b8805bde5e32c354c9d8a68f9b50463cc988f87f8fac5701d0261",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1145/3691620.3695495",
+      "retrieved_at": "2026-12-09T18:10:58.618456+00:00",
+      "sha256": "41002b3eae9ba81945f109df43d13659753875166d6d0c813299fffdc92c807e",
+      "cache_key": "2cf29f4d072925b6df3c88789988832ccdd9b456895897f1cd004d7a9c77917f",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2405.12211",
+      "retrieved_at": "2026-12-09T18:07:19.911078+00:00",
+      "sha256": "12371863ce434d938d02ec4954947b7252f3d33e7bef35e25627272122c9b3d7",
+      "cache_key": "96fe13d5b8d24b727e31614afaaa12dfd542b2cc5f088a4ca141c136005078a9",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/tkde.2025.3538706",
+      "retrieved_at": "2026-12-09T18:07:20.390327+00:00",
+      "sha256": "0183ba645f790477ca11750398d54860f4fef7d48fa5063e69675b88155d949b",
+      "cache_key": "60a49624a4b06f203c915af6f3f696c0fbfa32a88d470cdb6c8c58bb205f520c",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/tkde.2025.3538706",
+      "retrieved_at": "2026-12-09T18:10:59.050845+00:00",
+      "sha256": "c23e69627e115a37b9410ee5440aaadc707bf08f2647518cdda9e06f092f8a07",
+      "cache_key": "a99522dfcbe2abdd2d374a7d8c3e9a8467a434f694c764b4448c2a3d9b3a70b3",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/tmi.2024.3412402",
+      "retrieved_at": "2026-12-09T18:07:20.883895+00:00",
+      "sha256": "78e78527a65a9addec0c15b2d0d7eb105f8b070d31c598331cae84e5a2b6109a",
+      "cache_key": "5cae206c516a3a20ddc35b341207dbdc987d5a2162f779adb2e31c5431439ee3",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/tmi.2024.3412402",
+      "retrieved_at": "2026-12-09T18:10:59.462449+00:00",
+      "sha256": "a43ae4d9c343284835f518e7fe4cc27918d0b86952bc7782826f27c9464ec67a",
+      "cache_key": "1e77751452f65a1c94a61b97533ded8cecd8e572702db1c6aecc0b87ca49d84c",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.autcon.2024.105479",
+      "retrieved_at": "2026-12-09T18:07:21.346615+00:00",
+      "sha256": "726190e15880129d97070ee33b7610f5848070cb12234b33c16c76b4aa343c39",
+      "cache_key": "fe67fa3fdd2140791d6647b894b09a00230bf0c7bb066030e2111d23e322ec9f",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1016/j.autcon.2024.105479",
+      "retrieved_at": "2026-12-09T18:10:59.868438+00:00",
+      "sha256": "9ab1e5854d04208b3a43ef434e92d6b2091a8f2982eaa8f991f635ead03fd1d3",
+      "cache_key": "cc40fcaf9115e89f63c648fb34432b007b2bcb670c4241153a83ade80daeddcf",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1002/adom.202501822",
+      "retrieved_at": "2026-12-09T18:07:21.811390+00:00",
+      "sha256": "415609b9d4ce73b2f442b0da4de6a910a4b9d3ba855d80da10219ce0eb2120e4",
+      "cache_key": "5c99d18739270d7ebc6482ffde3440a175d822c4683b2e61d250b2216264cb26",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s00530-026-02379-7",
+      "retrieved_at": "2026-12-09T18:07:22.309485+00:00",
+      "sha256": "f12d140f8bd890547639ef44ea629d3e2a7283797aead1906648eac7ff52df87",
+      "cache_key": "5d9f513c054bc068ae37eb11736d7b259c9098150f4a8d1e254be787b59fe77d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s00530-026-02379-7",
+      "retrieved_at": "2026-12-09T18:11:00.330150+00:00",
+      "sha256": "6f135b58fc3d962ffd6d0895b672194e557839a38850d1c5fc8fc53f231fb989",
+      "cache_key": "46a64186956a98412dc2059be7574f7ea632d2f186587fc692d6f8db06ad8725",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s00703-026-01200-4",
+      "retrieved_at": "2026-12-09T18:07:22.812393+00:00",
+      "sha256": "a0c1b3a79cbaea9314821c614676dc1ffa76a2a41fcb73530c7b0920faad1c52",
+      "cache_key": "c171dd851849630035dba9d6ffaeda0afffab1c1bc7a2f572fdebf25646ac7f0",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s00703-026-01200-4",
+      "retrieved_at": "2026-12-09T18:11:00.732805+00:00",
+      "sha256": "828c87b2d79b58c729b6c0021c9eec65a36d34fd06f54027ab73d10c06815e15",
+      "cache_key": "f24064808e38ad497341cd20fdba08395e1efc907a78aa83bcc0f9be5900da3d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s10291-026-02082-0",
+      "retrieved_at": "2026-12-09T18:07:23.249220+00:00",
+      "sha256": "cb1611f2bba52e301f1c882cb196676c544fb673f44af63fc335496e96db3fd5",
+      "cache_key": "ec1af9e05e948edc22423fc48bb34263efed605836531ae4699ae544fc42c612",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s10291-026-02082-0",
+      "retrieved_at": "2026-12-09T18:11:01.210484+00:00",
+      "sha256": "d3c4e97872cdcb6a412559a13f55e156c51aa5753e6660b4905d1e9e92a6b530",
+      "cache_key": "081b358e800e489827f05203506fe859e649f6413a3f544b050945486059d19b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-025-06950-z",
+      "retrieved_at": "2026-12-09T18:07:23.686075+00:00",
+      "sha256": "291c4b6ba775fa0df70fbabf46a67683df19c42406225996ea37da003f3773a0",
+      "cache_key": "f396351de4915728caa06c188fe9c0af6757b8b7cc0597ddf32d61fa4894dc3b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s10489-025-06950-z",
+      "retrieved_at": "2026-12-09T18:11:01.661494+00:00",
+      "sha256": "be7393f5944d04daaf1516e1b63638b0d02ec4b7e3edf19843b237a108fa27a3",
+      "cache_key": "219790224097cd7a1a03fa7117689b632982c278ce163af7d1f3cd64f3864887",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-026-07097-1",
+      "retrieved_at": "2026-12-09T18:07:24.163058+00:00",
+      "sha256": "6f1e8c97ab7c26b3e1024d4545b4146e32a10b22977655d9f1b2795d428413ee",
+      "cache_key": "3f9836d857b58f79347da16976d6078a25445c6ef16ccada9e2feb8fa41b8a22",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s10489-026-07097-1",
+      "retrieved_at": "2026-12-09T18:11:02.062213+00:00",
+      "sha256": "ee057d3ddad0e3f932e7f23713cff79c2507f06c58bfd1dc597b516ee612a566",
+      "cache_key": "bc99562af20972ab1b3707cffc35ba490f6bc65509caf040223b9346024d9791",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.3390/electronics14010185",
+      "retrieved_at": "2026-12-09T18:07:24.652033+00:00",
+      "sha256": "33941ba786fabbcea807e3cdc20066c0d63ee28adf45f1e7d97ea8412fd1251d",
+      "cache_key": "1f73ae309f631fff9813ce8a245230d454eed770d80ac9a6ce1676c9c0693186",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s00521-024-10677-2",
+      "retrieved_at": "2026-12-09T18:07:25.191790+00:00",
+      "sha256": "afb29c4cd8c0c6c21c292d947a8b9c8a410e783ed356a14f72e7950043094444",
+      "cache_key": "8b43122e68e05789a50bc9a54883906028e811df0406dbe14d1fe2910f1e71a8",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s00521-024-10677-2",
+      "retrieved_at": "2026-12-09T18:11:02.518335+00:00",
+      "sha256": "61972f7472f635fbecb02e3ecacc4bb526d5e3b150c37b31be56015addc5913a",
+      "cache_key": "b315369d3f123452240634c35ab1a8c825c4a65c564d317c3308dfeea57724d0",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.3390/s24102987",
+      "retrieved_at": "2026-12-09T18:07:25.682101+00:00",
+      "sha256": "a94d67fa68bd350b896c413b2240edbeaa5637242c741ab52a95abfabe0fa56f",
+      "cache_key": "d12d00bdc1d93001639b2bd4e2f943106bc5480ac80ce7c1e1b2f37df110dadb",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2601.06932",
+      "retrieved_at": "2026-12-09T18:07:26.249101+00:00",
+      "sha256": "eb538b24bf2b099ca04195cd526f31e8dace43b4756b37bf3d2cf54e3a19d500",
+      "cache_key": "8f90579f2b829795e7083b3ea5d7f605869ff1072f9b953fa0f266d09000cbaa",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2509.05385",
+      "retrieved_at": "2026-12-09T18:07:26.697649+00:00",
+      "sha256": "251c3a21edf3b751a6e288b345172c738b136cdbd533429ba239c95b802edd2b",
+      "cache_key": "69da4fa1e6d1c9cde0a95bd395940a986e51427dbc3cc2447f397c9ddea61b46",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.30534/ijatcse/2025/011422025",
+      "retrieved_at": "2026-12-09T18:07:27.180519+00:00",
+      "sha256": "77fe6cd58075d1c39657be99dc973277c6265b8f126ca0c37dcfde6086171d2c",
+      "cache_key": "d758bee94eb9af8970dd12ee050786a9fda527083a08a8915107a5a58a86feda",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/cict64037.2024.10899740",
+      "retrieved_at": "2026-12-09T18:07:27.646166+00:00",
+      "sha256": "2e75e0046ed7dd0b9eb1165121bb8db4b583d98084433d0837eb46f070a10b26",
+      "cache_key": "4d203e79a1f873575fd02a3453281dc31d5dd9ab55410f2224520a484c1a3ae1",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/cict64037.2024.10899740",
+      "retrieved_at": "2026-12-09T18:11:03.057665+00:00",
+      "sha256": "819fd3e9285e967cbe44738e9fb3e3a109d11b86b631d351ebb499b2e93e1259",
+      "cache_key": "97efd9406fe2d25cce190dc5160ee6c99865488e28afd84b178ae4dbcae10d7b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s10489-024-05894-0",
+      "retrieved_at": "2026-12-09T18:07:28.092831+00:00",
+      "sha256": "7c216e3f5583c2d7f5050d60b2468d2da2af1f14043745de3ee6a93efb5adf67",
+      "cache_key": "aa94c78897fc84e523d933eca3dd8576083d7feb0eb1f460daaa77efdfed3226",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s00530-025-01704-w",
+      "retrieved_at": "2026-12-09T18:07:28.522286+00:00",
+      "sha256": "91117a5a9f57349a6ccd4814a9b49f6fbcb76e34e9d60af16ca6c1d493639e98",
+      "cache_key": "f46c2706464b261e0f3b0a869b0589f1a5fb776d4df364a0c87a72f93c20f64c",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s00530-025-01704-w",
+      "retrieved_at": "2026-12-09T18:11:03.550054+00:00",
+      "sha256": "21723d90207226aafcc11e3e8979141920ecd18495fabcef63f3209882dece11",
+      "cache_key": "0830846d2a7383c01666a5158976a650d080e32e5a603ead47ac0691816bfb94",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.jss.2026.113001",
+      "retrieved_at": "2026-12-09T18:07:29.018622+00:00",
+      "sha256": "f336e47db561854a7d8f5ec43c3eabf19ed1e4f154a0eeddcc01c0285a950c8a",
+      "cache_key": "c5e5c52b73646d383734caab563f2ba5d943472799f4750fc30eac49a8e3d608",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.03111",
+      "retrieved_at": "2026-12-09T18:07:29.511902+00:00",
+      "sha256": "662be0374b1563c201dd336764e9541092af3bd2c6c130d61dd6d58426cd4ece",
+      "cache_key": "ebae52ce6ab50cdc49093b6af6c8ea21b35920441cdcae684a510e37e07608f1",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2304.11015",
+      "retrieved_at": "2026-12-09T18:07:30.000832+00:00",
+      "sha256": "fb675128901559d29aeb32fdef1e74fb881e480efcfe6592950246d740e84eb5",
+      "cache_key": "91b569478214ae8c08c2fa655c7e78b13d7b2816e6677d4f5632e3df41dbd451",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2308.15363",
+      "retrieved_at": "2026-12-09T18:07:30.455436+00:00",
+      "sha256": "f037d487e091e1084403fe1e56d2312e67171b72141d6246cf3142a71f505df0",
+      "cache_key": "9103ad2bd9a41a199e26b597cac075504777d9666e1b77f6dfb259315235a58b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.09645",
+      "retrieved_at": "2026-12-09T18:07:30.935774+00:00",
+      "sha256": "2c8b5939abc99f7e62ce4ab192fa06db3ad5d21608786d4311bdabdf01c00b08",
+      "cache_key": "88e0df825901ba20a0aade7490d13d74c4d89283dd7d05956529aec18c5023eb",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2302.05965",
+      "retrieved_at": "2026-12-09T18:07:31.394455+00:00",
+      "sha256": "21812107156366b8bcd6a7a5dd24271caaac84249e2f070a0513761c337ea42f",
+      "cache_key": "760b93b204adfcf16e0c17333dcaba313b6f68ebe69e4cce52ddb39ac87fffcc",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2302.08468",
+      "retrieved_at": "2026-12-09T18:07:31.894421+00:00",
+      "sha256": "1a0a83b4fac96a6a69dc5f1a564805e96ebef5f9545c8020513b36c8ba6d868e",
+      "cache_key": "29874a3796ea734bbdbe1913b9124b062266d5775863d062250576257513a3f2",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2405.16755",
+      "retrieved_at": "2026-12-09T18:07:32.333957+00:00",
+      "sha256": "ee7df3d8252519db229aaccf109a5fa8614d2a300c42958276307f9aab16e54d",
+      "cache_key": "94b029a23cc95d9553d1ee3bb4938b17a57694b8ca31765d931e8f8bcb8fe1fb",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2303.13547",
+      "retrieved_at": "2026-12-09T18:07:32.775113+00:00",
+      "sha256": "fc6f0dd2e77bbe28261c2c00c856087daadde4a83a5638b7a5ea0c842df8d9dc",
+      "cache_key": "1523c8ce6e776b686f98c4d48f5791a55a7d7d51fe3568ee109d7300aee80f87",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2301.07507",
+      "retrieved_at": "2026-12-09T18:07:33.245380+00:00",
+      "sha256": "f44edfcaa78df86968e603fd315492eeb9d7e30a27bc4b7b0532fd267ff4e893",
+      "cache_key": "7ede1d7539b31dda6107c76a2ba66080a9724273f337e5808f470ce98e9bad00",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3737873",
+      "retrieved_at": "2026-12-09T18:07:33.685793+00:00",
+      "sha256": "1c7e9170288286a3bb65c4dc792768491a165cae11e456c8b9a882d8fc237e4b",
+      "cache_key": "29d2dac63efa21f2e2eaa6f57f0c033c0a2cb96c85ac5f626eb4edbb79b68d65",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1007/s41060-025-00995-6",
+      "retrieved_at": "2026-12-09T18:07:34.122875+00:00",
+      "sha256": "6942b0e3603fa3f470b6fdb873fe787d7b5a5554e01060c9c4fb7c87b298fc73",
+      "cache_key": "fef9c66ab7415f4015d5b98d18dbf6c774a72db65390114c1a4dd7bd3f132366",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1007/s41060-025-00995-6",
+      "retrieved_at": "2026-12-09T18:11:04.376148+00:00",
+      "sha256": "a2a7bc46804dce800e160493c19a83d730fcbc886c0f9e85e5cef57bbcef3306",
+      "cache_key": "ad230b290e874eb2313c40e95819cd72c0953806465f47b5863a9b4fa7fe5495",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.neucom.2026.132865",
+      "retrieved_at": "2026-12-09T18:07:34.582581+00:00",
+      "sha256": "88444d9fb8f50ab00c04a40075f724659fd9be9cee7b3181876ab64f1af28bec",
+      "cache_key": "72b793782e9252c800eb21194b6be0ea7ae4a33d4bcde36b5094222811ab51dc",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1016/j.neucom.2026.132865",
+      "retrieved_at": "2026-12-09T18:11:04.778528+00:00",
+      "sha256": "bc27d290a547ba2884cb6c1d2a63c15ab12b29deb0eaee4f0157364c354ace87",
+      "cache_key": "96e3071be8222923ce55292408e4b65162fd73888d3bea63b0f8058ccca966e9",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.neucom.2026.134202",
+      "retrieved_at": "2026-12-09T18:07:35.042517+00:00",
+      "sha256": "d796446cd531c7f28bf98a2d13a8a090b935be6a73b0d4bf63b25f5d9dae0ee0",
+      "cache_key": "d167432187aac1461985cd2fbf47f6ff99cebe788dfb579e1726cfb382ad670d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1038/s41598-026-39128-9",
+      "retrieved_at": "2026-12-09T18:07:35.538328+00:00",
+      "sha256": "0c74f025bdd6a42f5e084296fe47db21bea41ad60e3d90b02981fd3ff899069a",
+      "cache_key": "95cca2ad06aa61724a8180827f2be73d5bcc1d729985af4bf4c545055abdad59",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1063/5.0318228",
+      "retrieved_at": "2026-12-09T18:07:36.035408+00:00",
+      "sha256": "d6a5f04c9c06a536a83dd41ed424ee3427fd1a3df12bdb241eac807f3d0e18c1",
+      "cache_key": "623eec695ef7355602129aaf614ae0f5bf69c64ac940befd19a75c77f66ab6ec",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1063/5.0318228",
+      "retrieved_at": "2026-12-09T18:11:05.274118+00:00",
+      "sha256": "9fb98cae3e2fdf863f9053e79f1cd6eca871661dbc621e874721dd3efae1a0e0",
+      "cache_key": "9576d125e76d3f03d58c2198f30ecacaf678431eea23658078815dc680492b23",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/taslpro.2026.3724417",
+      "retrieved_at": "2026-12-09T18:07:36.499410+00:00",
+      "sha256": "5e16c726af58af718e3f08f838cf4f1f3364b89d54b27841db53fe3922c92bb0",
+      "cache_key": "09da7a7f2d4ed4c1bf3ea92d765af9f5c27744ced0aba3612acfa4ba7026fe62",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/taslpro.2026.3724417",
+      "retrieved_at": "2026-12-09T18:11:05.677467+00:00",
+      "sha256": "ec6321d78243c21f1543329830e56d42394d8e1c2cc38afd4f6fb414fd56c762",
+      "cache_key": "7926063d06f523df22416489ee2e4d5306b9478e051a4052b88b4fb4044ce03f",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3786640",
+      "retrieved_at": "2026-12-09T18:07:37.052494+00:00",
+      "sha256": "16b86d458a6bc4f7db9e2353afb7c19f993360e5bd4355a2607d589ee6a26035",
+      "cache_key": "59ff7e915e646e71c4b42f33601ffa63a6450cffae133274e4356ca0df2ff028",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3822183.3822294",
+      "retrieved_at": "2026-12-09T18:07:37.568177+00:00",
+      "sha256": "5136c6b2ca3ceeda1c94a8c4b71aa1f29babc9c1fe9e127dddf387baf2e61c8d",
+      "cache_key": "e66b361575bd03add03abfdf278c99c352dc70cdcbf2a33f9129eb3bb699abfd",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1145/3847445.3847476",
+      "retrieved_at": "2026-12-09T18:07:38.020469+00:00",
+      "sha256": "787b86b570684668d3ffd61a8d902303bb2883218af49c19df1089cc7df961ac",
+      "cache_key": "01935adb5518efb1f40428cb38f576d8f4fa62250dce2e3cb071531aea9d3486",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.14778/3801059.3801074",
+      "retrieved_at": "2026-12-09T18:07:38.530298+00:00",
+      "sha256": "deee8f3fc8b1994fcc684713ba7bc004f8ca976f0f5860eae7b92b18c988ee00",
+      "cache_key": "ba8ab4305ca7c9a7e7241564826d361ea46d856df76ffedeb067f05cdfd3336b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.14778/3801059.3801074",
+      "retrieved_at": "2026-12-09T18:11:06.201449+00:00",
+      "sha256": "6dccbc5a4733f103bdbb352035513c4cf4b7eb4e0a55ca1bdd3c8cb395824a00",
+      "cache_key": "73274926e5d21d8e9025b84b4c788ed59ad7ea43dfed26b2ab7d2047c171f6b0",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48786/edbt.2025.16",
+      "retrieved_at": "2026-12-09T18:07:39.011243+00:00",
+      "sha256": "fa11aede16238a09a355391267f3ed51535669584cea36876d5550a500b166e3",
+      "cache_key": "86b998d65600a72a1daea4e007f43be16d1f554f6447fb1f91e2597447c1652e",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/aibdf67964.2025.11440751",
+      "retrieved_at": "2026-12-09T18:07:39.464914+00:00",
+      "sha256": "550eaef84860ee140df85924d7fed9a60db37305340396481928319a0e9540f2",
+      "cache_key": "303cfd529df5f1a4453232c6594ded68084d3fa97b51e3f2c93e8ba6bfa21935",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/aibdf67964.2025.11440751",
+      "retrieved_at": "2026-12-09T18:11:06.642337+00:00",
+      "sha256": "df9f7c3788d9cf296660f59e5f1bf9506200814be8007e3464d43b70599d07bc",
+      "cache_key": "a3e86bf329bed7167f44d867f1ac083be86fd3d5cd753531dacb3536c10a5d4d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2305.16265",
+      "retrieved_at": "2026-12-09T18:07:39.991157+00:00",
+      "sha256": "5bbd48e60e486dfe8146be1aa57fbb5c5d85856fe935913b2a74f1b223845c9c",
+      "cache_key": "5a9ae9f552eb04408dd7c63eb11bccf70ed440d62ce461bcfdeab49abf310330",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.18653/v1/2023.findings-emnlp.48",
+      "retrieved_at": "2026-12-09T18:07:40.469731+00:00",
+      "sha256": "c1fa1a4ef804539d37c855ee1307ea079cc276206724f5dcf14fe8d3d5492045",
+      "cache_key": "239069b72a80285d7cad1d4b7b79c432061987c3b0872532a85b7ae0b16e457d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2307.05074",
+      "retrieved_at": "2026-12-09T18:07:40.937594+00:00",
+      "sha256": "ff2b63fc0121760f82de600a47c270cdbb1d3fd54d6117eb0224e280be3fd610",
+      "cache_key": "ee1f1e3dc5208ea2e0b13ceca49c32b55b074d6ee01ce1037870279db6da0b8d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2407.14568",
+      "retrieved_at": "2026-12-09T18:07:41.428312+00:00",
+      "sha256": "4d12be3856fdf52b13691fcb38bb5d2d0585c8f92e1356f60f5efbe5b5a75a14",
+      "cache_key": "949cff7ba361cef8e327301150900ce9daea7fb3b05476d4fdbf21f8d8fe7e7a",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2512.22744",
+      "retrieved_at": "2026-12-09T18:07:41.884441+00:00",
+      "sha256": "3b6d64697eccdc0442b090f08744005f05020aeecaa21725dc2fb33e5b99419c",
+      "cache_key": "b7170b3be372710614ee0eecf332fd12c65e2f02e4219d109c60fcfa05e03650",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1109/ichci67614.2025.11291703",
+      "retrieved_at": "2026-12-09T18:07:42.379169+00:00",
+      "sha256": "fdfadcebe33be718001998bc0e49f459184fa1c6a01b9ba0ae28b6e79f53825c",
+      "cache_key": "dd0de8d3232db07c66d3b6eabbb9e55d4e0dc30d3fdd349225844c56d4a9aa6b",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "crossref_fulltext_links",
+      "url": "https://api.crossref.org/works/10.1109/ichci67614.2025.11291703",
+      "retrieved_at": "2026-12-09T18:11:07.241211+00:00",
+      "sha256": "a8b79106afcdc956afd2a818f548b38dbd5ff8899aa30301bb9a7b8b4e536dde",
+      "cache_key": "2d7a5763fea3252d3bf873ac3b3c9b55ff1cdfe3ca4282c06dadd3076a18976d",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2606.01246",
+      "retrieved_at": "2026-12-09T18:07:42.829445+00:00",
+      "sha256": "41da0698061cd8d7819ef903aad4917a5aecae677d1c7187d145822b8f20267a",
+      "cache_key": "613fa6eebace4809670f400afecf8aa0304aabec46055c7a250d0b38120d1556",
+      "retrieval_mode": "cache"
+    },
+    {
+      "source": "openalex_fulltext_locations",
+      "url": "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2502.11022",
+      "retrieved_at": "2026-12-09T18:07:43.285194+00:00",
+      "sha256": "7eed40d823248a9e11a9ae6a49e34a0c9a1c65367e1aec75625425e31acc0cc6",
+      "cache_key": "846ea6fddbf612b44fdf1254d4f1cb8a0a7962cd64dbd5505b7639f3b80f7140",
+      "retrieval_mode": "cache"
+    }
+  ],
+  "code_sha256": "96be329ebc1b18587496d824f6ff66f1d43c4a6bfd00d7dd349e829b8921ddf7"
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://api.crossref.org/works/10.1109/taslpro.2026.3724417",
+  "retrieved_at": "2026-12-09T18:11:05.677467+00:00",
+  "sha256": "ec6321d78243c21f1543329830e56d42394d8e1c2cc38afd4f6fb414fd56c762",
+  "status": 200,
+  "content_type": "application/json"
+}

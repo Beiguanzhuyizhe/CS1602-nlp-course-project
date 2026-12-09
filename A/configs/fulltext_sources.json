@@ -1,0 +1,23 @@
+[
+  {
+    "doi": "10.1145/3691620.3695495",
+    "title": "ART: A Unified Unsupervised Framework for Incident Management in Microservice Systems",
+    "pdf_urls": ["https://nkcs.iops.ai/wp-content/uploads/2024/09/ART24_to_ASE.pdf"],
+    "source_url": "https://nkcs.iops.ai/wp-content/uploads/2024/09/ART24_to_ASE.pdf",
+    "checked_at": "2026-12-09T18:16:00Z"
+  },
+  {
+    "doi": "10.1109/tmi.2024.3412402",
+    "title": "Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting",
+    "pdf_urls": ["https://zhenqifu.github.io/personal_page/24_TMI.pdf"],
+    "source_url": "https://zhenqifu.github.io/personal_page/24_TMI.pdf",
+    "checked_at": "2026-12-09T18:16:00Z"
+  },
+  {
+    "doi": "10.14778/3801059.3801074",
+    "title": "OpenSQL: Data-Efficient Text-to-SQL for Open-Source LLMs via Synthesized Intermediate Supervision",
+    "pdf_urls": ["https://www.vldb.org/pvldb/vol19/p1628-li.pdf", "https://dbgroup.cs.tsinghua.edu.cn/ligl/papers/VLDB26-OpenSQL.pdf"],
+    "source_url": "https://www.vldb.org/pvldb/vol19/p1628-li.pdf",
+    "checked_at": "2026-12-09T18:16:00Z"
+  }
+]

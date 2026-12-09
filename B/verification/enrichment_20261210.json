@@ -1,0 +1,133 @@
+{
+  "a_input_sha256": "4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287",
+  "baseline_code": 2,
+  "b_code": 2,
+  "c_code": 2,
+  "tool_code": 0,
+  "zero_requests_get_post": true,
+  "semantic_accuracy": null,
+  "baseline_b": {
+    "candidate_count": 60,
+    "status_counts": {
+      "context_unresolved": 1,
+      "fulltext_missing": 30,
+      "context_ready": 28,
+      "citation_not_found": 1
+    },
+    "independent_document_work_count": 30,
+    "parsed_document_count": 30,
+    "located_edge_count": 28
+  },
+  "enriched_b": {
+    "candidate_count": 60,
+    "status_counts": {
+      "context_unresolved": 2,
+      "fulltext_missing": 24,
+      "context_ready": 33,
+      "citation_not_found": 1
+    },
+    "independent_document_work_count": 36,
+    "parsed_document_count": 36,
+    "located_edge_count": 33,
+    "context_count": 48
+  },
+  "c_initial": {
+    "schema_version": "1.0.0",
+    "run_id": "c_421fe6396bdf49e8a35040939aac51b7",
+    "candidate_count": 60,
+    "verification_status": {
+      "context_ambiguous": 35,
+      "fulltext_missing": 24,
+      "citation_not_found": 1
+    },
+    "decision_status": {
+      "needs_action": 60
+    },
+    "active_evidence_count": 48,
+    "supported_evidence_count": 0,
+    "verified_identity_count": 0,
+    "body_checked_pairs": 0,
+    "body_checked_citing_works": 0,
+    "usage_labels": {},
+    "usage_counting": "按当前受支持证据多标签计数，每条可计入多个用途。",
+    "sentiment": {
+      "unknown": 48
+    },
+    "pending_actions": {
+      "expand_context": 33,
+      "find_alternate_version": 27
+    },
+    "processed_actions": {},
+    "tool_outcomes": {},
+    "unknown_reasons": {
+      "当前正文片段的归属或用途仍未确定。": 35,
+      "沿用正文阶段状态：fulltext_missing。": 16,
+      "沿用正文阶段状态：no_fulltext_urls。": 8,
+      "沿用正文阶段状态：citation_not_found。": 1
+    }
+  },
+  "c_after_one_action": {
+    "schema_version": "1.0.0",
+    "run_id": "c_68cf93caa9ad4e5f85d5807a27695558",
+    "candidate_count": 60,
+    "verification_status": {
+      "context_ambiguous": 35,
+      "fulltext_missing": 24,
+      "citation_not_found": 1
+    },
+    "decision_status": {
+      "needs_action": 60
+    },
+    "active_evidence_count": 48,
+    "supported_evidence_count": 0,
+    "verified_identity_count": 0,
+    "body_checked_pairs": 0,
+    "body_checked_citing_works": 0,
+    "usage_labels": {},
+    "usage_counting": "按当前受支持证据多标签计数，每条可计入多个用途。",
+    "sentiment": {
+      "unknown": 48
+    },
+    "pending_actions": {
+      "expand_context": 32,
+      "find_alternate_version": 27,
+      "stop": 1
+    },
+    "processed_actions": {
+      "expand_context": 1
+    },
+    "tool_outcomes": {
+      "succeeded": 1
+    },
+    "unknown_reasons": {
+      "当前正文片段的归属或用途仍未确定。": 35,
+      "沿用正文阶段状态：fulltext_missing。": 16,
+      "沿用正文阶段状态：no_fulltext_urls。": 8,
+      "沿用正文阶段状态：citation_not_found。": 1
+    }
+  },
+  "historical_b_record": {
+    "parsed_document_count": 30,
+    "located_edge_count": 27,
+    "context_count": 41,
+    "parser": "GROBID 0.9.1-full; different original environment"
+  },
+  "source_coverage": {
+    "original": 38,
+    "automatic_apis": 49,
+    "with_reviewed_catalog": 52,
+    "candidate_count": 60
+  },
+  "original_input_online_control": {
+    "candidate_count": 60,
+    "status_counts": {
+      "context_unresolved": 1,
+      "fulltext_missing": 30,
+      "context_ready": 28,
+      "citation_not_found": 1
+    },
+    "independent_document_work_count": 30,
+    "parsed_document_count": 30,
+    "located_edge_count": 28
+  }
+}

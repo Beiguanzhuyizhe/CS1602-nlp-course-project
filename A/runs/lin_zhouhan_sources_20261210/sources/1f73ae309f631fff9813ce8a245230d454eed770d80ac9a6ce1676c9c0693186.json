@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works/https://doi.org/10.3390/electronics14010185",
+  "retrieved_at": "2026-12-09T18:07:24.652033+00:00",
+  "sha256": "33941ba786fabbcea807e3cdc20066c0d63ee28adf45f1e7d97ea8412fd1251d",
+  "status": 200,
+  "content_type": "application/json"
+}
