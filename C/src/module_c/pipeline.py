@@ -113,7 +113,10 @@ class Analysis:
             require(result["producer_module"] in allowed_producers, "ToolResult producer mismatch")
             portable = {k: v for k, v in result.items() if k != "output_package_path"}
             if ident in self.results:
-                require(self.results[ident] == portable, f"Conflicting ToolResult: {ident}")
+                # B replays a saved outcome with a fresh completion timestamp.
+                outcome_fields = ("action", "producer_module", "status", "result_refs", "error_code", "message")
+                require(all(self.results[ident][k] == portable[k] for k in outcome_fields),
+                        f"Conflicting ToolResult: {ident}")
                 continue
             require(ident in self.assessments[req["candidate_id"]]["pending_request_ids"],
                     f"ToolResult does not refer to a pending request: {ident}")
@@ -123,18 +126,42 @@ class Analysis:
                     "Invalid ToolResult references")
             path = result["output_package_path"]
             if result["status"] == "succeeded" and req["action"] in (SEMANTIC_ACTIONS | {"verify_author_identity"}):
-                require(isinstance(path, str) and path and not Path(path).is_absolute(),
-                        "Successful ToolResult needs a relative package path")
-                package = (results_path.parent / path).resolve()
+                package = self.resolve_result_package(path, results_path)
                 if req["action"] in SEMANTIC_ACTIONS:
                     self.check_b_result(req, refs, package)
                 else:
                     self.import_identities(req, refs, package)
+            elif (path is not None and req["action"] in SEMANTIC_ACTIONS
+                  and result["producer_module"] == "B"
+                  and result["status"] in {"failed", "cache_miss", "unsupported"}):
+                self.check_b_failure(req, refs, self.resolve_result_package(path, results_path))
             else:
                 require(path is None and not any(refs.values()), "ToolResult without a package has references")
             self.results[ident] = portable
             self.log("tool_result", request_id=ident, candidate_id=req["candidate_id"],
                      action=req["action"], status=result["status"], error_code=result["error_code"])
+
+    @staticmethod
+    def resolve_result_package(path, results_path):
+        require(isinstance(path, str) and path and not Path(path).is_absolute(),
+                "ToolResult needs a relative package path")
+        return (results_path.parent / path).resolve()
+
+    def check_b_failure(self, req, refs, package):
+        metadata = read_json(package / "manifest.json")
+        # B may archive attempts in a copied package even when it obtained no material.
+        # Its context list can repeat existing refs, which cannot supply new evidence.
+        require(metadata["module"] == "B" and metadata["schema_version"] == VERSION
+                and not refs["document_ids"] and not refs["identity_evidence_ids"]
+                and set(refs["context_ids"]) <= set(self.b.status[req["candidate_id"]]["context_ids"])
+                and set(refs["context_ids"]) <= self.previous_state["b_contexts"].keys(),
+                "Failed B ToolResult points to invalid or new evidence")
+
+    def new_b_context_ids(self, req, refs):
+        if req["action"] == "expand_context":
+            return refs["context_ids"]
+        documents = set(refs["document_ids"])
+        return [cid for cid in refs["context_ids"] if self.b.contexts[cid]["document_id"] in documents]
 
     def check_b_result(self, req, refs, package):
         cid = req["candidate_id"]
@@ -158,9 +185,11 @@ class Analysis:
                     "Expanded context does not descend from the requested context")
         else:
             excluded = set(req["args"]["exclude_document_ids"])
-            require(not excluded.intersection(refs["document_ids"])
-                    and not any(self.b.contexts[x]["document_id"] in excluded
-                                for x in refs["context_ids"]), "Tool returned an excluded document")
+            require(not excluded.intersection(refs["document_ids"]), "Tool returned an excluded document")
+            new_contexts = set(self.new_b_context_ids(req, refs))
+            require(all(cid in self.previous_state["b_contexts"]
+                        for cid in set(refs["context_ids"]) - new_contexts),
+                    "Alternate version returned a new context outside its new documents")
 
     def import_identities(self, req, refs, package):
         require(refs["identity_evidence_ids"] and not refs["context_ids"] and not refs["document_ids"],
@@ -246,15 +275,16 @@ class Analysis:
         terminal = any(req["action"] == "stop" and req["request_id"] in self.results for req in history)
         failed_semantic = any(req["request_id"] in self.results and (
             self.results[req["request_id"]]["status"] != "succeeded" or
-            not self.results[req["request_id"]]["result_refs"]["context_ids"]
+            not self.new_b_context_ids(req, self.results[req["request_id"]]["result_refs"])
         ) for req in semantics)
         verify = B_STATUS[b_status["status"]]
         if verify == "body_checked" and not substantive:
             verify = "context_ambiguous"
         if not pending and not terminal and not failed_semantic and not failures:
             pending = self.decide(cid, candidate, b_status, history, active, uncertain, semantics)
-        stops = [self.results[req["request_id"]]["status"] for req in history
-                 if req["request_id"] in self.results and self.results[req["request_id"]]["status"] != "succeeded"]
+        stops = [f"{item['status']}（{item['error_code']}）" if item["error_code"] else item["status"]
+                 for req in history if (item := self.results.get(req["request_id"]))
+                 and item["status"] != "succeeded"]
         reason = {
             "body_checked": "已按定位到的正文判断用途与方向，适用范围以证据为准。",
             "context_ambiguous": "当前正文片段的归属或用途仍未确定。",

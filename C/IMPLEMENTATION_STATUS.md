@@ -19,7 +19,7 @@
 | 活跃证据 | 1 条受支持的中性结果比较，对应 1 个独立目标–引用论文对 |
 | 身份和决定 | 0 条核实身份，扩读成功 1 次，待处理请求 0 |
 
-A `handoff.json` SHA-256 为 `0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9`。ReFSQL PDF SHA-256 为 `ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d`。合成回归接入 13 条候选、12 个独立场景编号和一个额外防篡改测试，和真实统计分别保存。
+A `handoff.json` SHA-256 为 `0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9`。ReFSQL PDF SHA-256 为 `ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d`。C 合成样例接入 13 条候选，17 项回归覆盖 C01–C12、防篡改和 B 交接兼容性。合成数据与真实统计分别保存。
 
 ## 3. 实际过程中的证据触发动作
 
@@ -34,7 +34,9 @@ A `handoff.json` SHA-256 为 `0affb1767969eb9061d595d187a241fe60c3b24846d725d2f2
 
 ## 4. 测试与复现
 
-`PYTHONPATH=src python -m unittest discover -s tests -v` 在 C 目录通过 13 项，覆盖 C01–C12 和正文文件/短引偏移被篡改。模型异常、重试、离线回放及身份同名边界走受控样例。真实小样用默认规则，模型调用为 0，未计算对金标的准确率。
+`PYTHONPATH=src python -m unittest discover -s tests -v` 在 C 目录通过 17 项，覆盖 C01–C12、正文文件和短引偏移被篡改，以及 B 的换行、组引用和补查返回格式。模型异常、重试、离线回放及身份同名边界走受控样例。真实小样用默认规则，模型调用为 0，未计算对金标的准确率。
+
+已用 `feat/b-fulltext@eb413ad` 的原始 B CLI 和其离线 PDF/TEI 合成样例验证 B → C。B 自身 10 项回归通过；跨模块验证覆盖 Windows 换行、C 触发 B 扩读、备用版本缓存缺失、同 ID 工具重放及 D 停止结果，最终两条样例候选均为 final。该测试使用合成输入。
 
 真实小样复现需额外安装 `pdfplumber==0.11.9`，此依赖仅供小样从 PDF 提取规范文本。仅要运行 C 或重验已有 B/C 包时使用 Python 3.10+ 标准库即可。真实小样检查时渲染了正文表格页、书目页，并核对了正文标记和目标 arXiv ID。
 
@@ -73,9 +75,11 @@ python -m module_c validate --a-handoff "$A" --b-package "$B_LATEST" --package "
 
 其中 `$IDENTITY_REQUEST` 是 D 从请求 JSONL 中取出的单条 `verify_author_identity`。`$RESULTS` 是 JSONL，`output_package_path` 始终以这个文件的父目录为基准。将工具输出合并到该文件时，D 需要重计算此相对路径。身份快照由 C1 导入。语境、文档 ID 在 B 累计快照中应保留，C1 的 `active_evidence_ids` 是下游统计入口。只有身份补查时可继续传原 B 包。补查失败、预算耗尽、离线缓存缺失均可落为 final，遇到部分结果保留退出码 2。
 
+B `eb413ad` 的失败或缓存缺失结果可能携带用于记录尝试的累计包，备用版本结果也可能重复列出旧语境。C 接受前者的状态并保留具体错误原因，仅把对应新版本的语境视为新增。D 汇总 JSONL 时仍需根据结果文件位置重算相对路径。B 的 Windows 正文若使用 CRLF 写盘，而偏移按解析器的 LF 计算，C 会在同一文本表示下重新验证所有短引位置。
+
 ### 6.3 待人工事项
 
-真实小样已按表 1 和参考文献页目视复核；后续需要组内独立确认 6–10 条真实语境，按 [标注规范](docs/annotation-guide.md) 建立小金标。正式 B 包、团队模型配置、真实作者身份复核与 D 总装仍待接入。本次访问 ACL 名录的连接超时，离线名录处理与消歧由合成快照回归通过。
+真实小样已按表 1 和参考文献页目视复核；后续需要组内独立确认 6–10 条真实语境，按 [标注规范](docs/annotation-guide.md) 建立小金标。B 的真实运行摘要已发布，实际推荐包 `B/runs/b_offline` 及其 `assets/` 仍需向 B 组员取得。团队模型配置、真实作者身份复核和 D 总装待接入。本次访问 ACL 名录的连接超时，离线名录处理与消歧由合成快照回归通过。
 
 ## 7. 已知限制
 

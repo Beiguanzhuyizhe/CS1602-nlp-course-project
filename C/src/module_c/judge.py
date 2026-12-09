@@ -15,6 +15,9 @@ RULE_VERSION = "rules-1"
 
 
 def grouped(ctx):
+    if any(warning.casefold().startswith("grouped citation:")
+           for warning in ctx.get("extraction_warnings", [])):
+        return True
     marker = ctx["callout"]["marker"]
     if not marker:
         return False

@@ -165,6 +165,12 @@ class Handoff:
             self.actors[wid] = actors
 
 
+def matches_context_span(text, context):
+    start, end = context["span_start"], context["span_end"]
+    return (type(start) is int and type(end) is int and 0 <= start < end <= len(text)
+            and text[start:end] == context["quote"])
+
+
 class ContextPackage:
     def __init__(self, root, handoff):
         self.root = root
@@ -205,6 +211,7 @@ class ContextPackage:
             candidate = handoff.candidates.get(item["candidate_id"])
             require(candidate and all(item[field] == candidate[field] for field in KEY_FIELDS),
                     f"B candidate linkage mismatch: {item['candidate_id']}")
+        self._resolve_windows_newlines()
         for ctx in self.contexts.values():
             self._verify_context(ctx)
         for cid, row in self.status.items():
@@ -218,15 +225,25 @@ class ContextPackage:
                 require(any(self.contexts[x]["citation_link_status"] == "verified"
                             for x in row["context_ids"]), f"No verified context for {cid}")
 
+    def _resolve_windows_newlines(self):
+        # B computes offsets before writing text. Windows may serialize LF as CRLF.
+        # Choose one representation for the whole document, then verify every context.
+        for ctx in self.contexts.values():
+            document_id = ctx["document_id"]
+            text = self.canonical.get(document_id)
+            if text is None or "\r\n" not in text or matches_context_span(text, ctx):
+                continue
+            lf_text = text.replace("\r\n", "\n")
+            if matches_context_span(lf_text, ctx):
+                self.canonical[document_id] = lf_text
+
     def _verify_context(self, ctx):
         cid = ctx["context_id"]
         doc = self.docs.get(ctx["document_id"])
         require(doc is not None and doc["document_id"] in self.canonical
                 and doc["work_id"] == ctx["citing_work_id"], f"Invalid document link for {cid}")
         text = self.canonical[ctx["document_id"]]
-        start, end = ctx["span_start"], ctx["span_end"]
-        require(type(start) is int and type(end) is int and 0 <= start < end <= len(text)
-                and text[start:end] == ctx["quote"] and ctx["text_basis"] == "parser_canonical_text",
+        require(matches_context_span(text, ctx) and ctx["text_basis"] == "parser_canonical_text",
                 f"Canonical quote or span mismatch for {cid}")
         require(ctx["context_scope"] in {"sentence", "paragraph", "section"}
                 and ctx["citation_link_status"] in {"verified", "ambiguous", "not_found"},

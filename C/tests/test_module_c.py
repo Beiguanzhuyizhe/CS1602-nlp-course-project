@@ -3,13 +3,14 @@ import contextlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from fixtures.build import AT, create
+from fixtures.build import AT, create, document
 from module_c.__main__ import main
 from module_c.io import ContextPackage, ContractError, Handoff, file_hash, read_json, read_rows, record, write_json, write_rows
 from module_c.judge import Judge, rules, validate_judgment
@@ -47,11 +48,11 @@ class ModuleC(unittest.TestCase):
         return assessments, {cid: [evidence[eid] for eid in row["active_evidence_ids"]]
                              for cid, row in assessments.items()}
 
-    def result(self, req, status, *, producer="D", package=None, contexts=(), identities=()):
+    def result(self, req, status, *, producer="D", package=None, documents=(), contexts=(), identities=()):
         return record(
             "test_result", request_id=req["request_id"], action=req["action"], status=status,
             producer_module=producer, output_package_path=package, error_code=None, message=None,
-            started_at=AT, finished_at=AT, result_refs={"document_ids": [], "context_ids": list(contexts),
+            started_at=AT, finished_at=AT, result_refs={"document_ids": list(documents), "context_ids": list(contexts),
                                                        "identity_evidence_ids": list(identities)},
         )
 
@@ -246,6 +247,65 @@ class ModuleC(unittest.TestCase):
             self.assertEqual(len(trace["input_sha256"]), 64)
             self.assertEqual(len(trace["prompt_sha256"]), 64)
             self.assertNotIn("api_key", path.read_text())
+
+    def test_b_windows_canonical_text_uses_parser_offsets(self):
+        ctx = self.b.current_contexts("adopt")[0]
+        doc = self.b.docs[ctx["document_id"]]
+        path = self.b.root / doc["canonical_text_path"]
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        _, evidence = self.evidence(self.run_c())
+        self.assertEqual(evidence["adopt"][0]["usage_labels"], ["method_adoption"])
+
+    def test_b_group_warning_keeps_single_marker_attribution_unknown(self):
+        ctx, target, _ = self.judgment("adopt")
+        warned = {**ctx, "extraction_warnings": ["Grouped citation: semantic attribution requires review."]}
+        result = rules(warned, target)
+        self.assertEqual(result["support_status"], "insufficient")
+        self.assertTrue(result["needs_context"])
+
+    def test_b_failed_snapshot_is_consumed_and_replay_ignores_finish_time(self):
+        c0 = self.run_c()
+        req = next(x for x in read_rows(c0 / "raw/decision_requests.jsonl") if x["candidate_id"] == "expand")
+        shutil.copytree(self.b.root, self.root / "b_failed")
+        tool = self.result(req, "failed", producer="B", package="b_failed")
+        tool["error_code"] = "no_additional_context"
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, "b0", [tool], c1)
+        self.assertEqual(code, 2, output)
+        assessments, _ = self.evidence(c1)
+        self.assertEqual(assessments["expand"]["decision_status"], "final")
+        self.assertIn("no_additional_context", assessments["expand"]["reason"])
+        repeated = {**tool, "finished_at": "2026-12-08T01:00:00+00:00"}
+        self.assertEqual(self.resume(c1, "b0", [repeated], self.root / "c2")[0], 2)
+
+    def test_b_alternate_version_old_context_is_not_new_evidence(self):
+        source_contexts = self.b.root / "raw/contexts.jsonl"
+        current = self.b.current_contexts("ambiguous")[0]
+        original_context_id = current["context_id"]
+        # A whole-section ambiguous context triggers a version check immediately.
+        write_rows(source_contexts, [{**row, "context_scope": "section"} if row["context_id"] ==
+                                     original_context_id else row for row in read_rows(source_contexts)])
+        c0 = self.run_c()
+        req = next(x for x in read_rows(c0 / "raw/decision_requests.jsonl") if x["candidate_id"] == "ambiguous")
+        self.assertEqual(req["action"], "find_alternate_version")
+        alternate = self.root / "b_alternate"
+        shutil.copytree(self.b.root, alternate)
+        added = document(alternate, "b_alternate", current["citing_work_id"], b"<p>Alternate</p>",
+                         "Alternate", "https://example.invalid/alternate")
+        docs = alternate / "raw/documents.jsonl"
+        write_rows(docs, [*read_rows(docs), added])
+        statuses = alternate / "raw/candidate_status.jsonl"
+        write_rows(statuses, [{**row, "document_ids": [*row["document_ids"], added["document_id"]]}
+                              if row["candidate_id"] == "ambiguous" else row for row in read_rows(statuses)])
+        tool = self.result(req, "succeeded", producer="B", package=alternate.name,
+                           documents=[added["document_id"]], contexts=[original_context_id])
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, alternate.name, [tool], c1)
+        self.assertEqual(code, 0, output)
+        assessments, evidence = self.evidence(c1)
+        self.assertEqual(assessments["ambiguous"]["decision_status"], "final")
+        self.assertIn("未返回新增语境", assessments["ambiguous"]["reason"])
+        self.assertEqual(evidence["ambiguous"][0]["support_status"], "insufficient")
 
     def test_b_document_and_c_quote_tampering_are_detected(self):
         c0 = self.run_c()
