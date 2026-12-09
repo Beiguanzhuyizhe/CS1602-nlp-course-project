@@ -1,6 +1,6 @@
 # C 任务书：证据判断、引用者身份核验与补查策略
 
-状态：本目录目前只有任务书与进度模板，代码尚待 C 实现。接口以 [INTERFACE_CONTRACT.md](../INTERFACE_CONTRACT.md) §1、§3–7 为准。你能在只有 A 的情况下开发并测试；真实正文效果验收需要 B 的真实包，不能用合成语境替代。
+状态：C 的四个 CLI、离线规则、模型适配、身份工具和恢复已实现。真实小样与待总装事项见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)。接口以 [INTERFACE_CONTRACT.md](../INTERFACE_CONTRACT.md) §1、§3–7 为准。你能在只有 A 的情况下开发并测试；真实正文效果验收需要 B 的真实包，不能用合成语境替代。
 
 ## 1. 责任与完成标准
 
@@ -33,16 +33,23 @@
 
 usage_labels 和 sentiment 分开。`method_adoption + neutral` 完全可能成立；`result_comparison` 不自动是负面；`resource_reuse` 不自动是方法采用。support_status=supported 不等于有人类复核过。
 
-约定 CLI（待实现）：
+在 C 目录，Python 3.10 或更新版可直接运行。下列命令生成合成样例和第一阶段判断包。
 
-```powershell
-python -m module_c run --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --b-package fixtures/b_sample --config configs/default.json --out runs/c_fixture
-python -m module_c tool --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --request fixtures/identity_request.json --config configs/default.json --out runs/identity_fixture
-python -m module_c resume --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --b-package fixtures/b_expanded --previous-package runs/c_fixture --tool-results fixtures/tool_results.jsonl --config configs/default.json --out runs/c_resumed
-python -m module_c validate --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --b-package fixtures/b_expanded --package runs/c_resumed
+```bash
+export PYTHONPATH=src
+python fixtures/build.py --out runs/demo
+python -m module_c run --offline --a-handoff runs/demo/a.json --b-package runs/demo/b0 --config runs/demo/config.json --out runs/demo/c0
+python -m module_c validate --a-handoff runs/demo/a.json --b-package runs/demo/b0 --package runs/demo/c0
+python -m unittest discover -s tests -v
 ```
 
-这些示例是开发入口规格，fixture 和代码需自己创建；不是当前已经存在的命令结果。run/tool/resume 支持 --offline；离线不能偷偷调远程模型，缺响应缓存明确 partial/cache_miss。
+也可在虚拟环境里执行 `python -m pip install -e .` 后直接调用 CLI。默认仅用 Python 标准库和保守规则，模型配置见 [configs/model.example.json](configs/model.example.json)。兼容端点需支持 Chat Completions 的 JSON 响应格式。把完整 HTTPS 端点、模型名和密钥放在 `C_MODEL_ENDPOINT`、`C_MODEL_NAME`、`C_MODEL_API_KEY` 环境变量中。可按 [.env.example](.env.example) 配置本地环境，密钥勿上传。运行过程中每个语境最多进行配置指定次数的调用。
+
+离线模型回放设置 `model.replay_dir`，路径相对配置文件。使用先前的 `raw/model_outputs` 或提供 `<input_sha256>.<attempt>.json` 格式的原始服务响应文件，模型名和请求参数应与录制时相同。回放记录标为 `replay`。缺匹配响应返回可消费的 partial 包和 `cache_miss`。原始响应若含实际 API Key 只遮蔽该值。
+
+身份工具查的是 [ACL 官方 Fellow 名录](https://www.aclweb.org/aclwiki/ACL_Fellows)。离线时在 `identity` 中提供 `snapshot_path`、`snapshot_sha256`、`snapshot_retrieved_at`，以及合成快照所需的 `snapshot_data_kind`。路径相对配置文件。姓名命中后仍需同一条目中的确切机构或 ORCID 与 A 的作者线索一致。
+
+真实复现、接入示例、人工验收分别见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)、[课程报告 C 节草稿](docs/report-c.md) 和 [人工标注规范](docs/annotation-guide.md)。
 
 ### 3.1 判定与修正流程
 
