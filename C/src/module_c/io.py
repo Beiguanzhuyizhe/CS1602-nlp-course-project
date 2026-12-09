@@ -1,6 +1,7 @@
 """File boundary for contract 1.0.0."""
 import hashlib
 import json
+import os
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -130,13 +131,16 @@ def new_package(out):
         (root / "raw").mkdir(parents=True)
         (root / "verification").mkdir()
         yield root
-        # Reserve the target name atomically before publishing. A competing run must fail.
-        out.mkdir()
+        # A sibling lock reserves publication without creating the destination:
+        # Windows cannot replace an existing directory, even when it is empty.
+        lock = out.parent / ("." + out.name + ".publish.lock")
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         try:
-            root.replace(out)
-        except OSError:
-            out.rmdir()
-            raise
+            require(not out.exists() and not out.is_symlink(), f"Output already exists: {out}")
+            root.rename(out)
+        finally:
+            os.close(fd)
+            lock.unlink()
 
 
 class Handoff:

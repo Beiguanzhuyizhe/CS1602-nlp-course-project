@@ -246,7 +246,7 @@ class ModuleC(unittest.TestCase):
             self.assertEqual(trace["request"]["model"], "configured-model")
             self.assertEqual(len(trace["input_sha256"]), 64)
             self.assertEqual(len(trace["prompt_sha256"]), 64)
-            self.assertNotIn("api_key", path.read_text())
+            self.assertNotIn("api_key", path.read_text(encoding="utf-8"))
 
     def test_b_windows_canonical_text_uses_parser_offsets(self):
         ctx = self.b.current_contexts("adopt")[0]
