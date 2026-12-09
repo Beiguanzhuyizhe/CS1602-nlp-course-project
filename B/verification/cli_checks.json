@@ -1,0 +1,48 @@
+{
+  "run": {
+    "exit_code": 2,
+    "expected": 2,
+    "stderr": "",
+    "stdout": "Processing LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders\nProcessing Recent Advances in Large Language Models for Healthcare\nProcessing Cropformer: An interpretable deep learning framework for crop genomic prediction\nProcessing Unifying aspect-based sentiment analysis BERT and multi-layered graph convolutional networks for comprehensive sentiment dissection\nProcessing DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models\nProcessing ART: A Unified Unsupervised Framework for Incident Management in Microservice Systems\nProcessing Slicedit: Zero-Shot Video Editing With Text-to-Image Diffusion Models Using Spatio-Temporal Slices\nProcessing TagRec: Temporal-Aware Graph Contrastive Learning With Theoretical Augmentation for Sequential Recommendation\nProcessing Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting\nProcessing Deep learning-assisted high-resolution sonar detection of local damage in underwater structures\nProcessing MICE to Meet You: From Re-ranking Only to End-to-End Retrieval\nProcessing LiSA: Linear Stochastic Attention for Long-Range Visual Modeling\nProcessing Are UFOs Real? Introducing Unified Factored Organizers\nProcessing Two-Clustering Regime of Token Dynamics in Causal Attention\nProcessing Simplified Deep Learning Driven Design of Blue Light Grating Couplers\nProcessing Learning complementary features via cross-modal attention for robust 6-DoF grasping\nProcessing Enhancing cyclone intensity estimation with dynamic temporal decay attention and recurrent neural networks\nProcessing A transformer-based stochastic model and application to robust Doppler velocity estimation on smartphones in complex environments\nProcessing Cross-domain recommendation based on three-phase cross-attention and multi-granularity transfer meta-network\nProcessing Mamba-integrated spatio-temporal attention graph convolutional network for session-based recommendation\nProcessing Multi-Label Text Classification Based on Label-Sentence Bi-Attention Fusion Network with Multi-Level Feature Extraction\nProcessing Traffic sign recognition model based on scale sequence features and high-order spatial interactions\nProcessing Discriminating Spectral�CSpatial Feature Extraction for Hyperspectral Image Classification: A Review\nProcessing Symphonym: Universal Phonetic Embeddings for Cross-Script Toponym Matching via Teacher-Student Distillation\nProcessing A Lightweight Framework for Trigger-Guided LoRA-Based Self-Adaptation in LLMs\nProcessing A Comparative Study of Attention Mechanisms in Deep Learning Models for Aspect-based Sentiment Analysis of Customer Reviews\nProcessing An Automated Self-Attention Enhanced Deep Learning Model for Dental Caries Detection\nProcessing Multimodal market information fusion for stock price trend prediction in the pharmaceutical sector\nProcessing EDCM-EA: event prediction based on event development context mining considering event arguments\nProcessing Vulnerability Identification by Harnessing Inter-connected Multi-Source Information\nProcessing Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs\nProcessing DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction\nProcessing Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation\nProcessing StructGPT: A General Framework for Large Language Model to Reason over Structured Data\nProcessing RESDSQL: Decoupling Schema Linking and Skeleton Parsing for Text-to-SQL\nProcessing LEVER: Learning to Verify Language-to-Code Generation with Execution\nProcessing CHESS: Contextual Harnessing for Efficient SQL Synthesis\nProcessing A comprehensive evaluation of ChatGPT's zero-shot Text-to-SQL capability\nProcessing Graphix-T5: Mixing Pre-Trained Transformers with Graph-Aware Layers for Text-to-SQL Parsing\nProcessing A Survey on Employing Large Language Models for Text-to-SQL Tasks\nProcessing MTC-SQL: a memory-enhanced and task-decomposed correction method for text-to-SQL\nProcessing Enhanced Text-to-SQL using cooperative reinforcement learning for small language models\nProcessing Are we too focused on single query language? Investigating text-to-SQL/SPARQL/Cypher task complexity via fine-tuning unbiased T5 models\nProcessing A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs\nProcessing A comparative analysis of NLP models for Text-to-SQL generation\nProcessing LLCE-SQL: Data-Efficient Text-to-SQL Training via Logic-Linking Driven Collaborative Evolution\nProcessing DIVER: A Robust Text-to-SQL System with Dynamic Interactive Value Linking and Evidence Reasoning\nProcessing ASTormer++: A Study on a Chinese Medical Text-to-SQL Model Integrating Conceptual Understanding and Efficiency Optimization\nProcessing SCORE-SQL: Semantic Alignment and Continuous Relational Reasoning for Text-to-SQL\nProcessing OpenSQL: Data-Efficient Text-to-SQL for Open-Source LLMs via Synthesized Intermediate Supervision\nProcessing Analysis of Text-to-SQL Benchmarks: Limitations, Challenges and Opportunities\nProcessing Lightweight Text-to-SQL Enhancement via Schema Ranking and Skeleton-Constrained CoT Distillation\nProcessing UNITE: A Unified Benchmark for Text-to-SQL Evaluation\nProcessing ReFSQL: A Retrieval-Augmentation Framework for Text-to-SQL Generation\nProcessing Retrieval-augmented GPT-3.5-based Text-to-SQL Framework with Sample-aware Prompting and Dynamic Revision Chain\nProcessing SQLfuse: Enhancing Text-to-SQL Performance through Comprehensive LLM Synergy\nProcessing Bridging Global Intent with Local Details: A Hierarchical Representation Approach for Semantic Validation in Text-to-SQL\nProcessing Prism-SQL: A Self-Judging Dual-Path Refraction Framework for Multi-Turn Text-to-SQL\nProcessing SIRIUS-SQL: Anchoring Multi-Candidate Text-to-SQL in Execution Feedback\nProcessing MultiTEND: A Multilingual Benchmark for Natural Language to NoSQL Query Translation\n"
+  },
+  "validate": {
+    "exit_code": 0,
+    "expected": 0,
+    "stderr": "",
+    "stdout": "{\"valid\": true, \"errors\": []}\n"
+  },
+  "tool": {
+    "exit_code": 0,
+    "expected": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "expanded_validate": {
+    "exit_code": 0,
+    "expected": 0,
+    "stderr": "",
+    "stdout": "{\"valid\": true, \"errors\": []}\n"
+  },
+  "fresh_grobid_parse": {
+    "status_code": 200,
+    "work_id": "doi:10.1038/s41598-024-61886-7",
+    "body_blocks": 117,
+    "callouts": 97,
+    "bibliography_entries": 119,
+    "tei_sha256": "3b24123c599b9f8cb8278ff89fa8caba8f51730605a2e4c262f68c7b5d743e65",
+    "tei_path": "runs\\cli_check_93e27511\\verification\\fresh.tei.xml"
+  },
+  "coverage": {
+    "candidate_count": 60,
+    "status_counts": {
+      "context_unresolved": 1,
+      "fulltext_missing": 30,
+      "context_ready": 27,
+      "citation_not_found": 2
+    },
+    "independent_document_work_count": 30,
+    "parsed_document_count": 30,
+    "located_edge_count": 27
+  },
+  "package": "runs\\cli_check_93e27511"
+}

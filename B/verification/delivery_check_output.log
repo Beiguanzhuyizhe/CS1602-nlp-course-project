@@ -1,0 +1,74 @@
+Processing LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders
+Processing Recent Advances in Large Language Models for Healthcare
+Processing Cropformer: An interpretable deep learning framework for crop genomic prediction
+Processing Unifying aspect-based sentiment analysis BERT and multi-layered graph convolutional networks for comprehensive sentiment dissection
+Processing DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models
+Processing ART: A Unified Unsupervised Framework for Incident Management in Microservice Systems
+Processing Slicedit: Zero-Shot Video Editing With Text-to-Image Diffusion Models Using Spatio-Temporal Slices
+Processing TagRec: Temporal-Aware Graph Contrastive Learning With Theoretical Augmentation for Sequential Recommendation
+Processing Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting
+Processing Deep learning-assisted high-resolution sonar detection of local damage in underwater structures
+Processing MICE to Meet You: From Re-ranking Only to End-to-End Retrieval
+Processing LiSA: Linear Stochastic Attention for Long-Range Visual Modeling
+Processing Are UFOs Real? Introducing Unified Factored Organizers
+Processing Two-Clustering Regime of Token Dynamics in Causal Attention
+Processing Simplified Deep Learning Driven Design of Blue Light Grating Couplers
+Processing Learning complementary features via cross-modal attention for robust 6-DoF grasping
+Processing Enhancing cyclone intensity estimation with dynamic temporal decay attention and recurrent neural networks
+Processing A transformer-based stochastic model and application to robust Doppler velocity estimation on smartphones in complex environments
+Processing Cross-domain recommendation based on three-phase cross-attention and multi-granularity transfer meta-network
+Processing Mamba-integrated spatio-temporal attention graph convolutional network for session-based recommendation
+Processing Multi-Label Text Classification Based on Label-Sentence Bi-Attention Fusion Network with Multi-Level Feature Extraction
+Processing Traffic sign recognition model based on scale sequence features and high-order spatial interactions
+Processing Discriminating Spectral¨CSpatial Feature Extraction for Hyperspectral Image Classification: A Review
+Processing Symphonym: Universal Phonetic Embeddings for Cross-Script Toponym Matching via Teacher-Student Distillation
+Processing A Lightweight Framework for Trigger-Guided LoRA-Based Self-Adaptation in LLMs
+Processing A Comparative Study of Attention Mechanisms in Deep Learning Models for Aspect-based Sentiment Analysis of Customer Reviews
+Processing An Automated Self-Attention Enhanced Deep Learning Model for Dental Caries Detection
+Processing Multimodal market information fusion for stock price trend prediction in the pharmaceutical sector
+Processing EDCM-EA: event prediction based on event development context mining considering event arguments
+Processing Vulnerability Identification by Harnessing Inter-connected Multi-Source Information
+Processing Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs
+Processing DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction
+Processing Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation
+Processing StructGPT: A General Framework for Large Language Model to Reason over Structured Data
+Processing RESDSQL: Decoupling Schema Linking and Skeleton Parsing for Text-to-SQL
+Processing LEVER: Learning to Verify Language-to-Code Generation with Execution
+Processing CHESS: Contextual Harnessing for Efficient SQL Synthesis
+Processing A comprehensive evaluation of ChatGPT's zero-shot Text-to-SQL capability
+Processing Graphix-T5: Mixing Pre-Trained Transformers with Graph-Aware Layers for Text-to-SQL Parsing
+Processing A Survey on Employing Large Language Models for Text-to-SQL Tasks
+Processing MTC-SQL: a memory-enhanced and task-decomposed correction method for text-to-SQL
+Processing Enhanced Text-to-SQL using cooperative reinforcement learning for small language models
+Processing Are we too focused on single query language? Investigating text-to-SQL/SPARQL/Cypher task complexity via fine-tuning unbiased T5 models
+Processing A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs
+Processing A comparative analysis of NLP models for Text-to-SQL generation
+Processing LLCE-SQL: Data-Efficient Text-to-SQL Training via Logic-Linking Driven Collaborative Evolution
+Processing DIVER: A Robust Text-to-SQL System with Dynamic Interactive Value Linking and Evidence Reasoning
+Processing ASTormer++: A Study on a Chinese Medical Text-to-SQL Model Integrating Conceptual Understanding and Efficiency Optimization
+Processing SCORE-SQL: Semantic Alignment and Continuous Relational Reasoning for Text-to-SQL
+Processing OpenSQL: Data-Efficient Text-to-SQL for Open-Source LLMs via Synthesized Intermediate Supervision
+Processing Analysis of Text-to-SQL Benchmarks: Limitations, Challenges and Opportunities
+Processing Lightweight Text-to-SQL Enhancement via Schema Ranking and Skeleton-Constrained CoT Distillation
+Processing UNITE: A Unified Benchmark for Text-to-SQL Evaluation
+Processing ReFSQL: A Retrieval-Augmentation Framework for Text-to-SQL Generation
+Processing Retrieval-augmented GPT-3.5-based Text-to-SQL Framework with Sample-aware Prompting and Dynamic Revision Chain
+Processing SQLfuse: Enhancing Text-to-SQL Performance through Comprehensive LLM Synergy
+Processing Bridging Global Intent with Local Details: A Hierarchical Representation Approach for Semantic Validation in Text-to-SQL
+Processing Prism-SQL: A Self-Judging Dual-Path Refraction Framework for Multi-Turn Text-to-SQL
+Processing SIRIUS-SQL: Anchoring Multi-Candidate Text-to-SQL in Execution Feedback
+Processing MultiTEND: A Multilingual Benchmark for Natural Language to NoSQL Query Translation
+{
+  "unittest_exit_code": 0,
+  "offline_validation_errors": [],
+  "relocation_errors": [],
+  "offline_run_exit_code": 2,
+  "offline_replay_errors": [],
+  "expand_exit_code": 0,
+  "expand_validation_errors": [],
+  "repeat_exit_code": 0,
+  "repeat_context_count_unchanged": true,
+  "offline_coverage_matches": true,
+  "context_ids_match": true,
+  "a_sha256": "0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9"
+}

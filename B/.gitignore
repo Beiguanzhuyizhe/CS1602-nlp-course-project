@@ -1,0 +1,3 @@
+# Fulltext snapshots remain local; compact run summaries are in verification/.
+runs/
+cache/

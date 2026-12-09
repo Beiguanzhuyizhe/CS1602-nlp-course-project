@@ -1,0 +1,22 @@
+Processing Citing
+Processing Citing
+Processing Citing
+Processing Citing
+Processing Citing
+Processing Citing
+Processing Citing
+test_alternate_excludes_old_and_preserves_ready (test_module_b.ModuleTests.test_alternate_excludes_old_and_preserves_ready) ... ok
+test_bad_context_rejected (test_module_b.ModuleTests.test_bad_context_rejected) ... ok
+test_expand_and_idempotency (test_module_b.ModuleTests.test_expand_and_idempotency) ... ok
+test_http_failure_and_html_rejected (test_module_b.ModuleTests.test_http_failure_and_html_rejected) ... ok
+test_missing_cache_and_no_overwrite (test_module_b.ModuleTests.test_missing_cache_and_no_overwrite) ... ok
+test_offline_portable_and_quote (test_module_b.ModuleTests.test_offline_portable_and_quote) ... ok
+test_parse_failure_retains_real_document (test_module_b.ModuleTests.test_parse_failure_retains_real_document) ... ok
+test_real_input_60 (test_module_b.ModuleTests.test_real_input_60) ... ok
+test_tamper_rejected (test_module_b.ModuleTests.test_tamper_rejected) ... ok
+test_wrong_bibliography_and_author_year (test_module_b.ModuleTests.test_wrong_bibliography_and_author_year) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.639s
+
+OK
