@@ -1,0 +1,264 @@
+"""C01–C12 contract, grounding and recovery regressions."""
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from fixtures.build import AT, create
+from module_c.__main__ import main
+from module_c.io import ContextPackage, ContractError, Handoff, file_hash, read_json, read_rows, record, write_json, write_rows
+from module_c.judge import Judge, rules, validate_judgment
+
+
+class ModuleC(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        create(self.root)
+        self.a = Handoff(self.root / "a.json")
+        self.b = ContextPackage(self.root / "b0", self.a)
+        self.config = self.root / "config.json"
+
+    def cli(self, command, *args, config=None, offline=True):
+        options = [command, "--a-handoff", str(self.a.path), *map(str, args)]
+        if command != "validate":
+            options.extend(("--config", str(config or self.config)))
+            if offline:
+                options.append("--offline")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = main(options)
+        return code, output.getvalue()
+
+    def run_c(self):
+        code, output = self.cli("run", "--b-package", self.root / "b0", "--out", self.root / "c0")
+        self.assertEqual(code, 0, output)
+        return self.root / "c0"
+
+    def evidence(self, package):
+        assessments = {x["candidate_id"]: x for x in read_rows(package / "raw/candidate_assessments.jsonl")}
+        evidence = {x["evidence_id"]: x for x in read_rows(package / "raw/evidence.jsonl")}
+        return assessments, {cid: [evidence[eid] for eid in row["active_evidence_ids"]]
+                             for cid, row in assessments.items()}
+
+    def result(self, req, status, *, producer="D", package=None, contexts=(), identities=()):
+        return record(
+            "test_result", request_id=req["request_id"], action=req["action"], status=status,
+            producer_module=producer, output_package_path=package, error_code=None, message=None,
+            started_at=AT, finished_at=AT, result_refs={"document_ids": [], "context_ids": list(contexts),
+                                                       "identity_evidence_ids": list(identities)},
+        )
+
+    def resume(self, previous, b_folder, results, out):
+        path = self.root / "results.jsonl"
+        write_rows(path, results)
+        return self.cli("resume", "--b-package", self.root / b_folder,
+                        "--previous-package", previous, "--tool-results", path, "--out", out)
+
+    def judgment(self, candidate):
+        ctx = self.b.current_contexts(candidate)[0]
+        target = self.a.targets["target:1"]
+        return ctx, target, {**rules(ctx, target), "target_work_id": target["work_id"]}
+
+    def test_C01_all_candidates_and_current_links(self):
+        c0 = self.run_c()
+        assessments, evidence = self.evidence(c0)
+        self.assertEqual(set(assessments), set(self.a.candidates))
+        for cid, rows in evidence.items():
+            for row in rows:
+                self.assertEqual(row["candidate_id"], cid)
+                self.assertEqual(row["document_ids"], [self.b.contexts[row["context_ids"][0]]["document_id"]])
+        self.assertEqual(self.cli("validate", "--b-package", self.b.root, "--package", c0)[0], 0)
+
+    def test_C02_axes_are_independent(self):
+        assessments, evidence = self.evidence(self.run_c())
+        self.assertEqual(assessments["adopt"]["verification_status"], "body_checked")
+        self.assertEqual(evidence["adopt"][0]["sentiment"], "neutral")
+        self.assertEqual(evidence["adopt"][0]["usage_labels"], ["method_adoption"])
+        self.assertEqual(assessments["missing"]["verification_status"], "fulltext_missing")
+        self.assertEqual(evidence["missing"], [])
+        self.assertEqual(evidence["praise"][0]["sentiment"], "positive")
+
+    def test_C03_labels_do_not_promote_comparison_or_reuse(self):
+        _, evidence = self.evidence(self.run_c())
+        for candidate, label in (("resource", "resource_reuse"), ("baseline", "result_comparison"),
+                                 ("extension", "method_extension"), ("background", "background")):
+            self.assertEqual(evidence[candidate][0]["usage_labels"], [label])
+        self.assertEqual(evidence["negative"][0]["sentiment"], "negative")
+        self.assertEqual(evidence["mixed"][0]["sentiment"], "mixed")
+        self.assertIn("long text", evidence["mixed"][0]["source_quotes"][0]["quote"])
+
+    def test_C04_wrong_quote_offset_target_or_link_are_rejected(self):
+        ctx, target, result = self.judgment("adopt")
+        mutations = [
+            {"quotes": [{"quote": "invented [1]", "start": 0}]},
+            {"quotes": [{"quote": ctx["quote"], "start": 1}]},
+            {"target_work_id": "wrong"},
+            {"target_contribution": "a nonexistent encoder"},
+        ]
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), self.assertRaises(ContractError):
+                validate_judgment({**result, **mutation}, ctx, target)
+        with self.assertRaises(ContractError):
+            validate_judgment(result, {**ctx, "citation_link_status": "ambiguous"}, target)
+
+    def test_C05_group_and_underspecified_context_request_expansion(self):
+        c0 = self.run_c()
+        _, evidence = self.evidence(c0)
+        for name in ("ambiguous", "group", "expand"):
+            self.assertEqual(evidence[name][0]["support_status"], "insufficient")
+        requests = {x["candidate_id"]: x for x in read_rows(c0 / "raw/decision_requests.jsonl")}
+        self.assertEqual(requests["group"]["action"], "expand_context")
+        self.assertEqual(requests["expand"]["action"], "expand_context")
+        self.assertEqual(requests["missing"]["action"], "find_alternate_version")
+
+    def test_C06_model_retries_keep_malformed_body_and_redact_key(self):
+        ctx, target, result = self.judgment("adopt")
+        settings = {"backend": "chat_completions", "max_attempts": 3, "model": "test"}
+        with patch.dict(os.environ, {"C_MODEL_API_KEY": "model-key-example"}):
+            judge = Judge(self.root, settings, self.config, False)
+        error = HTTPError("https://example.invalid", 429, "rate limit", None, io.BytesIO(b"model-key-example"))
+        bad = {"choices": [{"message": {"content": "not json"}}]}
+        good = {"choices": [{"message": {"content": json.dumps(result)}}]}
+        with patch.object(judge, "response", side_effect=[error, bad, good]) as response:
+            parsed, ids, failure = judge.classify(ctx, target)
+        self.assertEqual(response.call_count, 3)
+        self.assertEqual(parsed, result)
+        self.assertIsNone(failure)
+        traces = [read_json(self.root / f"raw/model_outputs/{mid}.json") for mid in ids]
+        self.assertEqual([x["status"] for x in traces], ["http_429", "invalid_response", "succeeded"])
+        self.assertEqual(traces[0]["response"], "[REDACTED]")
+        self.assertEqual(traces[1]["response"], bad)
+        with patch.object(judge, "response", side_effect=TimeoutError) as response:
+            parsed, ids, failure = judge.classify(ctx, target)
+        self.assertEqual(response.call_count, 3)
+        self.assertEqual((parsed["support_status"], failure), ("insufficient", "network_error"))
+
+    def test_C07_identity_is_source_grounded_and_same_names_are_separate(self):
+        c0 = self.run_c()
+        requests = [x for x in read_rows(c0 / "raw/decision_requests.jsonl")
+                    if x["action"] == "verify_author_identity"]
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(len({req["args"]["citing_author_id"] for req in requests}), 2)
+        results = []
+        for req in requests:
+            cid = req["candidate_id"]
+            request = self.root / f"{cid}.json"
+            write_json(request, req)
+            out = self.root / f"identity_{cid}"
+            self.assertEqual(self.cli("tool", "--request", request, "--out", out)[0], 0)
+            fact = read_rows(out / "raw/identity_evidence.jsonl")[0]
+            if cid == "adopt":
+                self.assertEqual((fact["status"], fact["title_start_year"]), ("verified", 2024))
+                self.assertIn("共同署名", fact["limitations"])
+            else:
+                self.assertEqual((fact["status"], fact["title_start_year"]), ("ambiguous", None))
+            result = read_json(out / "tool_result.json")
+            results.append({**result, "output_package_path": out.name})
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, "b0", results, c1)
+        self.assertEqual(code, 0, output)
+        _, evidence = self.evidence(c1)
+        self.assertEqual(len(evidence["adopt"][0]["identity_evidence_ids"]), 1)
+        self.assertEqual(evidence["adopt"][0]["sentiment"], "neutral")
+        self.assertEqual(evidence["resource"][0]["identity_evidence_ids"], [])
+
+    def test_C08_expansion_supersedes_only_active_evidence(self):
+        c0 = self.run_c()
+        req = next(x for x in read_rows(c0 / "raw/decision_requests.jsonl") if x["candidate_id"] == "expand")
+        b1 = ContextPackage(self.root / "b1", self.a)
+        ctx = b1.current_contexts("expand")[0]
+        tool = self.result(req, "succeeded", producer="B", package="b1", contexts=[ctx["context_id"]])
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, "b1", [tool], c1)
+        self.assertEqual(code, 0, output)
+        assessments, evidence = self.evidence(c1)
+        _, before = self.evidence(c0)
+        self.assertEqual(assessments["expand"]["decision_status"], "final")
+        self.assertEqual(evidence["expand"][0]["usage_labels"], ["method_adoption"])
+        self.assertEqual(evidence["expand"][0]["supersedes_evidence_ids"], [before["expand"][0]["evidence_id"]])
+        old = read_rows(c1 / "raw/evidence.jsonl")
+        self.assertIn(before["expand"][0], old)
+        self.assertEqual(self.resume(c1, "b1", [tool], self.root / "c2")[0], 0)
+
+    def test_C09_errors_and_budget_exhaustion_finalize(self):
+        c0 = self.run_c()
+        statuses = {"expand": "failed", "missing": "budget_exhausted", "group": "cache_miss"}
+        pending = [self.result(req, statuses[req["candidate_id"]])
+                   for req in read_rows(c0 / "raw/decision_requests.jsonl") if req["candidate_id"] in statuses]
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, "b0", pending, c1)
+        self.assertEqual(code, 2, output)
+        assessments, evidence = self.evidence(c1)
+        for cid, status in statuses.items():
+            self.assertEqual(assessments[cid]["decision_status"], "final")
+            self.assertIn(status, assessments[cid]["reason"])
+            self.assertFalse(any(x["support_status"] == "supported" for x in evidence[cid]))
+
+    def test_C10_offline_replay_and_no_overwrite(self):
+        ctx, target, result = self.judgment("adopt")
+        response = {"choices": [{"message": {"content": json.dumps(result)}}]}
+        opts = {"backend": "chat_completions", "model": "recorded", "replay_dir": "raw/model_outputs"}
+        online = Judge(self.root, opts, self.config, False)
+        with patch.object(online, "response", return_value=response):
+            online.classify(ctx, target)
+        offline = Judge(self.root, opts, self.config, True)
+        with patch("module_c.judge.urlopen", side_effect=AssertionError("network in offline mode")):
+            actual, ids, failure = offline.classify(ctx, target)
+            self.assertIsNone(failure)
+            self.assertEqual(actual, result)
+            self.assertEqual(read_json(self.root / f"raw/model_outputs/{ids[0]}.json")["mode"], "replay")
+            _, _, failure = offline.classify(self.b.current_contexts("resource")[0], target)
+            self.assertEqual(failure, "cache_miss")
+        c0 = self.run_c()
+        original = file_hash(c0 / "manifest.json")
+        self.assertEqual(self.cli("run", "--b-package", self.b.root, "--out", c0)[0], 1)
+        self.assertEqual(file_hash(c0 / "manifest.json"), original)
+
+    def test_C11_fixture_cannot_be_relabelled_as_real(self):
+        c0 = self.run_c()
+        path = c0 / "manifest.json"
+        data = read_json(path)
+        self.assertEqual(data["data_kind"], "synthetic_fixture")
+        write_json(path, {**data, "data_kind": "real"})
+        self.assertEqual(self.cli("validate", "--b-package", self.b.root, "--package", c0)[0], 1)
+
+    def test_C12_prompt_trace_and_cache_miss_have_provenance(self):
+        config = self.root / "model.json"
+        write_json(config, {"model": {"backend": "chat_completions", "model": "configured-model"}})
+        out = self.root / "c_partial"
+        code, output = self.cli("run", "--b-package", self.b.root, "--out", out, config=config)
+        self.assertEqual(code, 2, output)
+        manifest = read_json(out / "manifest.json")
+        self.assertEqual(manifest["config_sha256"], file_hash(config))
+        self.assertIn("cache_miss", [e["code"] for e in manifest["errors"]])
+        traces = list((out / "raw/model_outputs").glob("*.json"))
+        self.assertTrue(traces)
+        for path in traces:
+            trace = read_json(path)
+            self.assertEqual(trace["request"]["model"], "configured-model")
+            self.assertEqual(len(trace["input_sha256"]), 64)
+            self.assertEqual(len(trace["prompt_sha256"]), 64)
+            self.assertNotIn("api_key", path.read_text())
+
+    def test_b_document_and_c_quote_tampering_are_detected(self):
+        c0 = self.run_c()
+        path = c0 / "raw/evidence.jsonl"
+        rows = read_rows(path)
+        rows[0]["source_quotes"][0]["quote_end_in_context"] -= 1
+        write_rows(path, rows)
+        self.assertEqual(self.cli("validate", "--b-package", self.b.root, "--package", c0)[0], 1)
+        doc = next(iter(self.b.docs.values()))
+        (self.b.root / doc["file_path"]).write_text("modified")
+        self.assertEqual(self.cli("run", "--b-package", self.b.root, "--out", self.root / "invalid")[0], 1)
+        self.assertFalse((self.root / "invalid").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

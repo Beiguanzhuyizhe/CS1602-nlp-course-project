@@ -1,0 +1,8 @@
+{
+  "model": {"backend": "rules", "max_attempts": 2, "timeout_seconds": 25},
+  "actions": {"max_extra_context_actions": 2, "max_identity_per_candidate": 2},
+  "identity": {
+    "directory_url": "https://www.aclweb.org/aclwiki/ACL_Fellows",
+    "directory_timeout_seconds": 12
+  }
+}
