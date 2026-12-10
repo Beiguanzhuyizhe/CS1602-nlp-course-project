@@ -69,3 +69,8 @@ Python 3.12，cwd=B，解释器 .venv/Scripts/python.exe，配置 configs/defaul
 ## 2026-12-10 新来源与 Windows 接续验收
 
 新增配置 configs/enriched.json 和 verification/verify_enriched_handoff.py；原处理代码保持不变。推荐本机新包 runs/bc_offline_20261210/b_offline，来自补全后的 A 输入。36 篇取得并解析、33 条候选定位、48 条语境；24 条缺全文、2 条 context_unresolved、1 条 citation_not_found。GROBID 0.9.1-crf，与此前 full 版区分。10 项回归通过，B/C 离线验证与一次真实扩读/恢复通过；不代表语义核查正确。产物仍在本地且被 runs/ 忽略，协作者需复制完整包。详见根目录 INTEGRATION_20261210.md 和 verification/enrichment_20261210.json。
+
+
+## 2026-12-10 按错误分流恢复
+
+新增 recovery 模块、默认配置开关和 docs/RECOVERY.md。最新本机推荐包改为 runs/bc_recovery_offline_20261210/b_offline：40 篇全文、37 条定位、54 条语境。独立 PDF-only 同缓存对照为 38/35，XML 兜底再增加两篇；历史前一轮为 36/33。20 条仍缺全文，保留具体诊断及停止原因。17 项 B 回归、17 项 C 回归及离线集成通过；C 语义仍未知。紧凑记录 verification/recovery_20261210.json，完整情况见根目录 INTEGRATION_20261210.md 的第二轮章节。

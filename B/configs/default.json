@@ -5,5 +5,6 @@
   "parse_timeout": 300,
   "max_bytes": 50000000,
   "cache_dir": "../cache/module_b",
-  "data_kind": "real"
+  "data_kind": "real",
+  "recovery": {"enabled": true, "max_requests_per_work": 8, "timeout": 15}
 }

@@ -104,3 +104,5 @@ run/tool 支持 --offline。tool 的动作是 expand_context 或 find_alternate_
 提交代码、依赖锁、配置示例、三种 CLI、严格模型/校验器、真实 B 包、回归日志、人工位置核验、至少一个失败案例。密钥和不可分发的全文按来源规则处理；若某全文不可打包，交付合法来源/manifest，并明确离线回放受限，不能声称完整离线通过。
 
 **完成后必须填写本目录 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)，沿用 A 的 7 节结构。** 特别在 §4 写可复制的测试/离线命令，在 §6.1 写实际包路径、CLI、接口版本和 hash，在 §6.2 写 C/D 如何装配，不只写“已完成”。总装人员会据这些位置取你的版本。
+
+新版全文恢复与最新包位置见 [恢复说明](docs/RECOVERY.md) 及 [集成记录](../INTEGRATION_20261210.md)。默认配置启用恢复；旧 PDF-only 输入/输出仍可验证。

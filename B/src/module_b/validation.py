@@ -36,7 +36,10 @@ def validate(a_path, package):
         for d in docs.values():
             check(d['work_id'] in works, 'document work')
             check(digest(asset(d['file_path']).read_bytes())==d['sha256'], 'document hash')
-            check(d['media_type']=='application/pdf' and d['page_count']>0, 'PDF metadata')
+            if d['media_type']=='application/pdf':
+                check(d['page_count']>0, 'PDF metadata')
+            else:
+                check(d['media_type'] in ('application/xml','text/html') and d['page_count'] is None, 'structured document metadata')
             check(d['parse_status'] in ('parsed','parse_failed'), 'parse status')
             if d['parse_status']=='parsed':
                 asset(d['canonical_text_path']); asset(d['structured_path']); asset(d['index_path'])
@@ -47,7 +50,11 @@ def validate(a_path, package):
             value = asset(d['canonical_text_path']).read_text(encoding='utf-8')
             check(0 <= c['span_start'] < c['span_end'] <= len(value) and value[c['span_start']:c['span_end']]==c['quote'], 'quote/span')
             loc = c['location']
-            check(1 <= loc['page_start'] <= loc['page_end'] <= d['page_count'], 'page range')
+            if d['media_type']=='application/pdf':
+                check(loc['kind']=='pdf' and 1 <= loc['page_start'] <= loc['page_end'] <= d['page_count'], 'page range')
+            else:
+                check(loc['kind']=='html' and loc['page_start'] is None and loc['page_end'] is None
+                      and bool(loc['section'] or loc['paragraph_id']), 'structured location')
             check(c['text_basis']=='parser_canonical_text', 'text basis')
             if c['citation_link_status']=='verified':
                 check(c['bibliography_entry']['entry_id']==c['callout']['bibliography_entry_id'] and c['bibliography_entry']['target_match_basis']!='unresolved', 'bibliography link')

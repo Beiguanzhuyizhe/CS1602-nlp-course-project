@@ -108,7 +108,8 @@ def extract(parsed, candidate, target, doc):
             continue
         b = ref['block']
         pages = b['pages'] or ref['pages']
-        if not pages or min(pages) < 1 or max(pages) > doc['page_count']:
+        is_pdf = doc.get('media_type', 'application/pdf') == 'application/pdf'
+        if is_pdf and (not pages or min(pages) < 1 or max(pages) > doc['page_count']):
             continue
         start, end = b['start'], b['end']
         contexts.append(dict(context_id='CTX_' + stable(doc['document_id'], candidate['candidate_id'], start, end, 'v1'),
@@ -117,7 +118,8 @@ def extract(parsed, candidate, target, doc):
             bibliography_entry=dict(entry_id=entry['entry_id'], raw_text=entry['raw_text'], target_match_basis=basis),
             callout=dict(marker=ref['marker'], bibliography_entry_id=entry['entry_id']),
             quote=parsed['text'][start:end], span_start=start, span_end=end, text_basis='parser_canonical_text',
-            location=dict(kind='pdf', page_start=min(pages), page_end=max(pages), section=b['section'], paragraph_id=b['paragraph_id'], bbox=None),
+            location=dict(kind='pdf' if is_pdf else 'html', page_start=min(pages) if is_pdf else None,
+                          page_end=max(pages) if is_pdf else None, section=b['section'], paragraph_id=b['paragraph_id'], bbox=None),
             extraction_warnings=['Parser reading order and physical page range require visual review.'] +
                 (['Grouped citation: semantic attribution requires review.'] if len(ref['targets']) > 1 else [])))
     return list({c['context_id']: c for c in contexts}.values()), 'context_ready' if contexts else 'context_unresolved'
@@ -143,7 +145,7 @@ def urls(work):
     return list(dict.fromkeys(values))
 
 
-def acquire(work, candidates, cfg, out, offline, excluded=()):
+def _acquire_pdf(work, candidates, cfg, out, offline, excluded=()):
     cache = Path(cfg['cache_dir'])
     cache.mkdir(parents=True, exist_ok=True)
     attempts, docs = [], []
@@ -226,6 +228,15 @@ def acquire(work, candidates, cfg, out, offline, excluded=()):
         if docs and docs[-1]['parse_status'] == 'parsed':
             break
     return docs, attempts
+
+
+def acquire(work, candidates, cfg, out, offline, excluded=()):
+    docs, attempts = _acquire_pdf(work, candidates, cfg, out, offline, excluded)
+    if not cfg.get('recovery', {}).get('enabled') or any(d['parse_status']=='parsed' for d in docs):
+        return docs, attempts
+    from .recovery import recover
+    extra, log = recover(work, candidates, cfg, out, offline, set(excluded) | {d['document_id'] for d in docs})
+    return docs + extra, attempts + log
 
 
 def finish(out, a_path, cfg, tables, runid):

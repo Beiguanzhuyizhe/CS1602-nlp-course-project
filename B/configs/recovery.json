@@ -1,0 +1,10 @@
+{
+  "grobid_url": "http://localhost:8070",
+  "parser_version": "0.9.1-crf",
+  "timeout": 15,
+  "parse_timeout": 180,
+  "max_bytes": 50000000,
+  "cache_dir": "../cache/enriched_20261210",
+  "data_kind": "real",
+  "recovery": {"enabled": true, "max_requests_per_work": 8, "timeout": 15}
+}

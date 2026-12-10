@@ -75,3 +75,18 @@ $b='B/runs/bc_offline_20261210/b_offline'
 该脚本禁止 requests GET/POST，实际执行原/新 A 输入的 B 离线重跑、C 初判、一次 B 扩读、C 恢复和两模块校验。退出码 2 表示可消费的部分结果，当前缺全文与待补查仍存在，不能标成全量完成。
 
 回归：A 19 项、B 10 项、C 17 项通过。日志在 B/verification 下以 20261210 后缀保存。没有给出语义准确率，也没有宣称新增主要影响力结论已经人工核验。
+
+
+## 第二轮：按失败原因恢复（2026-12-10）
+
+分支 fix/b-acquisition-fallbacks 开发。新增 recovery.py，默认配置启用；旧 enriched.json 保留为 PDF-only 对照。网页分类、声明式跳转和 PDF 元数据链接、受支持的完整 HTML、PMC 官方 JATS/XML、DOI 元数据替代来源、有限重试和预算停止均有实现。摘要和购买页不算全文；没有自动浏览器登录或绕过访问权限。
+
+本轮推荐包：B/runs/bc_recovery_offline_20261210/b_offline；C 初判 c0、扩读后的 b_expanded/c1 和 summary.json 均在同级。在线诊断包为 B/runs/b_recovery_v2_20261210。所有运行包仍保留本机；随 Git 提交紧凑记录 B/verification/recovery_20261210.json。
+
+结果：40 篇取得并解析，37 条候选定位，54 条语境，20 条缺全文、2 条 context_unresolved、1 条 citation_not_found。与上一轮 36/33/48 相比增加 4/4/6。新增包括两篇 PMC XML（Cropformer 与光谱空间特征综述）和两篇本轮重新请求成功的 MDPI PDF。不能把两篇 PDF 的成功严格归因于某个请求头，网络可用性也可能影响结果。同一缓存与相同 A 输入的 PDF-only 对照取得 38 篇、定位 35 条；结构化兜底使其进一步到 40/37。
+
+源码经 17 项 B 回归（原10项＋7项恢复测试）、17 项 C 回归，以及禁止 requests GET/POST 的实际离线链路检验。C 接受 XML 来源、原文 span 与非 PDF 的节/段落位置，run/resume/validate 通过。C 默认规则处理 54 条语境，supported 仍为 0，不宣称语义效果改善。C 分类策略本轮没有变更。
+
+重跑：B/verification/verify_enriched_handoff.py 的 --config 改为 B/configs/recovery.json，--out 使用新目录。独立检查：先设置 PYTHONPATH 为 B/src;C/src，再对上述 b_offline 和 c0 使用既有 validate CLI；无需 GROBID 或网络。完整源码说明见 B/docs/RECOVERY.md。
+
+首轮试运行 B/runs/b_recovery_20261210 因空响应解析中止，没有作为成功运行计数。已增加空响应诊断并通过完整重跑；保留该目录用于调查，不删除或覆盖。

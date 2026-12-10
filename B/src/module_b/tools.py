@@ -40,9 +40,9 @@ def execute_tool(request, a_path, package, out, offline=False):
             c = dict(context, context_id='CTX_'+stable(context['context_id'], args['scope'], start, end), parent_context_id=context['context_id'],
                 context_scope=args['scope'], span_start=start, span_end=end, quote=parsed['text'][start:end], run_id=runid)
             pages = [page for b in blocks for page in b.get('pages', [])]
-            if not pages:
+            if doc['media_type']=='application/pdf' and not pages:
                 raise ValueError('section_coordinates_missing')
-            c['location'] = dict(context['location'], page_start=min(pages), page_end=max(pages))
+            c['location'] = dict(context['location'], page_start=min(pages) if pages else None, page_end=max(pages) if pages else None)
             tables['contexts'].append(c)
             next(s for s in tables['candidate_status'] if s['candidate_id']==c['candidate_id'])['context_ids'].append(c['context_id'])
             result.update(status='succeeded', result_refs=dict(document_ids=[doc['document_id']], context_ids=[c['context_id']], identity_evidence_ids=[]))
