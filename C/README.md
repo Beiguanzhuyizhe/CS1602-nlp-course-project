@@ -53,6 +53,8 @@ python -m unittest discover -s tests -v
 
 ### 3.1 判定与修正流程
 
+本轮程序定位、模型语义判断、可选hybrid模式及失败分流见 [模型证据流程](docs/model-flow.md)。API不再负责计算字符位置；最终证据接口保持不变。
+
 先检查 B 的链接状态和短引，再由模型/规则判断语义。模型输出无法解析时有限重试并保留原响应；短引不存在/对象不明时不能用润色修复为“已验证”。
 
 初始含糊 → 请求 expand_context → D 调 B → C resume 读取新 context → 新 evidence supersedes 旧 evidence → assessment 更新 active IDs。原始 C0/B0 保留。失败/预算耗尽也必须能 resume 为 final 并保留未知，不持续请求相同动作。
