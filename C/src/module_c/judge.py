@@ -12,6 +12,29 @@ from .io import (SENTIMENTS, SUPPORT, USAGES, ContractError, key, now, read_json
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
 RULE_VERSION = "rules-1"
+FLOW_VERSION = "evidence-flow-2"
+
+
+class ModelFailure(ContractError):
+    """A bounded inference failure, distinct from semantic lack of context."""
+
+
+def locate_quotes(result, ctx):
+    """Derive positions from literal, unique matches; never trust model offsets."""
+    require(isinstance(result, dict), "Model response must be an object")
+    rows = result.get("quotes")
+    require(isinstance(rows, list) and rows, "At least one source quote is required")
+    located = []
+    for row in rows:
+        quote = row.get("quote") if isinstance(row, dict) else None
+        require(isinstance(quote, str) and quote.strip(), "Invalid source quote")
+        start = ctx["quote"].find(quote)
+        if start < 0:
+            raise ModelFailure("quote_not_found")
+        if ctx["quote"].find(quote, start + 1) >= 0:
+            raise ModelFailure("quote_ambiguous")
+        located.append({"quote": quote, "start": start})
+    return {**result, "quotes": located}
 
 
 def grouped(ctx):
@@ -183,7 +206,7 @@ class Judge:
         self.root = root
         self.settings = settings
         self.backend = settings.get("backend", "rules")
-        require(self.backend in {"rules", "chat_completions", "replay"}, "Unknown model backend")
+        require(self.backend in {"rules", "chat_completions", "hybrid", "replay"}, "Unknown model backend")
         self.offline = offline
         self.name = settings.get("model") or os.getenv(settings.get("model_env", "C_MODEL_NAME"))
         self.endpoint = os.getenv(settings.get("endpoint_env", "C_MODEL_ENDPOINT"))
@@ -196,6 +219,12 @@ class Judge:
         require(type(self.max_attempts) is int and 1 <= self.max_attempts <= 3
                 and 0 < self.timeout <= 120 and type(self.max_tokens) is int and self.max_tokens > 0,
                 "Invalid model bounds")
+        self.thinking = settings.get("thinking")
+        self.reasoning_effort = settings.get("reasoning_effort")
+        require(self.thinking is None or self.thinking in ({"type": "enabled"}, {"type": "disabled"}),
+                "Invalid thinking setting")
+        require(self.reasoning_effort is None or self.reasoning_effort in {"none", "low", "high", "max"},
+                "Invalid reasoning_effort")
 
     def _record(self, trace_id, entry):
         # User-provided provider keys must never be archived, including in an error response.
@@ -208,6 +237,10 @@ class Judge:
     def classify(self, ctx, target):
         if self.backend == "rules" or ctx["citation_link_status"] != "verified" or grouped(ctx):
             return validate_judgment(rules(ctx, target), ctx), [], None
+        if self.backend == "hybrid":
+            deterministic = validate_judgment(rules(ctx, target), ctx)
+            if deterministic["support_status"] == "supported":
+                return deterministic, [], None
         inputs = {"context": {field: ctx[field] for field in
                              ("context_id", "quote", "context_scope", "callout", "bibliography_entry",
                               "extraction_warnings", "location")},
@@ -217,19 +250,34 @@ class Judge:
                    {"role": "user", "content": json.dumps(inputs, ensure_ascii=False, sort_keys=True)}],
                    "temperature": 0, "max_tokens": self.max_tokens,
                    "response_format": {"type": "json_object"}}
-        input_sha = key(request)
+        if self.thinking is not None:
+            request["thinking"] = self.thinking
+        if self.reasoning_effort is not None:
+            request["reasoning_effort"] = self.reasoning_effort
         trace_ids = []
         mode = "replay" if self.offline or self.backend == "replay" else "online"
         for attempt in range(1, self.max_attempts + 1):
+            input_sha = key(request)
             trace_id = "MODEL_" + key([input_sha, mode, now(), attempt])[:24]
             entry = {"mode": mode, "attempt": attempt, "created_at": now(),
-                     "input_sha256": input_sha, "prompt_sha256": key(PROMPT), "request": request}
+                     "input_sha256": input_sha, "prompt_sha256": key(PROMPT), "request": request,
+                     "flow_version": FLOW_VERSION}
             try:
                 response = self.response(mode, request, input_sha, attempt)
                 entry["response"] = response
-                parsed = json.loads(response["choices"][0]["message"]["content"])
+                choice = response["choices"][0]
+                if choice.get("finish_reason") == "length":
+                    raise ModelFailure("output_truncated")
+                parsed = json.loads(choice["message"]["content"])
+                parsed = locate_quotes(parsed, ctx)
                 validate_judgment(parsed, ctx, target)
+                entry["normalized_judgment"] = parsed
+                entry["quote_location_method"] = "unique_exact_match"
                 entry["status"] = "succeeded"
+            except ModelFailure as err:
+                entry["status"] = str(err)
+            except json.JSONDecodeError:
+                entry["status"] = "invalid_json"
             except HTTPError as err:
                 entry["status"] = f"http_{err.code}"
                 entry["response"] = err.read(1_000_000).decode("utf-8", errors="replace")
@@ -244,9 +292,19 @@ class Judge:
             trace_ids.append(trace_id)
             if entry["status"] == "succeeded":
                 return parsed, trace_ids, None
-            if entry["status"] in {"cache_miss", "model_config_missing"} or (
+            if entry["status"] in {"cache_miss", "model_config_missing", "output_truncated"} or (
                     entry["status"].startswith("http_4") and entry["status"] not in {"http_408", "http_429"}):
                 break
+            feedback = {
+                "quote_not_found": "短引没有在context.quote中逐字出现。请重新逐字复制，不改空格和标点。",
+                "quote_ambiguous": "短引在context.quote中出现多次。请复制更长的相邻原文以唯一定位，不要提供位置数字。",
+                "invalid_json": "响应不是有效JSON。请返回一个完整的JSON对象。",
+                "invalid_response": '响应未通过字段、目标或证据校验。quotes必须是[{"quote":"原文"}]对象数组。请检查目标ID、标签和逐字短引，无法支持时保留insufficient。',
+            }.get(entry["status"])
+            if feedback:
+                # Retry the same semantic task with a bounded, program-generated correction.
+                request = {**request, "messages": [*request["messages"],
+                           {"role": "user", "content": feedback}]}
         return insufficient(ctx, target["title"], "模型判断不可用，原始调用记录已保存。",
                             needs_context=False), trace_ids, entry["status"]
 

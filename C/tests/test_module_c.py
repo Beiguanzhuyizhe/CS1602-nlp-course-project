@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from fixtures.build import AT, create, document
 from module_c.__main__ import main
 from module_c.io import ContextPackage, ContractError, Handoff, file_hash, read_json, read_rows, record, write_json, write_rows
-from module_c.judge import Judge, rules, validate_judgment
+from module_c.judge import Judge, locate_quotes, rules, validate_judgment
 
 
 class ModuleC(unittest.TestCase):
@@ -133,7 +133,7 @@ class ModuleC(unittest.TestCase):
         self.assertEqual(parsed, result)
         self.assertIsNone(failure)
         traces = [read_json(self.root / f"raw/model_outputs/{mid}.json") for mid in ids]
-        self.assertEqual([x["status"] for x in traces], ["http_429", "invalid_response", "succeeded"])
+        self.assertEqual([x["status"] for x in traces], ["http_429", "invalid_json", "succeeded"])
         self.assertEqual(traces[0]["response"], "[REDACTED]")
         self.assertEqual(traces[1]["response"], bad)
         with patch.object(judge, "response", side_effect=TimeoutError) as response:
@@ -248,6 +248,20 @@ class ModuleC(unittest.TestCase):
             self.assertEqual(len(trace["prompt_sha256"]), 64)
             self.assertNotIn("api_key", path.read_text(encoding="utf-8"))
 
+    def test_model_truncation_is_partial_without_spurious_b_expansion(self):
+        config = self.root / "model.json"
+        write_json(config, {"model": {"backend": "chat_completions", "model": "test"}})
+        response = {"choices": [{"finish_reason": "length", "message": {"content": "{"}}]}
+        out = self.root / "c_truncated"
+        with patch.object(Judge, "response", return_value=response):
+            code, output = self.cli("run", "--b-package", self.b.root, "--out", out,
+                                    config=config, offline=False)
+        self.assertEqual(code, 2, output)
+        requests = read_rows(out / "raw/decision_requests.jsonl")
+        self.assertFalse(any(x["candidate_id"] == "adopt" for x in requests))
+        self.assertIn("output_truncated", [x["code"] for x in read_json(out / "manifest.json")["errors"]])
+        self.assertEqual(self.cli("validate", "--b-package", self.b.root, "--package", out)[0], 0)
+
     def test_b_windows_canonical_text_uses_parser_offsets(self):
         ctx = self.b.current_contexts("adopt")[0]
         doc = self.b.docs[ctx["document_id"]]
@@ -318,6 +332,122 @@ class ModuleC(unittest.TestCase):
         (self.b.root / doc["file_path"]).write_text("modified")
         self.assertEqual(self.cli("run", "--b-package", self.b.root, "--out", self.root / "invalid")[0], 1)
         self.assertFalse((self.root / "invalid").exists())
+
+
+class ModelFlow(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.ctx = {
+            "context_id": "ctx", "quote": "前文😀。 We use the encoder [1].",
+            "context_scope": "paragraph", "callout": {"marker": "[1]"},
+            "bibliography_entry": {}, "extraction_warnings": [], "location": {},
+            "citation_link_status": "verified",
+        }
+        self.target = {"work_id": "target", "title": "Encoder"}
+        self.result = {
+            "target_work_id": "target", "target_contribution": "encoder",
+            "usage_labels": ["method_adoption"], "sentiment": "neutral",
+            "support_status": "supported", "rationale": "正文明确采用编码器。",
+            "limitations": "只证明编码器用途。", "needs_context": False,
+            "quotes": [{"quote": "We use the encoder [1]."}],
+        }
+
+    def judge(self, **opts):
+        return Judge(self.root, {"backend": "chat_completions", "model": "test", **opts},
+                     self.root / "config.json", False)
+
+    def response(self, result=None, finish="stop"):
+        return {"choices": [{"finish_reason": finish, "message": {
+            "content": json.dumps(self.result if result is None else result)}}]}
+
+    def test_program_derives_unicode_offset_and_ignores_legacy_number(self):
+        legacy = {**self.result, "quotes": [{**self.result["quotes"][0], "start": 491}]}
+        judge = self.judge()
+        with patch.object(judge, "response", return_value=self.response(legacy)):
+            result, traces, failure = judge.classify(self.ctx, self.target)
+        self.assertIsNone(failure)
+        self.assertEqual(result["quotes"][0]["start"], 5)
+        saved = read_json(self.root / f"raw/model_outputs/{traces[0]}.json")
+        self.assertIn('491', saved["response"]["choices"][0]["message"]["content"])
+        self.assertEqual(saved["normalized_judgment"], result)
+        validate_judgment(result, self.ctx, self.target)
+
+    def test_recorded_real_quotes_get_correct_offsets_without_semantic_rewrite(self):
+        fixture = Path(__file__).resolve().parents[1] / "fixtures/real_quote_regressions.json"
+        for case in read_json(fixture)["cases"]:
+            with self.subTest(paper=case["paper"]):
+                original = case["model_judgment"]
+                actual = locate_quotes(original, case["context"])
+                validate_judgment(actual, case["context"], case["target"])
+                self.assertEqual([x["start"] for x in actual["quotes"]], case["expected_start"])
+                self.assertEqual({k: v for k, v in actual.items() if k != "quotes"},
+                                 {k: v for k, v in original.items() if k != "quotes"})
+
+    def test_string_array_is_rejected_instead_of_silently_changing_schema(self):
+        with self.assertRaises(ContractError):
+            locate_quotes({**self.result, "quotes": ["We use the encoder [1]."]}, self.ctx)
+
+    def test_absent_and_repeated_quotes_are_not_fuzzily_repaired(self):
+        for quote, context, code in (
+            ("We use encoder [1].", self.ctx["quote"], "quote_not_found"),
+            ("We use the encoder [1].", self.ctx["quote"] * 2, "quote_ambiguous"),
+        ):
+            with self.subTest(code=code), self.assertRaisesRegex(ContractError, code):
+                locate_quotes({**self.result, "quotes": [{"quote": quote}]},
+                              {**self.ctx, "quote": context})
+
+    def test_quote_retry_feedback_is_recorded_and_bounded(self):
+        judge = self.judge(max_attempts=2)
+        bad = {**self.result, "quotes": [{"quote": "invented [1]"}]}
+        with patch.object(judge, "response", side_effect=[self.response(bad), self.response()]):
+            result, ids, failure = judge.classify(self.ctx, self.target)
+        first, second = [read_json(self.root / f"raw/model_outputs/{x}.json") for x in ids]
+        self.assertEqual(first["status"], "quote_not_found")
+        self.assertNotEqual(first["input_sha256"], second["input_sha256"])
+        self.assertIn("逐字", second["request"]["messages"][-1]["content"])
+        self.assertEqual(result["support_status"], "supported")
+        self.assertIsNone(failure)
+        replay = self.judge(max_attempts=2, replay_dir="raw/model_outputs")
+        replay.offline = True
+        with patch("module_c.judge.urlopen", side_effect=AssertionError("no network")):
+            self.assertEqual(replay.classify(self.ctx, self.target)[0], result)
+
+    def test_truncation_does_not_repeat_identical_expensive_request(self):
+        judge = self.judge(max_attempts=3, thinking={"type": "enabled"}, reasoning_effort="low")
+        with patch.object(judge, "response", return_value=self.response(finish="length")) as call:
+            result, ids, failure = judge.classify(self.ctx, self.target)
+        self.assertEqual(call.call_count, 1)
+        self.assertEqual(failure, "output_truncated")
+        self.assertFalse(result["needs_context"])
+        trace = read_json(self.root / f"raw/model_outputs/{ids[0]}.json")
+        self.assertEqual(trace["request"]["thinking"], {"type": "enabled"})
+        self.assertEqual(trace["request"]["reasoning_effort"], "low")
+
+    def test_semantic_insufficiency_remains_an_expansion_request(self):
+        result = {**self.result, "support_status": "insufficient", "needs_context": True,
+                  "usage_labels": [], "sentiment": "unknown"}
+        judge = self.judge()
+        with patch.object(judge, "response", return_value=self.response(result)) as call:
+            actual, _, failure = judge.classify(self.ctx, self.target)
+        self.assertEqual(call.call_count, 1)
+        self.assertIsNone(failure)
+        self.assertTrue(actual["needs_context"])
+
+    def test_hybrid_keeps_clear_rules_and_uses_model_for_other_semantics(self):
+        judge = self.judge(backend="hybrid")
+        with patch.object(judge, "response", side_effect=AssertionError("rules handle explicit use")):
+            result, traces, _ = judge.classify(self.ctx, self.target)
+        self.assertEqual(result["usage_labels"], ["method_adoption"])
+        self.assertEqual(traces, [])
+        passive = {**self.ctx, "quote": "The encoder [1] is employed here."}
+        response = {**self.result, "quotes": [{"quote": passive["quote"]}]}
+        with patch.object(judge, "response", return_value=self.response(response)) as call:
+            result, _, failure = judge.classify(passive, self.target)
+        self.assertEqual(call.call_count, 1)
+        self.assertIsNone(failure)
+        self.assertEqual(result["support_status"], "supported")
 
 
 if __name__ == "__main__":

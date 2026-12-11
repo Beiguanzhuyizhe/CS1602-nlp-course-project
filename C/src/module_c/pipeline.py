@@ -6,7 +6,7 @@ import shutil
 from .io import (ACTIONS, B_STATUS, KEY_FIELDS, KINDS, RESULTS, SEMANTIC_ACTIONS, VERSION,
                  artifact, combined_kind, file_hash, indexed, key, manifest, now, provenance,
                  read_json, read_rows, record, require, upstream, write_json, write_rows)
-from .judge import Judge, RULE_VERSION
+from .judge import FLOW_VERSION, Judge, RULE_VERSION
 
 TABLES = {
     "evidence": "evidence_id", "candidate_assessments": "candidate_id",
@@ -240,7 +240,7 @@ class Analysis:
             if b_status["status"] not in {"context_ready", "context_unresolved"}:
                 break
             ctx_id = ctx["context_id"]
-            memo_key = key([ctx_id, context_signature(ctx), self.judge.backend,
+            memo_key = key([FLOW_VERSION, ctx_id, context_signature(ctx), self.judge.backend,
                             self.judge.name, self.config_sha])
             cached = self.memo.get(memo_key)
             # Keep the original machine result for unchanged context. Explicitly changing

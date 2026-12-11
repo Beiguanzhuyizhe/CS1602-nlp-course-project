@@ -1,0 +1,463 @@
+{
+  "description": "Three recorded real contexts from the earlier thinking smoke test. Semantic labels are model outputs, not independent human gold. Positions are literal matches.",
+  "cases": [
+    {
+      "context": {
+        "context_id": "CTX_306e70c4266392bda62319c9",
+        "candidate_id": "C965e573ad22823ac456a",
+        "target_work_id": "doi:10.48550/arxiv.1703.03130",
+        "citing_work_id": "doi:10.1109/tmi.2024.3412402",
+        "document_id": "DOC_28e016fdb1101bea6d16fd36583f6a68ae4e28130dee459e2ed014c7c4530c80",
+        "parent_context_id": null,
+        "context_scope": "paragraph",
+        "citation_link_status": "verified",
+        "bibliography_entry": {
+          "entry_id": "b48",
+          "raw_text": "A structured self-attentive sentence embedding ZLin MFeng CNSantos MYu BXiang BZhou YBengio 5th International Conference on Learning Representations 2017",
+          "target_match_basis": "title_authors"
+        },
+        "callout": {
+          "marker": "[49]",
+          "bibliography_entry_id": "b48"
+        },
+        "quote": "Concretely, text tokens are encoded with the same sequential length as image tokens to facilitate alignment between text and image tokens.We define the report as R = {r 1 , r 2 , ..., r L }, L is the report length, r i is the word embedding of the i th word.The text encoder first embeds the report with a vanilla Transformer encoder composed of the multi-head attention layers and feed-forward layers, yielding the textual embeddings S = {s 1 , s 2 , . . ., s L } ∈ R L×dmodel .Subsequently, a structured embedding layer [49] is employed to further encode textual embeddings S into structured text tokens.As shown in Fig. 3 (b), this process is characterized by the following equations ( 1) and (2):",
+        "span_start": 14795,
+        "span_end": 15495,
+        "text_basis": "parser_canonical_text",
+        "location": {
+          "kind": "pdf",
+          "page_start": 4,
+          "page_end": 4,
+          "section": "B. Structured Text Encoder",
+          "paragraph_id": "p19",
+          "bbox": null
+        },
+        "extraction_warnings": [
+          "Parser reading order and physical page range require visual review."
+        ],
+        "schema_version": "1.0.0",
+        "run_id": "b_4938f1a03ffb4b52a0d43e3efb183a36"
+      },
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.1703.03130",
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "publication_date": "2017-03-09",
+        "external_ids": {
+          "doi": "10.48550/arxiv.1703.03130",
+          "arxiv": "1703.03130",
+          "s2": "204a4a70428f3938d2c538a4d74c7ae0416306d8"
+        },
+        "authors": [
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2521552",
+            "name": "Min-Wei Feng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2008193344",
+            "name": "C. Nogueira dos Santos",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2482533",
+            "name": "Mo Yu",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:144028698",
+            "name": "B. Xiang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:145218984",
+            "name": "Bowen Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1751762",
+            "name": "Yoshua Bengio",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 2375,
+        "source": "s2",
+        "source_id": "204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "url": "https://www.semanticscholar.org/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/1703.03130",
+          "https://arxiv.org/pdf/1703.03130"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "sentence_representation"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "model_judgment": {
+        "target_work_id": "doi:10.48550/arxiv.1703.03130",
+        "target_contribution": "A Structured Self-attentive Sentence Embedding",
+        "usage_labels": [
+          "method_adoption"
+        ],
+        "sentiment": "neutral",
+        "support_status": "supported",
+        "rationale": "正文明确说明作者采用[49]的 structured embedding layer 进一步编码文本嵌入，表明该结构化嵌入方法进入作者方案，属于方法采用；句中未对目标工作作正面或负面评价。",
+        "limitations": "仅能确认该结构化嵌入层被采用，无法从本句判断作者是否修改了原方法的具体部分；解析器提示需视觉复核页面顺序，但不影响本句对目标作品的归属。",
+        "quotes": [
+          {
+            "quote": "a structured embedding layer [49] is employed",
+            "start": 491
+          }
+        ],
+        "needs_context": false
+      },
+      "paper": "Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting",
+      "expected_label": [
+        "method_adoption"
+      ],
+      "expected_start": [
+        493
+      ]
+    },
+    {
+      "context": {
+        "context_id": "CTX_ca5e46debb707ce1156e586d",
+        "candidate_id": "Cb74c7e87ad4593250147",
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "citing_work_id": "doi:10.48550/arxiv.2302.05965",
+        "document_id": "DOC_0103be09f523b09c1a76351829f8bf33f9b27e761482e65ca2b6b8fc521f57f4",
+        "parent_context_id": null,
+        "context_scope": "paragraph",
+        "citation_link_status": "verified",
+        "bibliography_entry": {
+          "entry_id": "b21",
+          "raw_text": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Textto-SQL JQi JTang ZHe XWan YCheng CZhou XWang QZhang ZLin EMNLP 2022 2022",
+          "target_match_basis": "title_authors"
+        },
+        "callout": {
+          "marker": "(Qi et al. 2022)",
+          "bibliography_entry_id": "b21"
+        },
+        "quote": "T5-3B (Scholak, Schucher, and Bahdanau 2021) 71.5 74.4 68.0 70.1 T5-3B + PICARD (Scholak, Schucher, and Bahdanau 2021) 75.5 79.3 71.9 75.1 RASAT + PICARD (Qi et al. 2022) 75.3 80.5 70.9 75.5",
+        "span_start": 23643,
+        "span_end": 23833,
+        "text_basis": "parser_canonical_text",
+        "location": {
+          "kind": "pdf",
+          "page_start": 6,
+          "page_end": 6,
+          "section": "Seq2seq methods",
+          "paragraph_id": "p37",
+          "bbox": null
+        },
+        "extraction_warnings": [
+          "Parser reading order and physical page range require visual review."
+        ],
+        "schema_version": "1.0.0",
+        "run_id": "b_4938f1a03ffb4b52a0d43e3efb183a36"
+      },
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.2205.06983",
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "publication_date": "2022-05-14",
+        "external_ids": {
+          "doi": "10.48550/arxiv.2205.06983",
+          "arxiv": "2205.06983",
+          "s2": "14793aa93920cb8f748776cc45c3895de6df5fbf"
+        },
+        "authors": [
+          {
+            "author_id": "s2:2165381168",
+            "name": "Jiexing Qi",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1962427042",
+            "name": "Jingyao Tang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2165399443",
+            "name": "Ziwei He",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:73446139",
+            "name": "Xiangpeng Wan",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2344895705",
+            "name": "Yu Cheng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:47110820",
+            "name": "Cheng-Hu Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2107937507",
+            "name": "Xinbing Wang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:22063226",
+            "name": "Quan-Shi Zhang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 177,
+        "source": "s2",
+        "source_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "url": "https://www.semanticscholar.org/paper/14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/2205.06983",
+          "https://arxiv.org/pdf/2205.06983"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "semantic_parsing"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "model_judgment": {
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "target_contribution": "Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "usage_labels": [
+          "result_comparison"
+        ],
+        "sentiment": "neutral",
+        "support_status": "supported",
+        "rationale": "引文出现在 Seq2seq 方法的结果表中，将“RASAT + PICARD (Qi et al. 2022)”与 T5-3B 等行并列并列出数值，属于结果比较；引文未包含作者对 RASAT 的明确褒贬评价，因此情感标为中性。目标贡献短语取自目标标题，指出将关系结构整合进预训练 Seq2Seq 模型用于 Text-to-SQL。",
+        "limitations": "引文仅为表格行，列名、指标和数据集未在引文内出现，具体比较维度需结合表头；解析器另提示阅读顺序与物理页码需视觉复核。",
+        "quotes": [
+          {
+            "quote": "RASAT + PICARD (Qi et al. 2022) 75.3 80.5 70.9 75.5",
+            "start": 139
+          }
+        ],
+        "needs_context": true
+      },
+      "paper": "RESDSQL: Decoupling Schema Linking and Skeleton Parsing for Text-to-SQL",
+      "expected_label": [
+        "result_comparison"
+      ],
+      "expected_start": [
+        139
+      ]
+    },
+    {
+      "context": {
+        "context_id": "CTX_4515b1b7734984d1ae73a7d0",
+        "candidate_id": "C17cbe56e4ca942bb99da",
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "citing_work_id": "doi:10.18653/v1/2023.findings-emnlp.48",
+        "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+        "parent_context_id": null,
+        "context_scope": "paragraph",
+        "citation_link_status": "verified",
+        "bibliography_entry": {
+          "entry_id": "b19",
+          "raw_text": "Rasat: Integrating relational structures into pretrained seq2seq model for text-tosql JiexingQi JingyaoTang ZiweiHe XiangpengWan ChenghuZhou XinbingWang QuanshiZhang ZhouhanLin arXiv:2205.06983 2022 arXiv preprint",
+          "target_match_basis": "title_authors"
+        },
+        "callout": {
+          "marker": "(Qi et al., 2022)",
+          "bibliography_entry_id": "b19"
+        },
+        "quote": "We design a simple yet effective SQL prompt to make the language model learn the SQL character during encoding.The input of ith sample mainly contains three parts, the question Q i , the database schema S, involving S i =< T , C >, and the SQL prompt SP i .We follow (Qi et al., 2022) to serialize the inputs.Formally,",
+        "span_start": 11755,
+        "span_end": 12073,
+        "text_basis": "parser_canonical_text",
+        "location": {
+          "kind": "pdf",
+          "page_start": 4,
+          "page_end": 4,
+          "section": "Interaction Graph Construction",
+          "paragraph_id": "p29",
+          "bbox": null
+        },
+        "extraction_warnings": [
+          "Parser reading order and physical page range require visual review."
+        ],
+        "schema_version": "1.0.0",
+        "run_id": "b_4938f1a03ffb4b52a0d43e3efb183a36"
+      },
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.2205.06983",
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "publication_date": "2022-05-14",
+        "external_ids": {
+          "doi": "10.48550/arxiv.2205.06983",
+          "arxiv": "2205.06983",
+          "s2": "14793aa93920cb8f748776cc45c3895de6df5fbf"
+        },
+        "authors": [
+          {
+            "author_id": "s2:2165381168",
+            "name": "Jiexing Qi",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1962427042",
+            "name": "Jingyao Tang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2165399443",
+            "name": "Ziwei He",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:73446139",
+            "name": "Xiangpeng Wan",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2344895705",
+            "name": "Yu Cheng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:47110820",
+            "name": "Cheng-Hu Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2107937507",
+            "name": "Xinbing Wang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:22063226",
+            "name": "Quan-Shi Zhang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 177,
+        "source": "s2",
+        "source_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "url": "https://www.semanticscholar.org/paper/14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/2205.06983",
+          "https://arxiv.org/pdf/2205.06983"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "semantic_parsing"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "model_judgment": {
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "target_contribution": "serialize the inputs",
+        "usage_labels": [
+          "method_adoption"
+        ],
+        "sentiment": "neutral",
+        "support_status": "supported",
+        "rationale": "正文明确说“We follow (Qi et al., 2022) to serialize the inputs.”，说明作者在输入构造时采用了 Qi et al. (2022) 的输入序列化做法；上下文没有给出正面或负面评价。",
+        "limitations": "只能确认“输入序列化”这一具体做法被采用，无法据此判断作者是否采用了 Rasat 的关系结构整合或模型其他部分；该段还有解析顺序/页码需视觉复核的警告。",
+        "quotes": [
+          {
+            "quote": "We follow (Qi et al., 2022) to serialize the inputs.",
+            "start": 257
+          }
+        ],
+        "needs_context": false
+      },
+      "paper": "ReFSQL: A Retrieval-Augmentation Framework for Text-to-SQL Generation",
+      "expected_label": [
+        "method_adoption"
+      ],
+      "expected_start": [
+        257
+      ]
+    }
+  ]
+}
