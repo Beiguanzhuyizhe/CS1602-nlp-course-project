@@ -1,6 +1,40 @@
 # D 任务书：编排、报告、证据看板、评测与发布
 
-状态：本目录目前只有任务书与进度模板，代码尚待 D 实现。接口基准为 [INTERFACE_CONTRACT.md](../INTERFACE_CONTRACT.md)，组装操作见 [FINAL_ASSEMBLY.md](../FINAL_ASSEMBLY.md)。你负责把接口接起来，不负责替 B 写解析、替 C 判断语义或独自完成全组标注与报告写作。
+## 联调入口
+
+从仓库根目录运行。使用 Python 3.12，安装 A、B 的依赖（含 PyMuPDF、numpy、lxml、requests）。老版 C 的命令行仍然保留。下面的 D 入口直接调用新版 C 调查流程，输出为联调包，不能当作旧 C 的 manifest 输入。
+
+### 离线复现
+
+将本机离线包解压到 D/runs/offline_review。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
+
+```powershell
+$base = "D/runs/offline_review"
+python -B D/investigate.py "$base/b" D/runs/replay --spec "$base/input.json" --discovery-cache "$base/discovery_cache" --active "$base/active.json" --requested "$base/requested.json" --cache "$base/cache" --mode offline
+python -B C/review/app.py --run D/runs/replay --port 8767
+```
+
+A 重新筛选作者和引用关系，D 核实候选 ID 与 B 快照一致，C 回放已录制的推理。缺少输入或缓存时不能把失败算作新判断。打开 report.html，逐条核对 claims.json、people.json、evidence_review_final.json、summary.json 和 execution.json。run_calls 只统计本次适配器调用，cumulative_calls 包含同一缓存上的历次实验。
+
+### 在线运行
+
+在本地环境配置 DEEPSEEK_API_KEY_FILE、EMBEDDING_API_KEY_FILE，值为仓库外密钥文件路径。默认模型为 deepseek-v4-flash 和 BAAI/bge-m3。可用 DEEPSEEK_BASE_URL、EMBEDDING_BASE_URL、DEEPSEEK_MODEL、EMBEDDING_MODEL 指向可信服务。在线模式会将待判断语境或切块发给相应服务，勿对无外发授权的材料开启。
+
+```powershell
+python -B D/investigate.py D/runs/new_b D/runs/new_report --spec A/runs/lin_zhouhan_final/input.json --mode online --repair-pages
+```
+
+若 new_b 不存在，调用 A 检索、补全地址及 B 解析。首次 PDF 结构化解析需先按 B 的说明启动 GROBID。若已有 B 包，可直接传入该目录，跳过 --spec 时直接读取附带的 A 交接包。当前代表作档案要求有 arXiv ID。--repair-pages 仅复查未定位的 PDF，需使用新输出目录。--mode hybrid --enable model vector 只开模型和向量服务。--bm25 关闭向量。--limits 读取 JSON 全局上限（web、identity、model、vector、tokens、seconds），A/B 初次建包按其自身配置另计。--stage 可选 recover、judge、identity、report。长任务中断可用相同 --cache 和新的输出目录重放成功请求。--pdf-dir 仅用于离线导入已获授权、以候选 ID 命名的 PDF；本地材料无对应模型缓存时语义保持未知，勿分发含这些文件的目录。
+
+### 人工评测
+
+新版标注页将用途、情感和实质影响分开，自动保存至 C/runs/manual_review/annotations-v2.jsonl。保留原版文件。用以下命令计算已标注且首标未提前查看模型的非边界样本指标。人工评测前应冻结模型版本，逐例核查标签和证据。样本可能参与开发，不能直接视为独立测试集。
+
+```powershell
+python -B D/evaluate.py D/runs/replay C/runs/manual_review/annotations-v2.jsonl --reviewer 我
+```
+
+以下为原始分工任务书。
 
 ## 1. 责任与优先级
 

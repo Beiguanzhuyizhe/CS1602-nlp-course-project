@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引用核查 · 人工标注</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193149;background:#f3f6fa;font:14px/1.6 system-ui}
+header,nav,.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:#132c46;color:white;padding:18px 3vw;justify-content:space-between}
+header b{font-size:19px}main{display:grid;grid-template-columns:210px minmax(0,1fr) 310px;gap:18px;max-width:1700px;margin:auto;padding:20px}
+article,aside,section{border:1px solid #e0e6ed;border-radius:13px;padding:18px;background:white;min-width:0}
+aside,section{position:sticky;top:12px;align-self:start;max-height:95vh;overflow:auto}
+button,select,input,textarea{font:inherit;border:1px solid #ced9e6;border-radius:7px;padding:7px;background:white;color:inherit;max-width:100%}
+button,summary,label{cursor:pointer}button:hover,label:has(:checked),.active{background:#e7f1fc;color:#044b98}
+button:disabled{opacity:.5}aside>*{width:100%;margin-bottom:8px}#list button{text-align:left;display:block;width:100%;font-size:12px;margin-bottom:5px}
+h2{font-size:20px;line-height:1.35}small,summary,a{color:#246b79}#excerpt{font:17px/1.75 Georgia;overflow:auto;max-height:340px;white-space:pre-wrap;margin:16px 0;overflow-wrap:anywhere}
+#view{overflow:auto;max-height:68vh;margin-top:8px}img{width:100%;display:block}mark{background:#ffdf88}
+label{padding:5px;display:inline-flex;align-items:center;border-radius:5px}
+fieldset{padding:8px 0;border:0;border-top:1px solid #dce4ec;margin:13px 0}
+legend{font-weight:700}textarea{width:100%;resize:vertical}#submit{background:#126459;color:white;font-weight:600}#result{overflow-wrap:anywhere}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) 300px}aside{position:static;grid-column:1/-1;max-height:165px}}
+@media(max-width:680px){main{display:block;padding:8px}section{position:static;max-height:none}}
+</style>
+<header><b>引用核查　/　人工标注</b><span id="stats"></span></header>
+<main><aside><input id="user" aria-label="标注人" maxlength="40"><button id="switch">切换标注人</button>
+<select id="queue"><option value="sample">边界样本</option><option value="rest">其余样本</option><option value="all">全部语境</option></select>
+<select id="filter"><option value="all">全部进度</option><option value="todo">未标注</option><option value="diff">有分歧</option></select>
+<button id="export">导出本地副本</button><div id="list"></div></aside>
+<article><nav><button id="prev">← 上一条</button><button id="next">下一条 →</button><span id="progress"></span></nav>
+<h2 id="paper"></h2><small id="loc"></small><p id="target"></p><details><summary>查阅代表作贡献原文</summary><div id="profile"></div></details>
+<div id="excerpt"></div><details><summary>参考文献原文</summary><p id="bib"></p></details>
+<div class="line"><a id="pdf" target="_blank" rel="noopener">打开完整论文</a><a id="source" target="_blank" rel="noopener">来源</a></div>
+<div id="preview"><nav><button id="back">前一页</button><span id="page"></span><button id="forward">后一页</button><button id="zoom">放大 / 适宽</button></nav>
+<div id="view"><img id="image" alt="PDF原页预览，保留表格与公式"></div></div></article>
+<section><b>独立判断</b><br><small>单纯采用可选中性。资源使用单列。共同评价可计入正面。缺材料时选未知。</small>
+<form id="form"></form><textarea rows="3" id="note" placeholder="备注，选完三项后自动存盘"></textarea>
+<p id="save" role="status"></p><button id="submit">保存并查看对照</button> <button id="peek">提前查看</button>
+<div id="result"></div></section></main>
+<script>
+const $=id=>document.getElementById(id), fields={
+ usage:['引用用途 · 可多选',{background:'背景',method_adoption:'采用',method_extension:'扩展',resource_reuse:'资源复用',result_comparison:'结果对比',other:'其他',unknown:'未知'}],
+ label:['评价方向',{positive:'正面 1',negative:'负面 2',neutral:'中性 3',mixed:'混合 4',insufficient:'未知 5'}],
+ impact:['实质性正向影响',{confirmed:'已确认',not_observed:'未体现',unknown:'未知'}]}
+let data,rows={},user=localStorage.reviewer2||'我',x,page,busy=false,dirty=false,timer,peeks=new Set()
+async function call(url,b){
+ const resp=await fetch(url,b?{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':data.token},body:JSON.stringify(b)}:{})
+ const v=await resp.json();if(!resp.ok)throw Error(v.error);return v
+}
+for(const [k,[name,opts]] of Object.entries(fields)){
+ const box=document.createElement('fieldset')
+ box.innerHTML='<legend>'+name+'</legend>'+Object.entries(opts).map(([v,t])=>'<label><input type="'+(k==='usage'?'checkbox':'radio')+'" name="'+k+'" value="'+v+'">'+t+'</label>').join('')
+ $('form').append(box)
+}
+const sorted=a=>[...a].sort().join('|')
+function diffs(r,i){return [r.human_label!==i.model_label,sorted(r.usage)!==sorted(i.model.usage_labels.length?i.model.usage_labels:['unknown']),r.impact!==i.model.impact]}
+const base=()=>data.items.filter(i=>$('queue').value==='all'||i.sample===($('queue').value==='sample'))
+const visible=()=>base().filter(i=>$('filter').value==='all'||($('filter').value==='todo'?!rows[i.id]:rows[i.id]&&diffs(rows[i.id],i).some(Boolean)))
+function list(){
+ const all=base(),done=all.filter(i=>rows[i.id]);$('stats').textContent=user+'　已标 '+done.length+' / '+all.length+'　·　仅本机保存'
+ $('list').replaceChildren()
+ for(const i of visible()){
+  const b=document.createElement('button');b.textContent=(rows[i.id]?'✓ ':'○ ')+i.paper.slice(0,52)
+  if(i===x)b.className='active';b.onclick=()=>go(i);$('list').append(b)
+ }
+}
+function showPage(n){
+ if(!x.is_pdf||n<1)return
+ const im=$('image');im.onerror=()=>{$('page').textContent='无法预览此页';im.hidden=true}
+ im.onload=()=>{im.hidden=false};page=n;$('page').textContent='PDF 第 '+n+' 页'
+ im.src='/api/page?id='+encodeURIComponent(x.id)+'&page='+page;$('view').scrollTop=0
+}
+function reveal(){
+ const m=x.model,r=rows[x.id],diff=r?diffs(r,x).map((b,i)=>b?['评价','用途','影响'][i]:'').filter(Boolean):[]
+ const usage=m.usage_labels.map(k=>fields.usage[1][k]).join('、')||'未知'
+ $('result').innerText='模型对照 · '+(r?(diff.length?'分歧在'+diff.join('、'):'三项一致'):'提前查看')+'\n'+usage+' / '+fields.label[1][x.model_label]+' / '+fields.impact[1][m.impact]+'\n'+m.rationale+'\n'+m.limitations+'\n'+m.source_quotes.map(q=>q.quote).join('\n')
+}
+async function go(i){
+ if(!i||busy||(dirty&&!await save()))return
+ x=i;localStorage.review2id=i.id;list();const r=rows[i.id]
+ $('progress').textContent=(base().indexOf(i)+1)+' / '+base().length
+ $('paper').textContent=i.paper;$('target').textContent='目标工作 · '+i.target
+ $('loc').textContent=i.genre+' · '+(i.location.section||'未识别章节')
+ $('profile').innerText=i.profile.map(p=>'p.'+p.page+' '+p.claim+'\n'+p.quote).join('\n')
+ $('bib').textContent=i.bibliography;$('excerpt').replaceChildren()
+ const parts=i.marker?i.quote.split(i.marker):[i.quote]
+ parts.forEach((t,j)=>{if(j){const m=document.createElement('mark');m.textContent=i.marker;$('excerpt').append(m)}$('excerpt').append(t)})
+ $('excerpt').scrollTop=Math.max(0,($('excerpt').querySelector('mark')?.offsetTop||0)-$('excerpt').offsetTop-80)
+ $('pdf').href='/api/document?id='+encodeURIComponent(i.id)+'#page='+(i.location.page_start||1)
+ $('source').href=/^https?:/.test(i.source_url)?i.source_url:'#';$('preview').hidden=!i.is_pdf;showPage(i.location.page_start||1)
+ for(const el of $('form').querySelectorAll('input'))el.checked=el.name==='usage'?!!r?.usage.includes(el.value):r?.[el.name==='label'?'human_label':'impact']===el.value
+ $('note').value=r?.note||'';$('save').textContent=r?'已存盘 · 第'+r.revision+'版':'未标注'
+ $('result').textContent='';if(r||peeks.has(i.id))reveal()
+}
+async function save(){
+ if(busy||!x)return false
+ clearTimeout(timer);const f=new FormData($('form')),usage=f.getAll('usage'),label=f.get('label'),impact=f.get('impact')
+ if(!usage.length||!label||!impact){$('save').textContent='请补齐三项后再切换';return false}
+ busy=true;for(const el of document.querySelectorAll('section button,section input,textarea'))el.disabled=true
+ try{rows[x.id]=await call('/api/annotations',{reviewer:user,id:x.id,usage,label,impact,note:$('note').value,peeked:peeks.has(x.id)||localStorage.getItem('peek'+data.fingerprint+user+x.id)==='1'})
+ dirty=false;$('save').textContent='已自动存盘';list();reveal();return true}
+ catch(e){$('save').textContent=e.message;return false}
+ finally{busy=false;for(const el of document.querySelectorAll('section button,section input,textarea'))el.disabled=false}
+}
+function changed(e){
+ if(e.target.name==='usage'&&e.target.checked)for(const el of document.querySelectorAll('[name=usage]'))if((el.value==='unknown')!==(e.target.value==='unknown'))el.checked=false
+ dirty=true;clearTimeout(timer);timer=setTimeout(save,650)
+}
+$('form').onchange=$('note').oninput=changed
+$('submit').onclick=save;$('peek').onclick=()=>{peeks.add(x.id);localStorage.setItem('peek'+data.fingerprint+user+x.id,'1');reveal()}
+$('back').onclick=()=>showPage(page-1);$('forward').onclick=()=>showPage(page+1)
+$('zoom').onclick=()=>{$('image').style.width=$('image').style.width==='170%'?'100%':'170%'}
+function step(n){const a=visible();if(a.length)go(a[(Math.max(-1,a.indexOf(x))+n+a.length)%a.length])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('queue').onchange=$('filter').onchange=()=>{list();go(visible()[0])}
+$('switch').onclick=async()=>{if(busy||(dirty&&!await save()))return;const name=$('user').value.trim();if(!name)return
+ rows=await call('/api/annotations?reviewer='+encodeURIComponent(name));localStorage.reviewer2=user=name;peeks.clear();go(x)}
+$('export').onclick=async()=>{if(busy||(dirty&&!await save()))return;const e=await call('/api/export',{reviewer:user});$('save').textContent='导出 '+e.count+' 条 · '+e.path}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+document.onkeydown=e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||busy)return
+ if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)
+ if(/^[1-5]$/.test(e.key))document.querySelectorAll('[name=label]')[Number(e.key)-1].click()}
+async function init(){
+ data=await call('/api/data');$('user').value=user;rows=await call('/api/annotations?reviewer='+encodeURIComponent(user))
+ if(!base().length)$('queue').value='all'
+ await go(base().find(i=>i.id===localStorage.review2id)||base()[0])
+}
+init().catch(e=>$('stats').textContent=e.message)
+</script></html>

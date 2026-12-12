@@ -1,0 +1,52 @@
+"""Auditable secondary retrieval. Validate the document itself before indexing."""
+from collections import deque
+import re
+from .retrieval import pdf_index
+from .recovery import classify_html, html_to_tei
+from .core import parse_tei
+
+
+def check_pdf(work,raw):
+    index=pdf_index(raw)
+    first=index['text'][:3500].lower()
+    terms=set(re.findall('[a-z0-9]{4,}',work['title'].lower()))
+    names={a['name'].lower().split()[-1] for a in work['authors'] if a.get('name')}
+    if (len(index['text'])<2000 or not terms or
+        sum(t in first for t in terms)<.85*len(terms) or not any(re.search(r'\b'+re.escape(n)+r'\b',first) for n in names)):
+        raise ValueError('unconfirmed title, authors or incomplete PDF')
+    return index
+
+
+def investigate(work, fetch, discover, attachments, limit=12, excluded=()):
+    links,trace=discover(work,fetch)
+    queue=deque(links.items())
+    seen=set()
+    while queue and len(seen)<limit:
+        url,reason=queue.popleft()
+        if url in seen:
+            continue
+        seen.add(url)
+        entry=dict(url=url,reason=reason)
+        trace.append(entry)
+        try:
+            row,raw=fetch(url)
+            entry.update(status=row['status'],source=row['id'],final_url=row['url'])
+            if row['status']!=200 or not raw:
+                entry['error']='empty' if not raw else 'access_or_http_error'
+                continue
+            if row['sha256'] in excluded:
+                entry['error']='duplicate_document'
+                continue
+            if raw.startswith(b'%PDF'):
+                index=check_pdf(work,raw)
+            else:
+                for link in list(attachments(raw,row['url']))[:4]:
+                    queue.appendleft((link,'repository_attachment'))
+                page,diag=classify_html(raw,row['url'])
+                entry['kind']=diag.get('page_kind')
+                index=parse_tei(html_to_tei(page,work,diag))
+            return dict(trace=trace,status='parsed',index=index,source=row)
+        except Exception as e:
+            entry['error']=str(e)[:90] if isinstance(e,ValueError) else type(e).__name__
+    reason='budget' if queue else 'duplicate_only' if any(x.get('error')=='duplicate_document' for x in trace) else 'no_verified_fulltext'
+    return dict(trace=trace,status=reason)
