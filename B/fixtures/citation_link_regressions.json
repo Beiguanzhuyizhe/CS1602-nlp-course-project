@@ -1,0 +1,521 @@
+{
+  "description": "Minimal original parser fragments from real papers; link expectations are structural diagnostics, not semantic gold.",
+  "cases": [
+    {
+      "context_id": "CTX_d6576e10b2b6ec5c9648b1d6",
+      "tei": "<TEI xmlns=\"http://www.tei-c.org/ns/1.0\"><text><body><p coords=\"2,329.46,355.46,228.54,8.64;2,319.50,366.25,238.25,8.81;2,319.75,377.37,238.25,8.64;2,319.50,388.33,238.50,8.64;2,319.50,399.29,238.50,8.64;2,319.50,410.25,238.50,8.64;2,319.50,421.21,238.50,8.64;2,319.50,432.17,238.50,8.64;2,319.50,443.13,238.50,8.64;2,319.50,454.09,238.50,8.64;2,319.50,465.05,238.50,8.64;2,319.50,475.62,238.50,8.96;2,319.50,486.59,238.50,8.94;2,319.50,497.75,55.74,8.81;2,480.03,497.92,55.17,8.64;2,367.09,508.88,45.10,8.64;2,516.40,508.88,4.29,8.64\"><s coords=\"2,329.46,355.46,228.54,8.64;2,319.50,366.25,238.25,8.81;2,319.75,377.37,138.69,8.64\">We empirically show the effectiveness of GRAPHIX-T5 on several cross-domain text-to-SQL benchmarks, i.e. , SPI-DER, SYN, DK and REALISTIC.</s><s coords=\"2,463.63,377.37,94.38,8.64;2,319.50,388.33,238.50,8.64;2,319.50,399.29,238.50,8.64;2,319.50,410.25,34.41,8.64\">On these datasets, the proposed model achieves new state-of-the-art performance, substantially outperforming all existing models by large margins.</s><s coords=\"2,356.25,410.25,201.75,8.64;2,319.50,421.21,72.75,8.64\">Specifically, GRAPHIX-T5-large surprisingly beats the vanilla T5-3B.</s><s coords=\"2,394.84,421.21,163.16,8.64;2,319.50,432.17,238.50,8.64;2,319.50,443.13,238.50,8.64;2,319.50,454.09,142.63,8.64\">Furthermore, we verified that GRAPHIX-T5 can also achieve the significant improvement in the lowresource and compositional generalization obviously thanks to the introduction of structural bias.</s><s coords=\"2,464.04,454.09,93.97,8.64;2,319.50,465.05,238.50,8.64;2,319.50,475.62,238.50,8.96;2,319.50,486.59,238.50,8.94;2,319.50,497.75,238.50,8.81;2,319.50,508.88,201.18,8.64\">It should be noticed that though we only focus on text-to-SQL parsing in this work, we believe that the general methodology of GRAPHIX-T5 can be extended to structured knowledge grounding tasks, e.g., TableQA <ref type=\"bibr\" coords=\"2,378.13,497.92,101.90,8.64\" target=\"#b19\">(Pasupat and Liang 2015)</ref>, Data-to-text <ref type=\"bibr\" coords=\"2,538.09,497.92,19.92,8.64;2,319.50,508.88,45.10,8.64\" target=\"#b18\">(Nan et al. 2021)</ref> and KBQA <ref type=\"bibr\" coords=\"2,414.68,508.88,101.71,8.64\" target=\"#b27\">(Talmor and Berant 2018)</ref>.</s></p></body><back><listBibl><biblStruct status=\"extracted\" xml:id=\"b19\">\n\t<analytic>\n\t\t<title level=\"a\" type=\"main\">RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Textto-SQL</title>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">P</forename><surname>Pasupat</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">P</forename><surname>Liang</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">J</forename><surname>Qi</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">J</forename><surname>Tang</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Z</forename><surname>He</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">X</forename><surname>Wan</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Y</forename><surname>Cheng</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">C</forename><surname>Zhou</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">X</forename><surname>Wang</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Q</forename><surname>Zhang</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Z</forename><surname>Lin</surname></persName>\n\t\t</author>\n\t</analytic>\n\t<monogr>\n\t\t<title level=\"m\">Proc. of EMNLP</title>\n\t\t<meeting>of EMNLP</meeting>\n\t\t<imprint>\n\t\t\t<date type=\"published\" when=\"2015\">2015. 2022</date>\n\t\t</imprint>\n\t</monogr>\n\t<note>Compositional Semantic Parsing on Semi-Structured Tables Proc. of ACL</note>\n</biblStruct>\n\n</listBibl></back></text></TEI>",
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.2205.06983",
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "publication_date": "2022-05-14",
+        "external_ids": {
+          "doi": "10.48550/arxiv.2205.06983",
+          "arxiv": "2205.06983",
+          "s2": "14793aa93920cb8f748776cc45c3895de6df5fbf"
+        },
+        "authors": [
+          {
+            "author_id": "s2:2165381168",
+            "name": "Jiexing Qi",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1962427042",
+            "name": "Jingyao Tang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2165399443",
+            "name": "Ziwei He",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:73446139",
+            "name": "Xiangpeng Wan",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2344895705",
+            "name": "Yu Cheng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:47110820",
+            "name": "Cheng-Hu Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2107937507",
+            "name": "Xinbing Wang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:22063226",
+            "name": "Quan-Shi Zhang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 177,
+        "source": "s2",
+        "source_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "url": "https://www.semanticscholar.org/paper/14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/2205.06983",
+          "https://arxiv.org/pdf/2205.06983"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "semantic_parsing"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "candidate": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "candidate_id": "Ca7202cfaae2743cfe5b2",
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "citing_work_id": "doi:10.48550/arxiv.2301.07507",
+        "source_edge": {
+          "provider": "s2",
+          "direction": "citing_work -> target_work",
+          "target_provider_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+          "citing_provider_id": "dcffef7c94546389c02c837e0e9290039938b4d2",
+          "provenance": [
+            {
+              "source": "s2",
+              "url": "https://api.semanticscholar.org/graph/v1/paper/14793aa93920cb8f748776cc45c3895de6df5fbf/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=100",
+              "retrieved_at": "2026-12-06T10:10:52.289934+00:00",
+              "sha256": "159d39fa76f486fe2055e7582cee00b4865f5ed4e66b52f90c0a21623e252d86",
+              "cache_key": "3d2e45db3c90288a5891da62ceee454435c2b340a8f6a083b8adbfd038c011d7",
+              "retrieval_mode": "cache"
+            }
+          ]
+        },
+        "selection_reason": [
+          "high_citation_in_retrieved_pool"
+        ],
+        "self_citation": false,
+        "self_citation_basis": "no_overlap_in_available_provider_author_ids",
+        "chronology_status": "later",
+        "dedup_group": "doi:10.48550/arxiv.2301.07507",
+        "verification_status": "graph_edge_only_body_unchecked"
+      },
+      "document": {
+        "document_id": "DOC_d41ef23656bb388829ab567ee3bc1b74e75732fda720483d075f23c6406bd084",
+        "page_count": 10,
+        "media_type": "application/pdf"
+      },
+      "expected_issue": "mixed_bibliography_years"
+    },
+    {
+      "context_id": "CTX_76e28f2edfd9b49434f88c8d",
+      "tei": "<TEI xmlns=\"http://www.tei-c.org/ns/1.0\"><text><body><p coords=\"2,71.64,590.02,483.67,8.64;2,56.69,601.97,498.61,8.64;2,56.69,613.93,498.61,8.64;2,56.69,625.88,70.79,8.64;2,138.15,625.88,417.15,8.64;2,56.69,637.84,95.67,8.64;2,160.24,637.84,395.42,8.64;2,56.69,649.79,460.93,8.64;2,525.49,649.79,29.82,8.64;2,56.69,661.75,498.97,8.64;2,56.69,673.71,269.13,8.64;2,333.69,673.71,221.62,8.64;2,56.69,685.66,245.73,8.64;2,310.30,685.66,245.02,8.64;2,56.69,697.62,498.86,8.64;2,56.69,709.57,141.11,8.64;2,208.47,709.57,2.49,8.64\"><s coords=\"2,71.64,590.02,483.67,8.64;2,56.69,601.97,254.74,8.64\">Building on this formulation, prior Text2SQL research has progressed from sequence-to-sequence encoder-decoder models to structure-aware decoding and schema-centric representations.</s><s coords=\"2,314.54,601.97,240.76,8.64;2,56.69,613.93,498.61,8.64;2,56.69,625.88,70.79,8.64;2,127.48,623.95,10.17,6.39;2,138.15,625.88,2.48,8.64\">Early encoder-decoder approaches jointly encoded questions and schema tokens (tables and columns), often enhanced by schema linking features, and then generated SQL with attention and copy mechanisms <ref type=\"bibr\" coords=\"2,127.48,623.95,5.53,6.39\" target=\"#b7\">8,</ref><ref type=\"bibr\" coords=\"2,133.97,623.95,3.69,6.39\" target=\"#b8\">9</ref> .</s><s coords=\"2,143.71,625.88,411.59,8.64;2,56.69,637.84,95.67,8.64;2,152.37,635.91,7.37,6.39;2,160.24,637.84,2.54,8.64\">Grammar-constrained decoding enforced syntactic validity through production rules, though sometimes at the cost of flexibility <ref type=\"bibr\" coords=\"2,152.37,635.91,7.37,6.39\" target=\"#b9\">10</ref> .</s><s coords=\"2,167.18,637.84,388.48,8.64;2,56.69,649.79,460.93,8.64;2,517.62,647.86,7.37,6.39;2,525.49,649.79,2.53,8.64\">Relation-aware encoders, exemplified by RAT-SQL, modeled tables, columns, and foreign-key relations as structured graphs to strengthen question-schema grounding and improve compositional generalization <ref type=\"bibr\" coords=\"2,517.62,647.86,7.37,6.39\" target=\"#b10\">11</ref> .</s><s coords=\"2,531.12,649.79,24.20,8.64;2,56.69,661.75,498.97,8.64;2,56.69,673.71,269.13,8.64;2,325.82,671.77,7.37,6.39;2,333.69,673.71,221.62,8.64;2,56.69,685.66,245.73,8.64;2,302.42,683.73,7.37,6.39;2,310.30,685.66,2.52,8.64\">These structure-aware ideas have further inspired broader semantic parsing efforts, including mapping natural language to graph query languages such as Cypher via heterogeneous graph representations <ref type=\"bibr\" coords=\"2,325.82,671.77,7.37,6.39\" target=\"#b11\">12</ref> , and integrating relational structures with graph neural networks for multilingual and conversational parsing settings <ref type=\"bibr\" coords=\"2,302.42,683.73,7.37,6.39\" target=\"#b12\">13</ref> .</s><s coords=\"2,315.91,685.66,239.40,8.64;2,56.69,697.62,498.86,8.64;2,56.69,709.57,141.11,8.64;2,197.80,707.64,10.17,6.39;2,208.47,709.57,2.49,8.64\">Other complementary directions include using intermediate sketches to simplify decoding, applying beam search with heuristic pruning, and introducing post-processing modules to fix type mismatches or syntactic errors <ref type=\"bibr\" coords=\"2,197.80,707.64,5.53,6.39\" target=\"#b2\">3,</ref><ref type=\"bibr\" coords=\"2,204.29,707.64,3.69,6.39\" target=\"#b3\">4</ref> .</s></p></body><back><listBibl><biblStruct status=\"extracted\" xml:id=\"b10\">\n\t<analytic>\n\t\t<title level=\"a\" type=\"main\">Rasat: Integrating relational structures into pretrained seq2seq model for text-to-sql</title>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">J</forename><surname>Qi</surname></persName>\n\t\t</author>\n\t</analytic>\n\t<monogr>\n\t\t<title level=\"m\">Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing</title>\n\t\t<meeting>the 2022 Conference on Empirical Methods in Natural Language Processing</meeting>\n\t\t<imprint>\n\t\t\t<date type=\"published\" when=\"2022\">2022</date>\n\t\t\t<biblScope unit=\"page\" from=\"3215\" to=\"3229\"/>\n\t\t</imprint>\n\t</monogr>\n</biblStruct>\n\n</listBibl></back></text></TEI>",
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.2205.06983",
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "publication_date": "2022-05-14",
+        "external_ids": {
+          "doi": "10.48550/arxiv.2205.06983",
+          "arxiv": "2205.06983",
+          "s2": "14793aa93920cb8f748776cc45c3895de6df5fbf"
+        },
+        "authors": [
+          {
+            "author_id": "s2:2165381168",
+            "name": "Jiexing Qi",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1962427042",
+            "name": "Jingyao Tang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2165399443",
+            "name": "Ziwei He",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:73446139",
+            "name": "Xiangpeng Wan",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2344895705",
+            "name": "Yu Cheng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:47110820",
+            "name": "Cheng-Hu Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2107937507",
+            "name": "Xinbing Wang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:22063226",
+            "name": "Quan-Shi Zhang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 177,
+        "source": "s2",
+        "source_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "url": "https://www.semanticscholar.org/paper/14793aa93920cb8f748776cc45c3895de6df5fbf",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/2205.06983",
+          "https://arxiv.org/pdf/2205.06983"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/2205.06983",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "semantic_parsing"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "candidate": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "candidate_id": "C04ffdc82892cf2dc33cd",
+        "target_work_id": "doi:10.48550/arxiv.2205.06983",
+        "citing_work_id": "doi:10.1038/s41598-026-39128-9",
+        "source_edge": {
+          "provider": "s2",
+          "direction": "citing_work -> target_work",
+          "target_provider_id": "14793aa93920cb8f748776cc45c3895de6df5fbf",
+          "citing_provider_id": "426dc741dfd4d5edd7c08b9784aa267709453eb3",
+          "provenance": [
+            {
+              "source": "s2",
+              "url": "https://api.semanticscholar.org/graph/v1/paper/14793aa93920cb8f748776cc45c3895de6df5fbf/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=0",
+              "retrieved_at": "2026-12-06T10:10:51.271169+00:00",
+              "sha256": "024b6c9a9b21d645a7ef472c7c680c71b3b0e5223ac69de24bd40593e5083ada",
+              "cache_key": "74b93c5979b566816a576597d031390b0df440b15840567fdbaaaa0432e15a10",
+              "retrieval_mode": "cache"
+            }
+          ]
+        },
+        "selection_reason": [
+          "recent_in_retrieved_pool"
+        ],
+        "self_citation": false,
+        "self_citation_basis": "no_overlap_in_available_provider_author_ids",
+        "chronology_status": "later",
+        "dedup_group": "doi:10.1038/s41598-026-39128-9",
+        "verification_status": "graph_edge_only_body_unchecked"
+      },
+      "document": {
+        "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+        "page_count": 31,
+        "media_type": "application/pdf"
+      },
+      "expected_issue": "named_work_conflict"
+    },
+    {
+      "context_id": "CTX_4961dd09bfd48f00ca0f788d",
+      "tei": "<TEI xmlns=\"http://www.tei-c.org/ns/1.0\"><text><body><p coords=\"39,108.00,393.95,36.99,8.64;39,162.86,393.95,115.01,8.64;39,295.73,393.63,208.26,8.96;39,108.00,404.54,346.33,8.96;39,454.33,402.96,2.30,6.12;39,457.13,404.54,46.87,8.96;39,108.00,415.44,316.69,9.65;39,424.69,413.87,2.30,6.12;39,427.48,415.44,76.51,9.65;39,108.00,426.35,291.06,9.65;39,108.00,437.19,396.00,9.72;39,108.00,448.17,192.02,8.96;39,300.02,446.60,2.30,6.12;39,302.81,448.17,42.37,8.96\"><s coords=\"39,108.00,393.95,58.69,8.64\">thanks to <ref type=\"bibr\" coords=\"39,147.55,393.95,15.31,8.64\" target=\"#b46\">(47)</ref>.</s><s coords=\"39,169.97,393.95,129.59,8.64\">By Lemma G.1, we obtain <ref type=\"bibr\" coords=\"39,280.42,393.95,15.31,8.64\" target=\"#b45\">(46)</ref>.</s><s coords=\"39,302.84,393.63,201.15,8.96;39,108.00,404.54,346.33,8.96;39,454.33,402.96,2.30,6.12;39,457.13,404.54,36.00,8.74\">Next we show that for all δ &gt; 0 sufficiently small and for all T &gt; 0 large, there exists t = t(δ, T ) &gt; 0 such that |x(t) -α| &lt; δ and |x ′ (t)| &lt; δ.</s><s coords=\"39,497.23,404.85,6.77,8.64;39,108.00,415.44,316.69,9.65;39,424.69,413.87,2.30,6.12;39,427.48,415.44,76.51,9.65;39,108.00,426.35,291.06,9.65;39,108.00,437.19,302.85,9.72\">If this is true, then we can find a sequence τ n → ∞ such that x(τ n ) → α and x ′ (τ n ) → 0. Passing τ n → ∞ in (45), we have A(α) = 0. To this end, we consider two cases: Subcase 1: There exists T &gt; T δ such that x(t) ≤ α + δ for all t ≥ T .</s><s coords=\"39,416.52,437.58,87.47,8.64;39,108.00,448.17,192.02,8.96;39,300.02,446.60,2.30,6.12;39,302.81,448.17,13.84,8.74\">In this case, we have t ∈ [T, T + 2] such that x(T + 2) -x(T ) = 2x ′ (t).</s><s coords=\"39,319.74,448.49,25.44,8.64\">Hence</s></p></body><back><listBibl><biblStruct status=\"extracted\" xml:id=\"b45\">\n\t<analytic>\n\t\t<title level=\"a\" type=\"main\">A structured self-attentive sentence embedding</title>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Zhouhan</forename><surname>Lin</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Minwei</forename><surname>Feng</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Cicero</forename><surname>Nogueira Dos Santos</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Mo</forename><surname>Yu</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Bing</forename><surname>Xiang</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Bowen</forename><surname>Zhou</surname></persName>\n\t\t</author>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Yoshua</forename><surname>Bengio</surname></persName>\n\t\t</author>\n\t</analytic>\n\t<monogr>\n\t\t<title level=\"m\">International Conference on Learning Representations</title>\n\t\t<imprint>\n\t\t\t<date type=\"published\" when=\"2017\">2017</date>\n\t\t</imprint>\n\t</monogr>\n</biblStruct>\n\n</listBibl></back></text></TEI>",
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.1703.03130",
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "publication_date": "2017-03-09",
+        "external_ids": {
+          "doi": "10.48550/arxiv.1703.03130",
+          "arxiv": "1703.03130",
+          "s2": "204a4a70428f3938d2c538a4d74c7ae0416306d8"
+        },
+        "authors": [
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2521552",
+            "name": "Min-Wei Feng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2008193344",
+            "name": "C. Nogueira dos Santos",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2482533",
+            "name": "Mo Yu",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:144028698",
+            "name": "B. Xiang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:145218984",
+            "name": "Bowen Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1751762",
+            "name": "Yoshua Bengio",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 2375,
+        "source": "s2",
+        "source_id": "204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "url": "https://www.semanticscholar.org/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/1703.03130",
+          "https://arxiv.org/pdf/1703.03130"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "sentence_representation"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "candidate": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "candidate_id": "C8b9e892b2bb7ca56ef63",
+        "target_work_id": "doi:10.48550/arxiv.1703.03130",
+        "citing_work_id": "arxiv:2611.18088",
+        "source_edge": {
+          "provider": "s2",
+          "direction": "citing_work -> target_work",
+          "target_provider_id": "204a4a70428f3938d2c538a4d74c7ae0416306d8",
+          "citing_provider_id": "18efb70f24b06f5187992346e79ee721ff379355",
+          "provenance": [
+            {
+              "source": "s2",
+              "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=0",
+              "retrieved_at": "2026-12-06T10:10:36.867479+00:00",
+              "sha256": "5274053cbae3787d66071376a501ce87f861639a9edf0a95160bf2a5c22be640",
+              "cache_key": "a0512922096a567ba084a9fe78fa109c9faac3d81fd786896543c45ff926e5d3",
+              "retrieval_mode": "cache"
+            }
+          ]
+        },
+        "selection_reason": [
+          "recent_in_retrieved_pool"
+        ],
+        "self_citation": false,
+        "self_citation_basis": "no_overlap_in_available_provider_author_ids",
+        "chronology_status": "later",
+        "dedup_group": "arxiv:2611.18088",
+        "verification_status": "graph_edge_only_body_unchecked"
+      },
+      "document": {
+        "document_id": "DOC_caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+        "page_count": 41,
+        "media_type": "application/pdf"
+      },
+      "expected_issue": "equation_number_as_citation"
+    },
+    {
+      "context_id": "CTX_f68fd163d80607d0910171a3",
+      "tei": "<TEI xmlns=\"http://www.tei-c.org/ns/1.0\"><text><body><p coords=\"6,71.64,140.24,189.60,9.96;6,261.40,139.34,4.71,6.12;6,269.38,140.91,16.61,9.30;6,285.98,139.34,17.56,6.12;6,304.04,140.24,235.97,9.96;6,72.00,152.20,80.02,9.96;6,86.94,164.15,214.60,9.96;6,331.69,164.15,208.51,9.96;6,72.00,176.11,295.59,9.96;6,368.34,175.20,4.71,6.12;6,376.87,176.11,115.65,9.96;6,492.62,175.20,4.71,6.12;6,500.60,176.78,28.68,8.74;6,530.03,175.20,4.71,6.12;6,535.24,176.78,6.69,8.74;6,71.64,188.07,285.31,9.96;6,356.95,187.16,19.98,6.12;6,381.54,188.07,158.46,9.96;6,72.00,200.02,87.76,9.96\"><s coords=\"6,71.64,140.24,189.60,9.96;6,261.40,139.34,4.71,6.12;6,269.38,140.91,16.61,9.30;6,285.98,139.34,17.56,6.12;6,304.04,140.24,235.97,9.96;6,72.00,152.20,80.02,9.96\">which extracts the latest K-sub sequence g u ∈ R K×d , where F denotes the encoding function, and d is the size of embedding.</s><s coords=\"6,86.94,164.15,453.26,9.96;6,72.00,176.11,124.37,9.96\">Model-based GEM, following the prior works <ref type=\"bibr\" coords=\"6,305.11,164.15,15.80,9.96\" target=\"#b17\">[18,</ref><ref type=\"bibr\" coords=\"6,324.54,164.15,7.15,9.96\" target=\"#b1\">2]</ref>, we apply the self-attentive mechanism to our guidance extraction module.</s><s coords=\"6,200.81,176.11,166.77,9.96;6,368.34,175.20,4.71,6.12;6,376.87,176.11,115.65,9.96;6,492.62,175.20,4.71,6.12;6,500.60,176.78,28.68,8.74;6,530.03,175.20,4.71,6.12;6,535.24,176.78,6.69,8.74\">The original user behavior sequence S u is first encoded by F as H u = F(S u ).</s><s coords=\"6,71.64,188.07,285.31,9.96;6,356.95,187.16,19.98,6.12;6,381.54,188.07,158.46,9.96;6,72.00,200.02,87.76,9.96\">The self-attentive method extracts the attention weights A ∈ R N ×K using a two-layer MLP with Tanh hidden activation as</s></p></body><back><listBibl><biblStruct status=\"extracted\" xml:id=\"b17\">\n\t<monogr>\n\t\t<title level=\"m\" type=\"main\">A STRUCTURED SELF-ATTENTIVE SENTENCE EMBEDDING</title>\n\t\t<author>\n\t\t\t<persName><forename type=\"first\">Zhouhan</forename><surname>Lin</surname></persName>\n\t\t</author>\n\t\t<imprint/>\n\t</monogr>\n</biblStruct>\n\n</listBibl></back></text></TEI>",
+      "target": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "work_id": "doi:10.48550/arxiv.1703.03130",
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "publication_date": "2017-03-09",
+        "external_ids": {
+          "doi": "10.48550/arxiv.1703.03130",
+          "arxiv": "1703.03130",
+          "s2": "204a4a70428f3938d2c538a4d74c7ae0416306d8"
+        },
+        "authors": [
+          {
+            "author_id": "s2:3146592",
+            "name": "Zhouhan Lin",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2521552",
+            "name": "Min-Wei Feng",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2008193344",
+            "name": "C. Nogueira dos Santos",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:2482533",
+            "name": "Mo Yu",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:144028698",
+            "name": "B. Xiang",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:145218984",
+            "name": "Bowen Zhou",
+            "external_ids": {}
+          },
+          {
+            "author_id": "s2:1751762",
+            "name": "Yoshua Bengio",
+            "external_ids": {}
+          }
+        ],
+        "citation_count": 2375,
+        "source": "s2",
+        "source_id": "204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "url": "https://www.semanticscholar.org/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8",
+        "fulltext_urls": [
+          "http://arxiv.org/pdf/1703.03130",
+          "https://arxiv.org/pdf/1703.03130"
+        ],
+        "versions": [
+          {
+            "url": "http://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          },
+          {
+            "url": "https://arxiv.org/pdf/1703.03130",
+            "status": "not_fetched"
+          }
+        ],
+        "topics": [
+          "sentence_representation"
+        ],
+        "homepage_listed": true,
+        "authorship_status": "homepage_corroborated",
+        "provenance": [
+          {
+            "source": "s2",
+            "url": "https://api.semanticscholar.org/graph/v1/author/3146592/papers?fields=title%2Cyear%2CpublicationDate%2CcitationCount%2CexternalIds%2Cauthors%2CopenAccessPdf%2Curl&limit=100&offset=0",
+            "retrieved_at": "2026-12-06T10:10:36.046443+00:00",
+            "sha256": "400527acbfb6a01d647a486108dd0c634045f6af6ee57b5ef3b9438c419bf19c",
+            "cache_key": "79d50bd54badb0092ee770649186f4936b91961d4d78df2f8e569083b2db5ceb",
+            "retrieval_mode": "cache"
+          }
+        ]
+      },
+      "candidate": {
+        "schema_version": "1.0.0",
+        "run_id": "lin_zhouhan_final",
+        "candidate_id": "Cedcf2fb3f31617e40323",
+        "target_work_id": "doi:10.48550/arxiv.1703.03130",
+        "citing_work_id": "doi:10.1145/3701551.3703555",
+        "source_edge": {
+          "provider": "s2",
+          "direction": "citing_work -> target_work",
+          "target_provider_id": "204a4a70428f3938d2c538a4d74c7ae0416306d8",
+          "citing_provider_id": "2efc97877af539325cd5a0c91ebac4307353c26e",
+          "provenance": [
+            {
+              "source": "s2",
+              "url": "https://api.semanticscholar.org/graph/v1/paper/204a4a70428f3938d2c538a4d74c7ae0416306d8/citations?fields=citingPaper.title%2CcitingPaper.year%2CcitingPaper.publicationDate%2CcitingPaper.citationCount%2CcitingPaper.externalIds%2CcitingPaper.authors%2CcitingPaper.openAccessPdf%2CcitingPaper.url&limit=100&offset=200",
+              "retrieved_at": "2026-12-06T10:10:49.799707+00:00",
+              "sha256": "e58ac38bc0f48328a6b9e1edcf658cc88aeab8d023777217e0a0948e4097f80c",
+              "cache_key": "e5439d83529712f51a2c29400674e50d2a9719efd22a237c3c9683a3f80bb792",
+              "retrieval_mode": "cache"
+            }
+          ]
+        },
+        "selection_reason": [
+          "high_citation_in_retrieved_pool"
+        ],
+        "self_citation": false,
+        "self_citation_basis": "no_overlap_in_available_provider_author_ids",
+        "chronology_status": "later",
+        "dedup_group": "doi:10.1145/3701551.3703555",
+        "verification_status": "graph_edge_only_body_unchecked"
+      },
+      "document": {
+        "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+        "page_count": 17,
+        "media_type": "application/pdf"
+      },
+      "expected_issue": null
+    }
+  ]
+}

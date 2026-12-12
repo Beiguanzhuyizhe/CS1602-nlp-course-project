@@ -12,7 +12,7 @@ from .io import (SENTIMENTS, SUPPORT, USAGES, ContractError, key, now, read_json
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
 RULE_VERSION = "rules-1"
-FLOW_VERSION = "evidence-flow-2"
+FLOW_VERSION = "evidence-flow-4"
 
 
 class ModelFailure(ContractError):
@@ -38,6 +38,8 @@ def locate_quotes(result, ctx):
 
 
 def grouped(ctx):
+    if ctx.get("citation_group", {}).get("is_group"):
+        return True
     if any(warning.casefold().startswith("grouped citation:")
            for warning in ctx.get("extraction_warnings", [])):
         return True
@@ -54,6 +56,46 @@ def grouped(ctx):
                      cluster):
             return True
     return False
+
+
+def attribution_policy(result, ctx, target_work=None):
+    """Keep claims only at the attribution level the model can substantiate."""
+    attribution = result.get("attribution", {})
+    uncertain = attribution.get("uncertainties", [])
+    specific = bool(set(result.get("usage_labels", [])) & {
+        "method_adoption", "method_extension", "resource_reuse"})
+    shared = (attribution.get("scope") == "shared_group"
+              and result.get("usage_labels") == ["background"]
+              and result.get("sentiment") == "neutral")
+    target = attribution.get("scope") == "target" and bool(attribution.get("target_anchor"))
+    needs_named_anchor = ("method_extension" in result.get("usage_labels", [])
+                          or (grouped(ctx) and not shared)
+                          or result.get("sentiment") in {"positive", "negative", "mixed"})
+    anchor = attribution.get("target_anchor", "").casefold()
+    identities = []
+    if target_work:
+        title = target_work["title"]
+        identities.append(title.casefold())
+        short = title.split(":")[0]
+        if re.fullmatch(r"[A-Z][A-Z0-9-]{2,24}", short):
+            identities.append(short.casefold())
+        identities.extend(a["name"].split()[-1].casefold() for a in target_work.get("authors", [])
+                          if a.get("name") and len(a["name"].split()[-1]) >= 3)
+    named_identity = target and any(re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", anchor)
+                                   for x in identities)
+    unsafe = (result.get("support_status") == "supported" and (
+        (attribution.get("scope") == "uncertain") or
+        (attribution.get("scope") == "shared_group" and not shared) or
+        (grouped(ctx) and not (shared or target)) or
+        (needs_named_anchor and not named_identity) or
+        (specific and ("target_identity" in uncertain or "target_contribution" in uncertain)) or
+        (result.get("sentiment") in {"positive", "negative", "mixed"} and "sentiment" in uncertain)))
+    if unsafe:
+        return {**result, "support_status": "insufficient", "usage_labels": [],
+                "sentiment": "unknown", "needs_context": True,
+                "rationale": "归属检查降级：" + result["rationale"],
+                "policy_downgrade": "unresolved_attribution"}
+    return result
 
 
 def insufficient(ctx, title, reason, needs_context=True):
@@ -182,15 +224,32 @@ def validate_judgment(result, ctx, target=None):
     require(result.get("sentiment") in SENTIMENTS and result.get("support_status") in SUPPORT
             and type(result.get("needs_context")) is bool, "Invalid sentiment/support/context flag")
     quotes = result.get("quotes")
+    if "attribution" in result:
+        attribution = result["attribution"]
+        require(isinstance(attribution, dict) and attribution.get("scope") in {"target", "shared_group", "uncertain"}
+                and isinstance(attribution.get("target_anchor"), str)
+                and isinstance(attribution.get("uncertainties"), list)
+                and all(x in {"target_identity", "target_contribution", "sentiment", "context_missing"}
+                        for x in attribution["uncertainties"]), "Invalid attribution")
     require(isinstance(quotes, list) and quotes, "At least one source quote is required")
     for row in quotes:
         quote, start = row.get("quote"), row.get("start")
         require(isinstance(quote, str) and quote.strip() and type(start) is int and start >= 0
                 and ctx["quote"][start:start + len(quote)] == quote, "Source quote/offset mismatch")
     if result["support_status"] == "supported":
-        require(labels and ctx["citation_link_status"] == "verified" and not grouped(ctx)
+        attribution = result.get("attribution", {})
+        shared = (attribution.get("scope") == "shared_group" and labels == ["background"]
+                  and result["sentiment"] == "neutral")
+        named = attribution.get("scope") == "target" and bool(attribution.get("target_anchor"))
+        require(labels and ctx["citation_link_status"] == "verified" and (not grouped(ctx) or shared or named)
                 and any(ctx["callout"]["marker"] in row["quote"] for row in quotes),
                 "A supported claim needs a verified, individually attributable citation with callout")
+        if named:
+            require(any(attribution["target_anchor"] in row["quote"] for row in quotes),
+                    "Attribution anchor absent from source quotes")
+        require(not (set(labels) & {"method_adoption", "method_extension", "resource_reuse"}
+                     and set(attribution.get("uncertainties", [])) & {"target_identity", "target_contribution"}),
+                "A specific claim contradicts unresolved target attribution")
     if target is not None:
         require(result.get("target_work_id") == target["work_id"], "Wrong target work in model judgment")
         if result["support_status"] == "supported":
@@ -235,7 +294,7 @@ class Judge:
         write_json(self.root / "raw/model_outputs" / (trace_id + ".json"), entry)
 
     def classify(self, ctx, target):
-        if self.backend == "rules" or ctx["citation_link_status"] != "verified" or grouped(ctx):
+        if self.backend == "rules" or ctx["citation_link_status"] != "verified":
             return validate_judgment(rules(ctx, target), ctx), [], None
         if self.backend == "hybrid":
             deterministic = validate_judgment(rules(ctx, target), ctx)
@@ -245,7 +304,9 @@ class Judge:
                              ("context_id", "quote", "context_scope", "callout", "bibliography_entry",
                               "extraction_warnings", "location")},
                   "target": {field: target.get(field) for field in
-                             ("work_id", "title", "year", "external_ids")}}
+                             ("work_id", "title", "year", "external_ids", "authors")}}
+        inputs["context"]["citation_group"] = ctx.get("citation_group")
+        inputs["context"]["link_diagnostics"] = ctx.get("link_diagnostics", [])
         request = {"model": self.name, "messages": [{"role": "system", "content": PROMPT},
                    {"role": "user", "content": json.dumps(inputs, ensure_ascii=False, sort_keys=True)}],
                    "temperature": 0, "max_tokens": self.max_tokens,
@@ -255,8 +316,11 @@ class Judge:
         if self.reasoning_effort is not None:
             request["reasoning_effort"] = self.reasoning_effort
         trace_ids = []
+        stage_attempt = 0
+        reviewing = False
         mode = "replay" if self.offline or self.backend == "replay" else "online"
-        for attempt in range(1, self.max_attempts + 1):
+        for attempt in range(1, self.max_attempts * 2 + 1):
+            stage_attempt += 1
             input_sha = key(request)
             trace_id = "MODEL_" + key([input_sha, mode, now(), attempt])[:24]
             entry = {"mode": mode, "attempt": attempt, "created_at": now(),
@@ -270,10 +334,16 @@ class Judge:
                     raise ModelFailure("output_truncated")
                 parsed = json.loads(choice["message"]["content"])
                 parsed = locate_quotes(parsed, ctx)
+                entry["located_judgment"] = parsed
+                parsed = attribution_policy(parsed, ctx, target)
                 validate_judgment(parsed, ctx, target)
                 entry["normalized_judgment"] = parsed
                 entry["quote_location_method"] = "unique_exact_match"
-                entry["status"] = "succeeded"
+                risky = (parsed["support_status"] == "supported" and (
+                    "method_extension" in parsed["usage_labels"] or grouped(ctx) or
+                    parsed["sentiment"] in {"positive", "negative", "mixed"}))
+                entry["stage"] = "review" if reviewing else "classify"
+                entry["status"] = "review_requested" if risky and not reviewing else "succeeded"
             except ModelFailure as err:
                 entry["status"] = str(err)
             except json.JSONDecodeError:
@@ -292,6 +362,14 @@ class Judge:
             trace_ids.append(trace_id)
             if entry["status"] == "succeeded":
                 return parsed, trace_ids, None
+            if entry["status"] == "review_requested":
+                reviewing, stage_attempt = True, 0
+                request = {**request, "messages": [*request["messages"],
+                    {"role": "assistant", "content": choice["message"]["content"]},
+                    {"role": "user", "content": "请独立复核刚才的草稿，返回同一JSON结构的最终判断。重点核对：这是目标论文的具体贡献还是泛指同类技术？limitations是否否定了支持结论？组引用能否单独归属？评价是否针对目标？若无法确认目标身份或具体贡献，填写对应uncertainties并降级insufficient；共同背景仅能shared_group、background、neutral。保留完整原文短引，不需要增加肯定结论。"}]}
+                continue
+            if stage_attempt >= self.max_attempts:
+                break
             if entry["status"] in {"cache_miss", "model_config_missing", "output_truncated"} or (
                     entry["status"].startswith("http_4") and entry["status"] not in {"http_408", "http_429"}):
                 break

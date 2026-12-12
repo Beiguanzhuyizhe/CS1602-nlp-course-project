@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pymupdf
-from module_b.core import parse_tei, extract, run, read, write, records, digest, stable
+from module_b.core import parse_tei, extract, run, reextract, read, write, records, digest, stable
 from module_b.tools import execute_tool
 from module_b.validation import validate
 
@@ -59,6 +59,17 @@ class ModuleTests(unittest.TestCase):
         c = records(out,'contexts')[0]
         self.assertEqual(c['location']['page_end'],2)
         self.assertEqual(c['callout']['marker'],'[3,7]')
+
+    def test_reextract_portable_package_without_cache_or_network(self):
+        package = self.package()
+        shutil.rmtree(self.root/'cache')
+        out = self.root/'reextracted'
+        with patch('requests.get',side_effect=AssertionError('no network')),patch('requests.post',side_effect=AssertionError('no network')):
+            self.assertEqual(reextract(self.a,package,out),0)
+        self.assertEqual(validate(self.a,out),[])
+        self.assertEqual(records(out,'contexts')[0]['callout']['marker'],'[3,7]')
+        self.assertTrue(records(out,'contexts')[0]['citation_group']['is_group'])
+        self.assertEqual(validate(self.a,package),[])
 
     def test_wrong_bibliography_and_author_year(self):
         parsed = parse_tei(TEI.replace(b'[3,7]',b'(Lin et al., 2017)'))

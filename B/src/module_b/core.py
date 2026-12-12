@@ -12,6 +12,7 @@ from pathlib import Path
 import pymupdf
 import requests
 from lxml import etree as ET
+from .citation_links import annotate_refs, conflicts
 
 NS = {'t': 'http://www.tei-c.org/ns/1.0'}
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
@@ -68,16 +69,21 @@ def parse_tei(data):
         block_pages = sorted({int(c.split(',')[0]) for coord in coords for c in coord.split(';') if c and c.split(',')[0].isdigit()})
         block = dict(start=start, end=start+len(value), paragraph_id=f'p{i}', section=section, section_id=section_id, pages=block_pages)
         blocks.append(block)
+        paragraph_refs = []
         for ref in p.xpath('.//t:ref[@type="bibr"]', namespaces=NS):
             coords = ref.get('coords', '') or p.get('coords', '')
             pages = [int(c.split(',')[0]) for c in coords.split(';') if c and c.split(',')[0].isdigit()]
-            refs.append(dict(block=block, targets=ref.get('target', '').split(), marker=text(ref), pages=pages))
+            paragraph_refs.append(dict(block=block, targets=ref.get('target', '').split(), marker=text(ref), pages=pages))
+        annotate_refs(value, paragraph_refs)
+        refs.extend(paragraph_refs)
     bib = []
     for b in root.xpath('//t:listBibl/t:biblStruct', namespaces=NS):
         titles = b.xpath('.//t:title[@level="a"]', namespaces=NS) or b.xpath('.//t:title', namespaces=NS)
         bib.append(dict(entry_id=b.get(XML_ID), raw_text=text(b), title=text(titles[0]) if titles else '',
                         ids=[text(x).lower() for x in b.xpath('.//t:idno', namespaces=NS)],
-                        surnames=[norm(text(x)) for x in b.xpath('.//t:author//t:surname', namespaces=NS)]))
+                        surnames=[norm(text(x)) for x in b.xpath('.//t:author//t:surname', namespaces=NS)],
+                        years=sorted(set(re.findall(r'\b(?:19|20)\d{2}\b', ' '.join(
+                            text(x) + ' ' + x.get('when', '') for x in b.xpath('.//t:date', namespaces=NS)))))))
     return dict(text=canonical, blocks=blocks, refs=refs, bibliography=bib)
 
 
@@ -112,17 +118,26 @@ def extract(parsed, candidate, target, doc):
         if is_pdf and (not pages or min(pages) < 1 or max(pages) > doc['page_count']):
             continue
         start, end = b['start'], b['end']
-        contexts.append(dict(context_id='CTX_' + stable(doc['document_id'], candidate['candidate_id'], start, end, 'v1'),
+        issues = conflicts(parsed, ref, entry, target)
+        is_group = ref.get('is_group', len(ref['targets']) > 1)
+        marker = ref.get('group_marker', ref['marker']) if is_group else ref['marker']
+        members = [dict(entry_id=x['entry_id'], title=x['title']) for x in parsed['bibliography']
+                   if '#' + str(x['entry_id']) in ref.get('group_targets', ref['targets'])]
+        contexts.append(dict(context_id='CTX_' + stable(doc['document_id'], candidate['candidate_id'], start, end, marker, 'v2'),
             candidate_id=candidate['candidate_id'], target_work_id=candidate['target_work_id'], citing_work_id=candidate['citing_work_id'],
-            document_id=doc['document_id'], parent_context_id=None, context_scope='paragraph', citation_link_status='verified',
+            document_id=doc['document_id'], parent_context_id=None, context_scope='paragraph', citation_link_status='ambiguous' if issues else 'verified',
             bibliography_entry=dict(entry_id=entry['entry_id'], raw_text=entry['raw_text'], target_match_basis=basis),
-            callout=dict(marker=ref['marker'], bibliography_entry_id=entry['entry_id']),
+            callout=dict(marker=marker, bibliography_entry_id=entry['entry_id']),
+            citation_group=dict(is_group=is_group, marker=marker, members=members,
+                                target_entry_id=entry['entry_id'], membership_complete=False),
+            link_diagnostics=issues,
             quote=parsed['text'][start:end], span_start=start, span_end=end, text_basis='parser_canonical_text',
             location=dict(kind='pdf' if is_pdf else 'html', page_start=min(pages) if is_pdf else None,
                           page_end=max(pages) if is_pdf else None, section=b['section'], paragraph_id=b['paragraph_id'], bbox=None),
             extraction_warnings=['Parser reading order and physical page range require visual review.'] +
-                (['Grouped citation: semantic attribution requires review.'] if len(ref['targets']) > 1 else [])))
-    return list({c['context_id']: c for c in contexts}.values()), 'context_ready' if contexts else 'context_unresolved'
+                (['Grouped citation: semantic attribution requires review.'] if is_group else []) + issues))
+    contexts = list({c['context_id']: c for c in contexts}.values())
+    return contexts, 'context_ready' if any(c['citation_link_status']=='verified' for c in contexts) else 'context_unresolved'
 
 
 def load_a(path):
@@ -278,6 +293,46 @@ def create_out(out):
     for name in ('raw', 'assets', 'verification'):
         (out/name).mkdir()
     return out
+
+
+def reextract(a_path, package, out):
+    """Rebuild links from a hash-checked portable package without network/cache."""
+    source = Path(package)
+    meta = read(source/'manifest.json')
+    if digest(Path(a_path).read_bytes()) != meta['input_files'][0]['sha256']:
+        raise ValueError('A input hash mismatch')
+    for rel, sha in meta['artifact_hashes'].items():
+        path = (source/rel).resolve()
+        if not path.is_relative_to(source.resolve()) or digest(path.read_bytes()) != sha:
+            raise ValueError('input artifact mismatch: '+rel)
+    out = create_out(out)
+    shutil.copytree(source/'assets', out/'assets', dirs_exist_ok=True)
+    tables = {name: records(source, name) for name in TABLES}
+    tables['contexts'] = []
+    a, works = load_a(a_path)
+    candidates = {c['candidate_id']:c for c in a['candidates']}
+    docs = {d['document_id']:d for d in tables['documents']}
+    parsed = {}
+    for did, doc in docs.items():
+        if doc['parse_status']=='parsed':
+            parsed[did] = parse_tei((out/doc['structured_path']).read_bytes())
+            write(out/doc['index_path'], parsed[did])
+            (out/doc['canonical_text_path']).write_text(parsed[did]['text'], encoding='utf-8', newline='')
+    runid = 'b_'+uuid.uuid4().hex
+    for row in tables['candidate_status']:
+        candidate = candidates[row['candidate_id']]
+        contexts, state = [], row['status']
+        for did in row['document_ids']:
+            if did in parsed:
+                found, state = extract(parsed[did], candidate, works[candidate['target_work_id']], docs[did])
+                contexts.extend(found)
+        if contexts:
+            state = 'context_ready' if any(c['citation_link_status']=='verified' for c in contexts) else 'context_unresolved'
+        row.update(context_ids=[c['context_id'] for c in contexts], status=state, reason_code=state, run_id=runid)
+        tables['contexts'].extend(contexts)
+    cfg = read(source/'effective_config.json')
+    cfg['cache_dir'] = str((source/cfg['cache_dir']).resolve())
+    return finish(out, a_path, cfg, tables, runid)
 
 
 def run(a_path, config, out, offline=False):

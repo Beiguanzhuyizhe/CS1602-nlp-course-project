@@ -252,7 +252,8 @@ class Analysis:
                 self.memo[memo_key] = cached
             judgment = cached["judgment"]
             old_for_ctx = [eid for eid in old_ids if ctx_id in self.evidence[eid]["context_ids"]
-                           or ctx["parent_context_id"] in self.evidence[eid]["context_ids"]
+                           or (ctx["parent_context_id"] in self.evidence[eid]["context_ids"]
+                               and ctx["parent_context_id"] not in available_ids)
                            or (self.evidence[eid]["support_status"] != "supported"
                                and all(x not in available_ids
                                        for x in self.evidence[eid]["context_ids"]))]
@@ -309,6 +310,9 @@ class Analysis:
         facts = {field: judgment[field] for field in
                  ("target_contribution", "usage_labels", "sentiment", "support_status",
                   "rationale", "limitations")}
+        for field in ("attribution", "policy_downgrade"):
+            if field in judgment:
+                facts[field] = judgment[field]
         facts.update({field: candidate[field] for field in KEY_FIELDS})
         facts.update(context_ids=[ctx["context_id"]], document_ids=[ctx["document_id"]],
                      identity_evidence_ids=identities if supported else [],

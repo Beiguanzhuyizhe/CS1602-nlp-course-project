@@ -102,6 +102,10 @@ PDF page_start/page_end 从 1 起，为**所读文件物理页**；HTML 页码�
 
 `citation_link_status=verified` 表示目标书目和正文 callout 的关联已由解析/规则确认，不表示语义正向，更不表示人工审过。仅检索到相似方法名时不能填 verified。找不到 callout 可以输出 ambiguous/not_found 的辅助 context，但不能进入强主张。
 
+兼容扩展：B可附加`citation_group`（is_group、完整marker、已解析members、target_entry_id、membership_complete）及`link_diagnostics`。members只记录有结构化链接依据的成员，不用数字推测缺失论文；书目年份混杂、公式误引、命名冲突应保留ambiguous。完整组标记仍须是quote的精确子串。
+
+C可附加`attribution`（scope=target/shared_group/uncertain、原文target_anchor、uncertainties）及`policy_downgrade`。shared_group只允许共同背景、neutral，不得用于声称单篇采用、扩展或正负评价；此时supported仅表示共同背景描述有依据。单篇强判断仍需独立归属。未知或贡献归属不明不能包装成具体方法扩展。旧消费者可忽略新增字段，但不能将共同背景提升成强主张。
+
 ### 3.3 CandidateDocumentStatus（一候选一条当前状态）
 
 ```text

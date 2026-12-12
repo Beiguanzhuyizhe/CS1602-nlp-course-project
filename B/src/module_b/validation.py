@@ -1,5 +1,6 @@
 from pathlib import Path
 from .core import read, records, digest, load_a, TABLES, parse_tei, match_entries
+from .citation_links import conflicts
 
 
 def validate(a_path, package):
@@ -64,6 +65,7 @@ def validate(a_path, package):
                 check(len(matches)==1 and matches[0][0]['entry_id']==c['bibliography_entry']['entry_id'], 'target bibliography mismatch')
                 check(any('#'+str(c['bibliography_entry']['entry_id']) in r['targets'] and
                           c['span_start'] <= r['block']['start'] and r['block']['end'] <= c['span_end']
+                          and not conflicts(parsed, r, matches[0][0], works[c['target_work_id']])
                           for r in parsed['refs']), 'callout absent from context')
             if c['parent_context_id']:
                 check(c['parent_context_id'] in contexts, 'parent context')

@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from fixtures.build import AT, create, document
 from module_c.__main__ import main
 from module_c.io import ContextPackage, ContractError, Handoff, file_hash, read_json, read_rows, record, write_json, write_rows
-from module_c.judge import Judge, locate_quotes, rules, validate_judgment
+from module_c.judge import Judge, attribution_policy, locate_quotes, rules, validate_judgment
 
 
 class ModuleC(unittest.TestCase):
@@ -187,6 +187,23 @@ class ModuleC(unittest.TestCase):
         old = read_rows(c1 / "raw/evidence.jsonl")
         self.assertIn(before["expand"][0], old)
         self.assertEqual(self.resume(c1, "b1", [tool], self.root / "c2")[0], 0)
+
+    def test_ambiguous_expansion_does_not_supersede_still_active_parent(self):
+        c0 = self.run_c()
+        req = next(x for x in read_rows(c0 / "raw/decision_requests.jsonl") if x["candidate_id"] == "expand")
+        path = self.root / "b1/raw/contexts.jsonl"
+        rows = read_rows(path)
+        child = next(x for x in rows if x["parent_context_id"])
+        child["citation_link_status"] = "ambiguous"
+        write_rows(path, rows)
+        tool = self.result(req, "succeeded", producer="B", package="b1", contexts=[child["context_id"]])
+        c1 = self.root / "c1"
+        code, output = self.resume(c0, "b1", [tool], c1)
+        self.assertEqual(code, 0, output)
+        _, evidence = self.evidence(c1)
+        self.assertEqual(len(evidence["expand"]), 2)
+        active = {x["evidence_id"] for x in evidence["expand"]}
+        self.assertFalse(active.intersection(eid for x in evidence["expand"] for eid in x["supersedes_evidence_ids"]))
 
     def test_C09_errors_and_budget_exhaustion_finalize(self):
         c0 = self.run_c()
@@ -388,6 +405,64 @@ class ModelFlow(unittest.TestCase):
     def test_string_array_is_rejected_instead_of_silently_changing_schema(self):
         with self.assertRaises(ContractError):
             locate_quotes({**self.result, "quotes": ["We use the encoder [1]."]}, self.ctx)
+
+    def test_shared_background_can_pass_but_group_adoption_cannot_be_guessed(self):
+        ctx = {**self.ctx, "quote": "Prior encoders [1,2] are discussed.",
+               "callout": {"marker": "[1,2]"}, "citation_group": {"is_group": True}}
+        shared = {**self.result, "usage_labels": ["background"],
+                  "quotes": [{"quote": ctx["quote"]}],
+                  "attribution": {"scope": "shared_group", "target_anchor": "", "uncertainties": []}}
+        judge = self.judge(max_attempts=1)
+        with patch.object(judge, "response", return_value=self.response(shared)) as call:
+            result, ids, failure = judge.classify(ctx, self.target)
+        self.assertEqual(call.call_count, 2)  # one initial judgment and one bounded review
+        self.assertIsNone(failure)
+        validate_judgment(result, ctx, self.target)
+        self.assertEqual(result["support_status"], "supported")
+        guessed = {**shared, "usage_labels": ["method_adoption"]}
+        actual = attribution_policy(guessed, ctx, self.target)
+        self.assertEqual(actual["support_status"], "insufficient")
+        self.assertTrue(actual["needs_context"])
+
+    def test_extension_of_generic_technology_is_not_extension_of_target_paper(self):
+        target = {"title": "A Structured Self-attentive Sentence Embedding", "authors": [{"name":"Zhouhan Lin"}]}
+        draft = {**self.result, "usage_labels": ["method_extension"],
+                 "attribution": {"scope":"target", "target_anchor":"self-attention mechanism [1]", "uncertainties":[]}}
+        self.assertEqual(attribution_policy(draft, self.ctx, target)["support_status"], "insufficient")
+        negative = {**draft, "usage_labels":["background"], "sentiment":"negative"}
+        self.assertEqual(attribution_policy(negative, self.ctx, target)["support_status"], "insufficient")
+        draft["attribution"]["uncertainties"] = ["target_contribution"]
+        with self.assertRaises(ContractError):
+            validate_judgment({**draft, "quotes":[{"quote":self.ctx["quote"], "start":0}]},self.ctx)
+
+    def test_review_can_correct_positive_claim_and_replay_without_network(self):
+        draft = {**self.result, "sentiment":"positive",
+                 "attribution":{"scope":"target", "target_anchor":self.result["quotes"][0]["quote"], "uncertainties":[]}}
+        corrected = {**self.result, "sentiment":"neutral"}
+        judge = self.judge(max_attempts=1, replay_dir="raw/model_outputs")
+        with patch.object(judge, "response", side_effect=[self.response(draft),self.response(corrected)]):
+            actual, ids, failure = judge.classify(self.ctx,self.target)
+        self.assertEqual(actual["sentiment"],"neutral")
+        self.assertIsNone(failure)
+        self.assertEqual([read_json(self.root/f"raw/model_outputs/{x}.json")["status"] for x in ids],
+                         ["review_requested","succeeded"])
+        judge.offline=True
+        with patch("module_c.judge.urlopen",side_effect=AssertionError("no network")):
+            self.assertEqual(judge.classify(self.ctx,self.target)[0],actual)
+
+    def test_review_does_not_force_negative_or_mixed_to_neutral(self):
+        for sentiment in ("negative", "mixed"):
+            with self.subTest(sentiment=sentiment):
+                text = "The encoder [1] is effective but fails on long text."
+                ctx = {**self.ctx, "quote":text}
+                result = {**self.result, "usage_labels":["other"], "sentiment":sentiment,
+                          "quotes":[{"quote":text}],
+                          "attribution":{"scope":"target", "target_anchor":text, "uncertainties":[]}}
+                judge = self.judge(max_attempts=1)
+                with patch.object(judge,"response",return_value=self.response(result)):
+                    actual, _, error = judge.classify(ctx,self.target)
+                self.assertIsNone(error)
+                self.assertEqual(actual["sentiment"],sentiment)
 
     def test_absent_and_repeated_quotes_are_not_fuzzily_repaired(self):
         for quote, context, code in (
