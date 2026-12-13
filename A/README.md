@@ -21,13 +21,13 @@ $py = ".\.venv\Scripts\python.exe"
 & $py D/baseline.py
 ```
 
-**离线**。有权使用组内原始 `phase3_local.zip` 时，解压到 D/runs/，应有 D/runs/phase3/b/manifest.json。已解压的跳过解压。组员把下方 B 替换为本人角色，输出选新目录。无需模型密钥。核对固定材料后重跑，比较59条有效、4条隔离、原文、身份及统计，并要求新调用数为0。只需将 receipt.json 交回A，避免发送运行目录。local 表示本机自检，不能代替另一位同学的复跑。
+**离线**。有权使用组内原始 `phase3_local.zip` 时，解压到 D/runs/，应有 D/runs/phase3/b/manifest.json。已解压的跳过解压。组员把下方 B 替换为本人角色，输出选新目录。无需模型密钥。核对固定材料后重跑，比较59条有效、4条隔离、原文、身份及统计，并要求新调用数为0。原始压缩包SHA-256应为 `af85605def32fb89d70541d999a08326f83ad3b387fe51b160ab31700eec16e8`。只需将 receipt.json 交回A，避免发送运行目录。local 表示本机自检，不能代替另一位同学的复跑。
 
 ```powershell
 & $py A/scripts/verify_collaboration.py --reviewer B --bundle D/runs/phase3 --out A/work/check_B
 ```
 
-**固定候选冷启动**。以下命令会联网，从空目录独立获取公开全文，无需旧包和模型。允许和 --bundle 一起用。回执中的 cold.parsed 统计初步解析，另按 #4 验收覆盖率。离线回放不能用于证明实时下载成功。
+**固定候选冷启动**。以下命令会联网，从空目录独立获取公开全文，无需旧包和模型。允许和 --bundle 一起用。回执中的 cold.parsed 统计初步解析，gained 和 lost 列出和本机40篇对照相比新增和丢失的候选ID。passed 检查有没有真实取到文档、记录能否核对，以及所选离线回放是否一致。B的两次冷启动覆盖率按 #4 另验。离线回放不能用于证明实时下载成功。
 
 ```powershell
 & $py A/scripts/verify_collaboration.py --reviewer B --cold --out A/work/cold_B

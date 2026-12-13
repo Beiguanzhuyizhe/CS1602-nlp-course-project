@@ -10,6 +10,7 @@ import platform
 import re
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "D"))
@@ -62,9 +63,28 @@ def compare(bundle, replay):
         calls[k] != 0 for k in ("model", "vector", "web", "identity", "tokens")
     ):
         raise ValueError("Expected offline execution with zero service calls")
+    # D's compact comparison excludes e.g. contribution scope. Audit every field
+    # of each decision too, without putting examples or excerpts in the receipt.
+    def decisions(folder):
+        result = {}
+        for row in read(folder / "evidence_review_final.json"):
+            cid, = row["context_ids"]
+            if cid in result:
+                raise ValueError("Duplicate context")
+            result[cid] = row
+        return result
+
     expected = results(bundle / "verified")
     actual = results(replay)
     changed = sorted(k for k in expected.keys() | actual.keys() if expected.get(k) != actual.get(k))
+    left_rows, right_rows = decisions(bundle / "verified"), decisions(replay)
+    detail = {}
+    for key in sorted(left_rows.keys() & right_rows.keys()):
+        original, repeated = left_rows[key], right_rows[key]
+        if original != repeated:
+            detail[key] = sorted(k for k in original.keys() | repeated.keys()
+                                 if k not in original or k not in repeated or original[k] != repeated[k])
+    changed = sorted(set(changed) | set(detail))
     differences = []
     for name in ("claims.json", "people.json", "supplemental_identities.json", "summary.json"):
         left = read(bundle / "verified" / name)
@@ -79,8 +99,17 @@ def compare(bundle, replay):
     rows = read(replay / "evidence_review_final.json")
     isolated = sum(r["stop_reason"] == "link_conflict" for r in rows)
     return dict(valid=len(rows)-isolated, isolated=isolated, changed=changed,
-                differing_tables=differences, calls=calls,
+                changed_fields=detail, differing_tables=differences, calls=calls,
                 passed=not changed and not differences and len(rows) == 63 and isolated == 4)
+
+
+def drift(parsed, candidates):
+    baseline = read(ROOT / "A/verification/public_reference.json")
+    previous = set(baseline["parsed_ids"])
+    if (baseline["snapshot"] != BASE or baseline["input_sha256"] != EXPECTED or
+            not previous <= set(candidates) or len(previous) != 40):
+        raise ValueError("Invalid public reference cohort")
+    return dict(gained=sorted(set(parsed) - previous), lost=sorted(previous - set(parsed)))
 
 
 def cold_stats(folder, candidates):
@@ -90,6 +119,7 @@ def cold_stats(folder, candidates):
         raise ValueError("Not a public cold run")
     found = []
     counts = Counter()
+    hashes = set()
     for key, work in candidates.items():
         row = read(folder / "results" / (key + ".json"))
         if row["candidate"] != key or row["work"] != work:
@@ -101,10 +131,14 @@ def cold_stats(folder, candidates):
                     not src["url"].startswith("https://") or not re.fullmatch("[a-f0-9]{64}", src["id"])):
                 raise ValueError("Expected a public document")
             check_file(folder / "cache/web" / src["id"], src["sha256"])
+            hashes.add(src["sha256"])
             found.append(key)
     if counts != summary["counts"] or len(list((folder / "results").glob("*.json"))) != len(candidates):
         raise ValueError("Incomplete or inconsistent cold run")
-    return dict(parsed=len(found), counts=counts, ids=sorted(found), web=calls["web"])
+    if sorted(hashes) != summary["hashes"] or len(hashes) != len(found):
+        raise ValueError("Duplicated or inconsistent public document")
+    return dict(parsed=len(found), counts=counts, ids=sorted(found), web=calls["web"],
+                **drift(found, candidates))
 
 
 def main():
@@ -133,6 +167,7 @@ def main():
                    })
     def run(script, *params):
         subprocess.run([sys.executable, "-B", "-X", "utf8", "D/" + script, *params], cwd=ROOT, check=True)
+    started = time.monotonic()
     try:
         if args.bundle:
             run("investigate.py", base / "b", out / "replay", "--spec", base / "input.json",
@@ -143,8 +178,12 @@ def main():
         if args.cold:
             run("cold.py", FIXED, out / "cold")
             receipt["cold"] = cold_stats(out / "cold", candidates)
-        receipt["passed"] = receipt.get("offline", {}).get("passed", True)
+        # #3 checks that a real public run produced documents. #4 has its own
+        # two-run coverage target. A drop is always listed, even if totals match.
+        receipt["passed"] = (receipt.get("offline", {}).get("passed", True) and
+                             (not args.cold or receipt["cold"]["parsed"] > 0))
     finally:
+        receipt["elapsed_seconds"] = round(time.monotonic() - started, 2)
         receipt.setdefault("passed", False)
         (out / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf8")
         print(out / "receipt.json", "OK" if receipt["passed"] else "CHECK")

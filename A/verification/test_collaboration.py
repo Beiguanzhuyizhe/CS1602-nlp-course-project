@@ -1,5 +1,6 @@
 """Run with the integration environment, not the minimal discovery environment."""
 from pathlib import Path
+from unittest.mock import patch
 import json
 import sys
 import tempfile
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "A/scripts"))
 from build_holdout import numbered, locate
 from discovery.holdout import frame, identifiers, same, read, FIXED
-from verify_collaboration import check_file, cold_stats, compare, EXPECTED
+from verify_collaboration import check_file, cold_stats, compare, drift, EXPECTED
 
 
 class TestHoldout(unittest.TestCase):
@@ -63,3 +64,32 @@ class TestHoldout(unittest.TestCase):
             (folder/'execution.json').write_text(json.dumps(dict(mode='hybrid', channels=['web'],run_calls={})))
             with self.assertRaises(ValueError):
                 compare(folder, folder)
+
+    def test_identical_total_different_paper(self):
+        candidates = {x['candidate_id'] for x in read(FIXED)['candidates']}
+        ids = set(read(ROOT / 'A/verification/public_reference.json')['parsed_ids'])
+        old = sorted(ids)[0]
+        added = sorted(candidates - ids)[0]
+        self.assertEqual(drift((ids - {old}) | {added}, candidates), dict(gained=[added], lost=[old]))
+
+    def test_scope_change_is_not_hidden_by_compact_matching(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            original, replay = folder / 'verified', folder / 'replayed'
+            original.mkdir()
+            replay.mkdir()
+            rows = [dict(context_ids=[str(i)], extent="component",
+                         stop_reason="link_conflict" if i < 4 else "resolved") for i in range(63)]
+            for d in (original, replay):
+                for filename in ('claims', 'people', 'supplemental_identities', 'summary'):
+                    (d / (filename + '.json')).write_text("[]")
+                (d/'evidence_review_final.json').write_text(json.dumps(rows))
+            calls = dict(model=0, vector=0, web=0, identity=0, tokens=0)
+            (replay/'execution.json').write_text(json.dumps(dict(mode='offline', channels=[], run_calls=calls)))
+            with patch('verify_collaboration.results', return_value={}):
+                self.assertTrue(compare(folder, replay)['passed'])
+                rows[8]['extent'] = 'concept'
+                (replay/'evidence_review_final.json').write_text(json.dumps(rows))
+                diff = compare(folder, replay)
+                self.assertFalse(diff['passed'])
+                self.assertEqual(diff['changed_fields'], {'8': ['extent']})
