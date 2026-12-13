@@ -2,6 +2,7 @@
 from collections import Counter,defaultdict
 from html import escape
 import os
+import re
 from urllib.parse import quote
 from services import save,load,digest
 from module_b.core import records
@@ -14,6 +15,7 @@ MOODS={'positive':'正面','neutral':'中性','negative':'负面','mixed':'混�
 def export(app,rows):
     root=app.root
     people=load(root/'people.json') if (root/'people.json').exists() else []
+    extras=load(root/'supplemental_identities.json') if (root/'supplemental_identities.json').exists() else []
     verified=[p for p in people if p['status']=='verified']
     asked=load(root/'requested.json') if (root/'requested.json').exists() else []
     status=records(app.package,'candidate_status')
@@ -51,7 +53,8 @@ def export(app,rows):
                            citing=row['citing_work_id'],location=ctx['location'],source=doc['source_url'],
                            sha256=doc['sha256'],labels=row['usage_labels'],sentiment=row['sentiment'],
                            impact=row['impact'],quotes=row['source_quotes'],target_evidence=row.get('target_evidence'),
-                           limitations=row['limitations'],scope=row['attribution']['scope']))
+                           limitations=row['limitations'],scope=row['attribution']['scope'],
+                           table_rows=row.get('metadata',{}).get('table_rows',[])))
     save(root/'claims.json',claims)
     summary=dict(candidates=len(status),coverage=Counter(x['status'] for x in status),contexts=len(rows),
         intent=sum(bool(x['usage_labels']) for x in rows),sentiment=Counter(x['sentiment'] for x in rows),
@@ -60,6 +63,7 @@ def export(app,rows):
         stop=Counter(x['stop_reason'] for x in rows),tool_calls=sum(len(x['actions']) for x in rows),
         people_checked=len(people),original_requests=len(asked),processed=len(set(asked)&{p['id'] for p in people}),
         identity=Counter(x['status'] for x in people),verified_on_confirmed=len({p['work'] for p in verified if any(p['work']==w for t,w in proofs)}),
+        supplemental_records=sum(x['status']=='corroborated' for x in extras),
         cumulative_calls=app.s.used,run_calls=app.s.run_calls,accuracy=None)
     save(root/'summary.json',summary)
     print(summary)
@@ -103,6 +107,16 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
             for p in verified:
                 if p['work']==work:
                     out.append('<p>共同作者身份依据：'+escape(p['evidence']['quote'])+'（论文首页或权威名录）</p>')
+            for record in extras:
+                entry=record['entry']
+                if record['status']!='corroborated' or entry['work']!=work:
+                    continue
+                if not all(entry[k].startswith('https://') for k in ['profile','announcement']):
+                    continue
+                label='来源补录，公告摘录经外部检索' if record['source_mode']=='reviewed_excerpt' else '来源补录，已在公告正文匹配'
+                timeline='头衔晚于论文发表，不能将其表述为发表时身份。' if record['timing']=='after_publication' else '身份记录独立于论文评价。'
+                out.append('<section><b>'+label+'</b><p>'+escape(str(record['paper_year'])+'年论文共同作者'+entry['name_local']+'于'+str(entry['year'])+'年当选'+entry['title']+'。'+timeline)+'</p>'
+                           +'<a href="'+escape(entry['profile'])+'">机构主页</a> · <a href="'+escape(entry['announcement'])+'">学会公告</a></section>')
             for x in items:
                 ctx=contexts[x['context_ids'][0]]
                 loc=ctx['location']
@@ -115,6 +129,9 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
                 label='、'.join(LABELS[v] for v in x['usage_labels'])
                 scope='并列共同评价' if x['attribution']['scope']=='shared_group' else '单篇'
                 out.append(f'<b>{label} · {MOODS[x["sentiment"]]} · {scope}</b><p>{escape(x["rationale"])}</p>')
+                version=re.fullmatch(r'https://arxiv\.org/pdf/\d+\.\d+(v\d+)(?:\.pdf)?',url)
+                if version:
+                    out.append(f'<p>引用版本为 arXiv {version[1]}，第 {loc["page_start"]} 页。其他版本的表述可能不同。</p>')
                 out.append(f'<a href="{local}"> · 本地原页 ↗</a>')
                 out.append('<blockquote>'+escape(x['source_quotes'][0]['quote'])+'</blockquote>')
                 if x.get('target_evidence'):
@@ -138,6 +155,8 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
         out.append(f'<details class="proof"><summary>{x["evidence_id"]} · {uses} · {escape(x["paper"])}</summary><p>'+escape(x['rationale'])+'</p>')
         for q in x['source_quotes']:
             out.append('<blockquote>'+escape(q['quote'])+'</blockquote>')
+        for table in x.get('metadata',{}).get('table_rows',[]):
+            out.append('<b>'+escape(table['approach'])+'</b><p>'+' · '.join(escape(k+' '+v) for k,v in table['metrics'].items())+'</p>')
         out.append('</details>')
     out.append('<h2>覆盖与局限</h2><section>')
     out.append('正文定位成功 '+str(summary['coverage']['context_ready'])+' 条，正文未定位 '+str(summary['coverage']['citation_not_found'])+' 条。')

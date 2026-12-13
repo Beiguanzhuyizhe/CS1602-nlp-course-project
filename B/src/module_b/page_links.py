@@ -32,11 +32,16 @@ def page_links(pages,target):
                     break
             else:
                 continue
-            years=re.findall(r'\b(?:19|20)\d{2}\b',text[pos:end+85])
+            # A conference's unabbreviated name may put the year beyond 85 characters.
+            tail=text[end:end+85]
+            venue=re.match(r'(?i)\s*\.?\s*In [^.;]{1,145},\s*(?:19|20)\d{2}\b',text[end:])
+            if venue:
+                tail=venue[0]
+            years=re.findall(r'\b(?:19|20)\d{2}\b',text[pos:end]+tail)
             if year not in years:
                 continue
             number=re.search(r'(?:^|\s)(?:\[(\d+)\]|(\d+)\.)\s*$',text[:pos])
-            refs.append((page,text[pos:end+85],next((x for x in number.groups() if x),None) if number else None))
+            refs.append((page,text[pos:end]+tail,next((x for x in number.groups() if x),None) if number else None))
     if len(refs)!=1:
         return []
     page,bib,num=refs[0]

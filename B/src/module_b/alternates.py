@@ -17,11 +17,19 @@ def check_pdf(work,raw):
     return index
 
 
-def investigate(work, fetch, discover, attachments, limit=12, excluded=()):
-    links,trace=discover(work,fetch)
-    queue=deque(links.items())
+def investigate(work, fetch, discover, attachments, limit=12, excluded=(), hints=()):
+    trace=[]
+    queue=deque((url,'reviewed_public_source') for url in hints)
+    searched=False
     seen=set()
-    while queue and len(seen)<limit:
+    while (queue or not searched) and len(seen)<limit:
+        if not queue:
+            links,metadata=discover(work,fetch)
+            searched=True
+            trace.extend(metadata)
+            queue.extend(links.items())
+            if not queue:
+                break
         url,reason=queue.popleft()
         if url in seen:
             continue
@@ -49,4 +57,6 @@ def investigate(work, fetch, discover, attachments, limit=12, excluded=()):
         except Exception as e:
             entry['error']=str(e)[:90] if isinstance(e,ValueError) else type(e).__name__
     reason='budget' if queue else 'duplicate_only' if any(x.get('error')=='duplicate_document' for x in trace) else 'no_verified_fulltext'
+    if any(x.get('error') in ('LookupError','cache_miss') for x in trace):
+        reason='cache_miss'
     return dict(trace=trace,status=reason)

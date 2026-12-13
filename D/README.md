@@ -6,17 +6,22 @@
 
 ### 离线复现
 
-将本机离线包解压到 D/runs/offline_review。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
+将 review_v2_local.zip 解压到 D/runs，得到 review_v2 子目录。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
 
 ```powershell
-$base = "D/runs/offline_review"
-python -B D/investigate.py "$base/b" D/runs/replay --spec "$base/input.json" --discovery-cache "$base/discovery_cache" --active "$base/active.json" --requested "$base/requested.json" --cache "$base/cache" --mode offline
+$base = "D/runs/review_v2"
+python -B D/investigate.py "$base/b" D/runs/replay --spec "$base/input.json" --discovery-cache "$base/discovery_cache" --active "$base/active.json" --requested "$base/requested.json" --cache "$base/cache" --mode offline --corroboration "$base/identity_supplement.json"
 python -B C/review/app.py --run D/runs/replay --port 8767
 ```
 
 A 重新筛选作者和引用关系，D 核实候选 ID 与 B 快照一致，C 回放已录制的推理。缺少输入或缓存时不能把失败算作新判断。打开 report.html，逐条核对 claims.json、people.json、evidence_review_final.json、summary.json 和 execution.json。run_calls 只统计本次适配器调用，cumulative_calls 包含同一缓存上的历次实验。
 
+旧包 offline_review 仍可用，修改 $base 路径并去掉 --corroboration。该选项独立记录机构主页、论文署名和补录的学会公告摘录，区分获评年份与论文发表年份，不计入自动核验数。
+
 ### 在线运行
+
+对林洲汉本轮固定候选，可追加 `--public-sources A/configs/public_sources_reviewed.json`。B 优先核实补录网址的题名和作者，再查常规来源。引用旧版时应注明版本和页码，不能将其归到最新版。在线模式允许重新访问此前返回 HTTP 错误的来源，离线模式仅读缓存。
+
 
 在本地环境配置 DEEPSEEK_API_KEY_FILE、EMBEDDING_API_KEY_FILE，值为仓库外密钥文件路径。默认模型为 deepseek-v4-flash 和 BAAI/bge-m3。可用 DEEPSEEK_BASE_URL、EMBEDDING_BASE_URL、DEEPSEEK_MODEL、EMBEDDING_MODEL 指向可信服务。在线模式会将待判断语境或切块发给相应服务，勿对无外发授权的材料开启。
 

@@ -1,6 +1,8 @@
 """Build a fresh, validated B package for genuine alternative versions."""
 import re
 import shutil
+import pymupdf
+from .page_links import page_links,rebuild
 import uuid
 from pathlib import Path
 from lxml import etree as ET
@@ -83,7 +85,10 @@ def promote(package,root,cache):
         work=works[x['citing_work_id']]
         target=works[x['target_work_id']]
         if pdf:
-            tei=numeric_tei(data['index'],target)
+            with pymupdf.open(stream=raw,filetype='pdf') as pdf_doc:
+                pages=[page.get_text() for page in pdf_doc]
+            links=page_links(pages,target)
+            tei=rebuild(pages,links,target) if links else numeric_tei(data['index'],target)
         else:
             page,diag=classify_html(raw,src['url'])
             tei=html_to_tei(page,work,diag)
@@ -91,7 +96,7 @@ def promote(package,root,cache):
         doc=dict(document_id='DOC_'+sha,work_id=work['work_id'],source_url=src['url'],final_url=src['url'],
                  sha256=sha,media_type='application/pdf' if pdf else 'text/html',retrieved_at=src['at'],
                  version_label='alternative',file_path=rel+('.pdf' if pdf else '.html'),parse_status='parsed',
-                 parser={'name':'PyMuPDF numbered references' if pdf else 'structured HTML'},provenance=[src],
+                 parser={'name':('PyMuPDF page links' if links else 'PyMuPDF numbered references') if pdf else 'structured HTML'},provenance=[src],
                  page_count=len(data['index']['blocks']) if pdf else None,canonical_text_path=rel+'.txt',
                  structured_path=rel+'.tei.xml',index_path=rel+'.index.json')
         (out/doc['file_path']).write_bytes(raw)

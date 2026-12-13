@@ -55,6 +55,7 @@ class Services:
         self.used = {name: 0 for name in self.limits}
         self.root.mkdir(exist_ok=True, parents=True)
         self.inflight = {}
+        self.rechecked=set()
         self.log = self.root / 'requests.jsonl'
         self.reserved = 0
         self.run_calls = {k:0 for k in self.used}
@@ -73,8 +74,14 @@ class Services:
     def _call(self,service,fingerprint,action,reserve,refresh):
         path = self.root / service / fingerprint
         meta = path.with_suffix('.json')
-        if meta.exists() and not (refresh and service in self.online):
-            row = load(meta)
+        row=load(meta) if meta.exists() else None
+        # Only successful bodies and redirects can suppress a later online retry.
+        # Failed accesses remain visible during offline playback.
+        if (row and service in self.online and service in ('web','identity')
+                and row['status']>=400 and fingerprint not in self.rechecked):
+            refresh=True
+            self.rechecked.add(fingerprint)
+        if row and not (refresh and service in self.online):
             data = path.read_bytes()
             if digest(data) != row['sha256']:
                 # Separate batch jobs may have interleaved two responses to the

@@ -14,6 +14,7 @@ from services import Services,save,load,key,digest,Limit
 from discovery.contributions import profile,rank
 from discovery.versions import discover,attachments
 from module_b.alternates import investigate
+from module_b.tables import table_rows
 from module_b.core import load_a,records
 from module_b.retrieval import Index,pdf_index,genre,section_kind,page_evidence
 from module_c.inquiry import assess,abstain
@@ -58,6 +59,7 @@ class Investigation:
         self.target_data={}
         self.modes={}
         self.pdf_dir=None
+        self.hints={}
 
     def init(self):
         for t in self.a['representatives']:
@@ -93,6 +95,13 @@ class Investigation:
                   genre=genre(title),citing_title=title)
         if 'formula is' in ctx['quote'].lower() and doc['media_type']=='application/pdf':
             meta['pdf']=page_evidence(self.package/doc['file_path'],ctx['location']['page_start'],'The formula is')
+        if doc['media_type']=='application/pdf':
+            try:
+                rows=table_rows(self.package/doc['file_path'],ctx,self.works[target])
+                if rows:
+                    meta['table_rows']=rows
+            except (ValueError, RuntimeError, IndexError, AttributeError) as error:
+                meta['table_error']=type(error).__name__
         log=[]
         def search(question,level):
             hits=[]
@@ -160,10 +169,11 @@ class Investigation:
                                  url=self.works[x['citing_work_id']].get('url') or 'local-authorized')
                         save(out,dict(status='parsed',source=src,index=index,trace=[dict(source='local-authorized')]))
                         return 'parsed'
-            if out.exists() and 'web' not in self.s.online:
+            hints=self.hints.get(x['citing_work_id'],[])
+            if not hints and out.exists() and 'web' not in self.s.online:
                 return load(out)['status']
             excluded={self.docs[d]['sha256'] for d in x['document_ids']}
-            t=investigate(self.works[x['citing_work_id']],self.s.fetch,discover,attachments,excluded=excluded)
+            t=investigate(self.works[x['citing_work_id']],self.s.fetch,discover,attachments,excluded=excluded,hints=hints)
             save(out,t)
             return t['status']
         with ThreadPoolExecutor(4) as pool:
@@ -194,6 +204,8 @@ def main():
     ap.add_argument('--spec',type=Path)
     ap.add_argument('--discovery-cache',type=Path)
     ap.add_argument('--b-config',type=Path,default=REPO/'B/configs/recovery.json')
+    ap.add_argument('--corroboration',type=Path,help='Supplemental reviewed identity sources, saved separately')
+    ap.add_argument('--public-sources',type=Path,help='Reviewed public URLs, keyed by the citing work ID')
     ap.add_argument('--pdf-dir',type=Path,help='Authorized PDF files named by candidate ID, local use only')
     ap.add_argument('--requested',type=Path,help='JSON array of author identifiers')
     ap.add_argument('--active',type=Path)
@@ -219,6 +231,12 @@ def main():
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     app.pdf_dir=args.pdf_dir
+    if args.public_sources:
+        app.hints=load(args.public_sources)
+        for wid,urls in app.hints.items():
+            if wid not in app.works or not isinstance(urls,list) or not all(isinstance(u,str) and u.startswith('https://') for u in urls):
+                ap.error('Invalid public source list')
+        save(root/'public_sources.json',app.hints)
     if args.stage in ('recover','all'):
         print(app.recover())
         if args.stage=='recover':
@@ -251,6 +269,10 @@ def main():
         rows=load(root/'evidence_review_final.json')
     if args.stage in ('identity','all'):
         app.identities(rows,load(root/'requested.json') if (root/'requested.json').exists() else [])
+    if args.corroboration:
+        from module_c.corroborate import corroborate
+        additions=corroborate(load(args.corroboration),load(root/'people.json'),app)
+        save(root/'supplemental_identities.json',additions)
     if args.stage!='report':
         save(root/'execution.json',dict(mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
              vector=not args.bm25,cache=os.path.relpath(s.root,root),package_hash=digest((app.package/'manifest.json').read_bytes())))

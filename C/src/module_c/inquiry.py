@@ -30,6 +30,16 @@ Distinguish resources created by the target from existing datasets they evaluate
 def exact(text,q):
     if not isinstance(q,str) or len(q.strip())<6:
         return None
+    # PDF line breaks may leave a space after a hyphen. Always return original offsets.
+    if '-' in q and re.search(r'(?<=[A-Za-z]-)\s+(?=[A-Za-z])',text):
+        gaps={i for m in re.finditer(r'(?<=[A-Za-z]-)\s+(?=[A-Za-z])',text) for i in range(*m.span())}
+        offsets=[i for i in range(len(text)) if i not in gaps]
+        flat=''.join(text[i] for i in offsets)
+        needle=re.sub(r'(?<=[A-Za-z]-)\s+(?=[A-Za-z])','',q)
+        pos=flat.find(needle)
+        if pos<0 or flat.find(needle,pos+1)>=0:
+            return None
+        q=text[offsets[pos]:offsets[pos+len(needle)-1]+1]
     i=text.find(q)
     if i<0 or text.find(q,i+1)>=0:
         return None
@@ -74,7 +84,7 @@ def decide(ctx,obj,profile):
         uses-= {'method_adoption','method_extension'}
     if uses & SUBSTANTIVE:
         needed={'resource'} if 'resource_reuse' in uses else {'innovation','formula'}
-        verb=re.search(r'\b(?:adopt(?:ed)?|follow(?:ed)?|employ(?:ed)?|utilized|use[ds]?|extend(?:ed)?|build on|apply|reuse[ds]?)\b',q['quote'],re.I)
+        verb=re.search(r'\b(?:adopt(?:ed)?|follow(?:ed)?|employ(?:ed)?|utilized|use[ds]?|extend(?:ed|s)?|build on|apply|reuse[ds]?)\b',q['quote'],re.I)
         use=obj.get('use_phrase') or (verb[0] if verb else '')
         if re.search(r'\bor self[- ]attentive\b',q['quote'],re.I) and not verb:
             uses={'background'}
@@ -102,6 +112,9 @@ def decide(ctx,obj,profile):
             explanation='该语境仅列举可选方法。'
         if not uses and mood!='unknown':
             uses={'other'}
+    if 'resource_reuse' in uses:
+        # Group under adoption in the course taxonomy, retaining the resource subtype.
+        uses.add('method_adoption')
     return dict(sentiment=mood,usage_labels=sorted(uses),attribution={'scope':scope},
                 impact=impact,query=query,source_quotes=[q],target_evidence=match if uses & SUBSTANTIVE else None,
                 target_contribution=obj.get('contribution'),rationale=explanation,limitations=obj['limitations'],

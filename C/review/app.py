@@ -75,6 +75,7 @@ class Dataset:
                 "sample": cid in queue_by_id, "model_label": model_label(row),
                 "profile": profiles.get(row["target_work_id"],[]),
                 "genre":row.get("metadata",{}).get("genre","unknown"),
+                "tables":row.get("metadata",{}).get("table_rows",[]),
                 "model": {key: row.get(key) for key in (
                     "support_status", "sentiment", "usage_labels", "rationale", "limitations",
                     "source_quotes", "attribution","impact","sufficiency")},

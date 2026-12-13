@@ -36,9 +36,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(x['impact'],'pending')
         self.assertIsNone(x['target_evidence'])
 
-    def test_reuse_not_method(self):
+    def test_reuse_is_adoption_subtype(self):
         x=self.decision(usage_labels=['resource_reuse','method_adoption'],contribution_id=1)
-        self.assertEqual(x['usage_labels'],['resource_reuse'])
+        self.assertEqual(x['usage_labels'],['method_adoption','resource_reuse'])
         self.assertEqual(x['impact'],'confirmed')
 
     def test_no_group_adoption(self):
@@ -137,6 +137,53 @@ class Tests(unittest.TestCase):
         result=investigate({},lambda url:({'status':200,'sha256':'duplicate','id':'x','url':url},b'body'),
                            lambda work,fetch:({'https://example.com':'test'},[]),None,excluded={'duplicate'})
         self.assertEqual(result['status'],'duplicate_only')
+
+    def test_hyphen_alignment(self):
+        text='In self- attention [2] we trust.'
+        row=exact(text,'self-attention [2]')
+        self.assertEqual(text[row['quote_start_in_context']:row['quote_end_in_context']],'self- attention [2]')
+        self.assertIsNone(exact(text+' self-attention [2]','self-attention [2]'))
+        self.assertIsNone(exact(text,'self attention [2]'))
+
+    def test_table_alignment(self):
+        from module_b.tables import aligned_rows
+        header=['Model','Dev\nEM EX','Test\nEM EX']
+        rows=list(aligned_rows([header,['Base\nX + Y','1 2\n3 4','5 6\n7 8']],'X'))
+        self.assertEqual(rows,[dict(approach='X + Y',metrics={'Dev EM':'3','Dev EX':'4','Test EM':'7','Test EX':'8'})])
+        self.assertFalse(list(aligned_rows([header,['X','1 2','3']],'X')))
+
+    def test_supplement_year(self):
+        from module_c.corroborate import validate_record,mailbox_in_paper
+        entry=dict(name_local='王一',institution='示例大学',institution_en='Example',
+                   mailbox='wangyi@example.edu',profile='https://lab.example.edu',year=2025,title='Fellow')
+        paper='Yi Wang Example {a, wangyi}@example.edu'
+        self.assertFalse(mailbox_in_paper(paper,'wang@example.edu'))
+        def check(year):
+            return validate_record(entry,dict(name='Yi Wang',affiliations=['Example']),paper,
+                                   dict(year=year),'王一 wangyi@example.edu','2025 Fellow 王一 示例大学')
+        self.assertEqual(check(2023),'after_publication')
+        self.assertEqual(check(2025),'same_year')
+        self.assertEqual(check(2026),'before_publication')
+
+    def test_retry_once_after_cached_denial(self):
+        with TemporaryDirectory() as temp:
+            srv=Services(Path(temp),{'web'})
+            def denied():
+                return {'status':403},b'no'
+            srv.call('web','doc',denied)
+            offline=Services(Path(temp),set())
+            self.assertEqual(offline.call('web','doc',self.fail)[0]['status'],403)
+            online=Services(Path(temp),{'web'})
+            online.call('web','doc',denied)
+            online.call('web','doc',self.fail)
+            self.assertEqual(online.run_calls['web'],1)
+
+    def test_history_reference(self):
+        target=dict(title='A long title for a structured sentence embedding',year=2017,
+                    authors=[dict(name='A Lin'),dict(name='M Feng')])
+        pages=['Lin et al., 2017 introduced this.', 'A Lin, M Feng. '+target['title']+'. In Proceedings of the International Conference on Learning Representations (ICLR), 2017.']
+        self.assertEqual(page_links(pages,target)[0]['page'],1)
+        self.assertFalse(page_links([pages[0],pages[1].replace('2017','2016')],target))
 
     def test_metadata_and_control(self):
         w=dict(title='A structured sentence encoder',authors=[{'name':'H Lin'}],year=2022)

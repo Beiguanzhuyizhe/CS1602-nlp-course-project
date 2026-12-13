@@ -28,7 +28,7 @@ legend{font-weight:700}textarea{width:100%;resize:vertical}#submit{background:#1
 <h2 id="paper"></h2><small id="loc"></small><p id="target"></p><details><summary>查阅代表作贡献原文</summary><div id="profile"></div></details>
 <div id="excerpt"></div><details><summary>参考文献原文</summary><p id="bib"></p></details>
 <div class="line"><a id="pdf" target="_blank" rel="noopener">打开完整论文</a><a id="source" target="_blank" rel="noopener">来源</a></div>
-<div id="preview"><nav><button id="back">前一页</button><span id="page"></span><button id="forward">后一页</button><button id="zoom">放大 / 适宽</button></nav>
+<div id="tables"></div><div id="preview"><nav><button id="back">前一页</button><span id="page"></span><button id="forward">后一页</button><button id="zoom">放大 / 适宽</button></nav>
 <div id="view"><img id="image" alt="PDF原页预览，保留表格与公式"></div></div></article>
 <section><b>独立判断</b><br><small>单纯采用可选中性。资源使用单列。共同评价可计入正面。缺材料时选未知。</small>
 <form id="form"></form><textarea rows="3" id="note" placeholder="备注，选完三项后自动存盘"></textarea>
@@ -61,6 +61,20 @@ function list(){
   if(i===x)b.className='active';b.onclick=()=>go(i);$('list').append(b)
  }
 }
+function showTables(tables){
+ const mount=$('tables');mount.replaceChildren()
+ for(const row of tables||[]){
+  const table=document.createElement('table')
+  table.style.cssText='width:100%;text-align:left;margin:10px 0;border-collapse:collapse;background:#edf6f5'
+  const caption=table.createCaption();caption.textContent='第 '+row.page+' 页 · 原表行名与对应指标'
+  const tr=table.insertRow(),values=table.insertRow()
+  for(const [k,v] of [['方法',row.approach],...Object.entries(row.metrics)]){
+   const th=document.createElement('th');th.textContent=k;th.style.padding='6px';tr.append(th)
+   const td=values.insertCell();td.textContent=v;td.style.padding='6px'
+  }
+  mount.append(table);mount.style.overflow='auto'
+ }
+}
 function showPage(n){
  if(!x.is_pdf||n<1)return
  const im=$('image');im.onerror=()=>{$('page').textContent='无法预览此页';im.hidden=true}
@@ -74,7 +88,7 @@ function reveal(){
 }
 async function go(i){
  if(!i||busy||(dirty&&!await save()))return
- x=i;localStorage.review2id=i.id;list();const r=rows[i.id]
+ x=i;showTables(i.tables);localStorage.review2id=i.id;list();const r=rows[i.id]
  $('progress').textContent=(base().indexOf(i)+1)+' / '+base().length
  $('paper').textContent=i.paper;$('target').textContent='目标工作 · '+i.target
  $('loc').textContent=i.genre+' · '+(i.location.section||'未识别章节')
