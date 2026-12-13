@@ -15,7 +15,7 @@ def numeric_tei(index,target):
     """Conservative fallback: only a unique numbered reference with exact title and author."""
     title=target['title']
     author=target['authors'][0]['name'].split()[-1]
-    body=index['text']
+    body=re.sub(r'[\x00-\x08\x0b-\x1f]',' ',index['text'])
     split=re.search(r'(?im)^\s*(?:\d+\.?\s+)?(?:references|bibliography)\s*$',body)
     entries=list(re.finditer(r'(?ms)^\[(\d{1,4})\]\s+(.{1,1100}?)(?=^\[\d{1,4}\]\s+|\Z)',body[split.end():])) if split else []
     norm=lambda s: re.sub('[^a-z0-9]','',s.lower())
@@ -104,6 +104,9 @@ def promote(package,root,cache):
         (out/doc['structured_path']).write_bytes(tei)
         write(out/doc['index_path'],parsed)
         found,state=extract(parsed,x,target,doc)
+        for ctx in found:
+            if re.fullmatch(r'\[\d+(?:\s*[,–-]\s*\d+)+\]',ctx['callout']['marker']):
+                ctx['citation_group']['is_group']=True
         table['documents'].append(doc)
         table['contexts'].extend(found)
         extra.extend(found)

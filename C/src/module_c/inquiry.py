@@ -1,5 +1,6 @@
 """Separate observable intent, sentiment, scope and independent impact claims."""
 import re
+import unicodedata
 
 USES={'background','method_adoption','method_extension','resource_reuse','result_comparison','other'}
 SUBSTANTIVE={'method_adoption','method_extension','resource_reuse'}
@@ -40,10 +41,25 @@ def exact(text,q):
         flat=''.join(text[i] for i in offsets)
         needle=re.sub(r'(?<=[A-Za-z]-)\s+(?=[A-Za-z])','',q)
         pos=flat.find(needle)
-        if pos<0 or flat.find(needle,pos+1)>=0:
-            return None
-        q=text[offsets[pos]:offsets[pos+len(needle)-1]+1]
+        if pos>=0:
+            if flat.find(needle,pos+1)>=0:
+                return None
+            q=text[offsets[pos]:offsets[pos+len(needle)-1]+1]
     i=text.find(q)
+    if i<0 and len(q)>=32 and re.search(r'[a-z]-\s+[a-z]|[ﬁﬂ]',text):
+        # Permit only line-end soft hyphens and ligatures. No fuzzy substitutions.
+        pattern=[]
+        for j,c in enumerate(q):
+            if j and c.isalpha() and q[j-1].isalpha():
+                pattern.append(r'(?:-\s+)?')
+            pattern.append(r'-\s*' if c=='-' else re.escape(c))
+        clean=''.join(unicodedata.normalize('NFKC',c) if c in 'ﬁﬂ' else c for c in text)
+        positions=[n for n,c in enumerate(text) for _ in range(2 if c in 'ﬁﬂ' else 1)]
+        matches=list(re.finditer(''.join(pattern),clean))
+        if len(matches)==1:
+            m=matches[0]
+            i=positions[m.start()]
+            q=text[i:positions[m.end()-1]+1]
     if i<0 or text.find(q,i+1)>=0:
         return None
     return dict(quote=q,quote_start_in_context=i,quote_end_in_context=i+len(q),quote_check=True)
@@ -59,7 +75,7 @@ def focus(ctx):
     return text[max(0,i-450):j+210]
 
 
-def decide(ctx,obj,profile):
+def decide(ctx,obj,profile,matching=True):
     q=exact(ctx['quote'],focus(ctx) if obj.get('quote')=='@focus' else obj.get('quote'))
     marker=ctx['callout']['marker']
     if not q or not marker or marker not in q['quote']:
@@ -87,7 +103,7 @@ def decide(ctx,obj,profile):
     extent=obj.get('extent','unspecified')
     if extent not in ('full','component','design','concept','direction','generic'):
         extent='unspecified'
-    if 'resource_reuse' in uses:
+    if matching and 'resource_reuse' in uses:
         rid=obj.get('resource_id')
         if rid is None and match and match['type']=='resource':
             rid=k
@@ -100,7 +116,7 @@ def decide(ctx,obj,profile):
             uses.remove('resource_reuse')
             query=query or 'Was the resource released by the target?'
     methods={'method_adoption','method_extension'}
-    if uses & methods:
+    if matching and uses & methods:
         needed={'innovation','formula'}
         verb=re.search(r'\b(?:adopt(?:ed)?|follow(?:ed)?|employ(?:ed)?|utilized|use[ds]?|extend(?:ed|s)?|build on|apply|reuse[ds]?)\b',q['quote'],re.I)
         use=obj.get('use_phrase') or (verb[0] if verb else '')
@@ -131,6 +147,11 @@ def decide(ctx,obj,profile):
         if not uses and mood!='unknown':
             uses={'other'}
     limitations=obj['limitations']
+    if uses & methods and extent=='unspecified':
+        for kind,pattern in [('concept','adopt the concept'),('direction','extends this line'),('design','serializ'),('component','layer|component')]:
+            if re.search(pattern,q['quote'],re.I):
+                extent=kind
+                break
     if uses & methods:
         limits={'full':'完整方法','design':'局部设计','component':'具体组件','concept':'仅借鉴概念，不能推断实现了原算法',
                 'direction':'仅延伸研究方向，不能推断沿用原模型','unspecified':'采用范围待核实'}
@@ -152,7 +173,23 @@ def abstain(reason):
 def query_key(value):
     return ' '.join(re.findall(r'\w+',value.casefold()))
 
-def assess(ctx,profile,meta,ask,retrieve,depth=10):
+def baseline(ctx,obj):
+    labels=obj['usage_labels']
+    mood=obj['sentiment']
+    if not isinstance(labels,list) or not set(labels)<=USES or mood not in MOODS:
+        raise ValueError('invalid format')
+    q=exact(ctx['quote'],focus(ctx) if obj.get('quote')=='@focus' else obj.get('quote'))
+    if q and ctx['callout']['marker'] in q['quote']:
+        q['context_id']=ctx['context_id']
+    else:
+        q=None
+    impact='confirmed' if (set(labels)&SUBSTANTIVE or mood=='positive') else ('not_observed' if labels else 'unknown')
+    return dict(usage_labels=labels,sentiment=mood,impact=impact,source_quotes=[q] if q else [],
+                attribution=dict(scope=obj.get('scope','uncertain')),support_status='experimental',
+                rationale=obj['rationale'],limitations=obj.get('limitations',''),query=obj.get('query') or '')
+
+
+def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True,matching=True,review=True):
     if not 0<=depth<=10:
         raise ValueError('depth must be 0..10')
     empty=0
@@ -167,8 +204,17 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10):
         return row
     if ctx['citation_link_status']!='verified' or ctx.get('link_diagnostics'):
         return finish(abstain('引用归属冲突，已隔离。'+','.join(ctx.get('link_diagnostics',[]))),'link_conflict')
+    if not use_llm:
+        from .judge import rules
+        raw=rules(ctx,profile)
+        q=raw.get('quotes') or []
+        return finish(baseline(ctx,dict(raw,quote=q[0]['quote'] if q else '')),'rules')
+    def classify(draft):
+        return decide(ctx,draft,profile,matching) if validation else baseline(ctx,draft)
     payload=dict(meta,focus=focus(ctx),context=ctx['quote'],marker=ctx['callout']['marker'],group=ctx.get('citation_group'),
                  target=profile['title'],profile=[dict(id=i,type=x['type'],claim=x['claim'],quote=x['quote']) for i,x in enumerate(profile['items'])])
+    if not matching:
+        payload.pop('profile')
     seen=set()
     previous=None
     for level in range(depth+1):
@@ -177,13 +223,21 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10):
             draft,trace_id=ask(SYSTEM,payload)
             trace.append(dict(action='judge',level=level,id=trace_id))
             try:
-                row=decide(ctx,draft,profile)
+                row=classify(draft)
                 break
             except (KeyError,TypeError,ValueError):
                 payload['retry']='Select @focus and supply evaluation_phrase verbatim if positive or mixed. If influential refers to a different object, choose neutral. Include use_phrase for adoption.'
+        if not row and draft.get('sentiment')=='mixed':
+            corrected,tid=ask(SYSTEM,dict(payload,correction='Use @focus. A comparison of concurrent approaches does not prove extension. Do not infer criticism from praise of the citing system. Return the full schema.'))
+            trace.append(dict(action='repair',level=level,id=tid))
+            try:
+                row=classify(corrected)
+                draft=corrected
+            except (ValueError,TypeError,KeyError):
+                pass
         if not row:
             return finish(previous or abstain('原文短引未通过唯一定位校验'),'invalid_quote')
-        if row['impact']=='confirmed' or row['sentiment'] in ('negative','mixed'):
+        if review and (row['impact']=='confirmed' or row['sentiment'] in ('negative','mixed')):
             reviewed,rid=ask(SYSTEM,dict(payload,draft=draft,review='Independently recheck actual actor, quote and concrete contribution. Explicitly check whether a generic metric or mechanism is the only link. If so choose other, no adoption. A format explicitly followed counts as local adoption. Include exact use_phrase or evaluation_phrase and return the same JSON schema.'),True)
             trace.append(dict(action='review',level=level,id=rid))
             # Check speaker attribution separately when an evaluative phrase describes
@@ -199,7 +253,7 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10):
                 trace.append(dict(action='speaker_check',level=level,id=aid))
                 reviewed=revised
             try:
-                row=decide(ctx,reviewed,profile)
+                row=classify(reviewed)
             except (KeyError,TypeError,ValueError):
                 return finish(previous or abstain('复核原文定位失败'),'review_failed')
         if row['impact']=='confirmed' or (row['usage_labels'] and set(row['usage_labels']) <= {'background','result_comparison'} and row['sentiment']=='neutral' and not draft.get('query')):

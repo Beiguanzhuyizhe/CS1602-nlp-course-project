@@ -9,6 +9,16 @@ from .core import TABLES,parse_tei,extract,load_a,read,records,write,finish,norm
 from .validation import validate
 
 
+def group_contains(marker,number):
+    for part in marker[1:-1].split(','):
+        bounds=re.split(r'[-–]',part)
+        if len(bounds)<=2 and all(v.strip().isdigit() for v in bounds):
+            lo,hi=int(bounds[0]),int(bounds[-1])
+            if lo<=int(number)<=hi and hi-lo<100:
+                return True
+    return False
+
+
 def page_links(pages,target):
     title=norm(target['title'])
     if len(title)<25 or len(target['authors'])<2:
@@ -27,7 +37,9 @@ def page_links(pages,target):
             names=list(re.finditer(r'\b'+re.escape(family[0])+r'\b',prefix,re.I))
             for author in reversed(names):
                 before=prefix[author.start():]
-                if re.search(r'\b'+re.escape(family[1])+r'\b',before,re.I):
+                aid=target.get('external_ids',{}).get('arxiv')
+                abbreviated=aid and aid in text[end:end+100] and re.fullmatch(r'.{0,10}et al\.?[^;]{0,15}',before,re.I)
+                if abbreviated or re.search(r'\b'+re.escape(family[1])+r'\b',before,re.I):
                     pos=start-len(before)
                     break
             else:
@@ -47,11 +59,13 @@ def page_links(pages,target):
     page,bib,num=refs[0]
     pattern=r'\b'+re.escape(family[0])+r' et al\.\s*[(,]?\s*'+year+r'\b\)?'
     if num:
-        pattern+=r'|\['+num+r'\]'
+        pattern+=r'|\[\d{1,4}(?:\s*[,–-]\s*\d{1,4}){0,32}\]'
     found=[]
     for p,text in enumerate(pages,1):
         for m in re.finditer(pattern,text,re.I):
             if not m[0].startswith('[') and not num and not re.search(r'\bet al\.',m[0],re.I):
+                continue
+            if m[0].startswith('[') and not group_contains(m[0],num):
                 continue
             short=text[max(0,m.start()-350):m.end()+300].strip()
             if re.search(r'(?i)\b(?:see|section|appendix)\s*$',text[:m.start()]) and m[0].startswith('['):

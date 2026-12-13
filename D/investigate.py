@@ -22,6 +22,15 @@ from module_c.inquiry import assess,abstain
 from module_c.scholar import audit,directories,byline,first_page
 
 
+FLAGS=('use_llm','validation','contribution_matching','retrieval','embedding','review')
+
+
+def boolean(value):
+    if value.lower() not in ('true','false'):
+        raise argparse.ArgumentTypeError('expected true or false')
+    return value.lower()=='true'
+
+
 def select(package,active=None):
     all_rows=records(package,'contexts')
     if active:
@@ -63,6 +72,7 @@ class Investigation:
         self.modes={}
         self.pdf_dir=None
         self.hints={}
+        self.flags={f:True for f in FLAGS}
 
     def init(self):
         for t in self.a['representatives']:
@@ -94,6 +104,10 @@ class Investigation:
         target=ctx['target_work_id']
         profile=self.profiles[target]
         path=self.root/'cases'/(ctx['context_id']+'.json')
+        if getattr(self,'resume',False) and path.exists():
+            prior=load(path)
+            if prior['stop_reason'] in ('resolved','rules','link_conflict','repeated_query','depth_limit','no_new_material'):
+                return prior
         meta=dict(section=ctx['location']['section'],section_kind=section_kind(ctx['location']['section']),
                   genre=genre(title),citing_title=title)
         if 'formula is' in ctx['quote'].lower() and doc['media_type']=='application/pdf':
@@ -133,7 +147,9 @@ class Investigation:
                         hits.append(dict(x,source='target' if k==target else 'citing'))
             return sorted(hits,key=lambda x:x['rank'])[:5]
         try:
-            result=assess(ctx,profile,meta,self.s.ask,search,self.depth)
+            result=assess(ctx,profile,meta,self.s.ask,search,self.depth if self.flags['retrieval'] else 0,
+                          use_llm=self.flags['use_llm'],validation=self.flags['validation'],
+                          matching=self.flags['contribution_matching'],review=self.flags['review'])
         except Exception as e:
             result=dict(abstain('调查工具未完成'),stop_reason='budget' if isinstance(e,Limit) else type(e).__name__)
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
@@ -166,7 +182,11 @@ class Investigation:
                     sha=digest(raw)
                     if sha not in {self.docs[d]['sha256'] for d in x['document_ids']}:
                         from datetime import datetime,timezone
-                        index=check_pdf(self.works[x['citing_work_id']],raw)
+                        try:
+                            index=check_pdf(self.works[x['citing_work_id']],raw)
+                        except (ValueError,RuntimeError) as error:
+                            save(out,dict(status='rejected',trace=[dict(error=str(error)[:90])]))
+                            return 'rejected'
                         dst=self.s.root/'licensed'/sha
                         dst.parent.mkdir(exist_ok=True,parents=True)
                         dst.write_bytes(raw)
@@ -181,7 +201,7 @@ class Investigation:
             t=investigate(self.works[x['citing_work_id']],self.s.fetch,discover,attachments,excluded=excluded,hints=hints)
             save(out,t)
             return t['status']
-        with ThreadPoolExecutor(4) as pool:
+        with ThreadPoolExecutor(1 if self.pdf_dir else 4) as pool:
             return Counter(pool.map(retry,[x for x in records(self.package,'candidate_status')
                                            if x['status'] in ('fulltext_missing','citation_not_found','context_unresolved','parse_failed')]))
 
@@ -202,12 +222,20 @@ class Investigation:
         return people
 
 
+def app_key(args):
+    return [os.getenv('DEEPSEEK_MODEL','deepseek-v4-flash'),os.getenv('EMBEDDING_MODEL','BAAI/bge-m3'),
+            load(args.public_sources) if args.public_sources else {},bool(args.pdf_dir)]
+
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('package',type=Path)
     ap.add_argument('root',type=Path)
     ap.add_argument('--cache',type=Path)
     ap.add_argument('--spec',type=Path)
+    ap.add_argument('--scholar')
+    ap.add_argument('--institution')
+    ap.add_argument('--resume',action='store_true')
     ap.add_argument('--discovery-cache',type=Path)
     ap.add_argument('--b-config',type=Path,default=REPO/'B/configs/recovery.json')
     ap.add_argument('--corroboration',type=Path,help='Supplemental reviewed identity sources, saved separately')
@@ -222,18 +250,39 @@ def main():
     ap.add_argument('--bm25',action='store_true')
     ap.add_argument('--depth',type=int,choices=range(11),default=10)
     ap.add_argument('--limits',type=Path)
+    for flag in FLAGS:
+        ap.add_argument('--'+flag.replace('_','-'),type=boolean,default=True)
     args=ap.parse_args()
+    flags={f:getattr(args,f) for f in FLAGS}
+    if args.bm25 or not flags['retrieval']:
+        flags['embedding']=False
+    args.bm25=not flags['embedding']
     channels={'online':['web','model','vector','identity'],'offline':[],'hybrid':args.enable}[args.mode]
     root=args.root
     if args.pdf_dir and (channels or args.cache or root.resolve().is_relative_to(REPO)):
         ap.error('Use a separate offline root outside the repository without a shared cache')
     if args.requested:
         save(root/'requested.json',load(args.requested))
-    if args.spec:
+    if args.scholar or args.institution:
+        args.spec=args.spec or REPO/'A/runs/lin_zhouhan_final/input.json'
+        spec=load(args.spec)
+        if args.scholar not in (spec['scholar_name'],spec['english_name']) or args.institution!=spec['institution']:
+            ap.error('Provide a matching scholar spec including homepage and anchor titles')
+    if args.spec and args.stage in ('recover','all','judge'):
         from entry import bind
-        bind(args)
+        if args.resume and (root/'selection.json').exists():
+            if load(root/'selection.json')['spec']!=load(args.spec):
+                ap.error('Cannot change discovery input on resume')
+        else:
+            bind(args)
     if args.stage in ('identity','report') and (root/'b_final_verified_path.json').exists():
         args.package=REPO/load(root/'b_final_verified_path.json')['path']
+    if args.stage in ('judge','all'):
+        signature=key([digest((args.package/'manifest.json').read_bytes()),flags,args.depth,
+                       load(args.active) if args.active else None,args.repair_pages,app_key(args)])
+        if (root/'settings.json').exists() and (not args.resume or load(root/'settings.json')['id']!=signature):
+            ap.error('Choose a fresh root or resume the same experiment')
+        save(root/'settings.json',dict(id=signature,flags=flags,depth=args.depth))
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     app.pdf_dir=args.pdf_dir
@@ -243,13 +292,17 @@ def main():
             if wid not in app.works or not isinstance(urls,list) or not all(isinstance(u,str) and u.startswith('https://') for u in urls):
                 ap.error('Invalid public source list')
         save(root/'public_sources.json',app.hints)
-    if args.stage in ('recover','all'):
+    if args.resume and args.stage=='all' and (root/'b_final_verified_path.json').exists():
+        args.package=REPO/load(root/'b_final_verified_path.json')['path']
+        app=Investigation(args.package,root,s,not args.bm25,args.depth)
+        args.active=root/'resume_active.json'
+    if args.stage in ('recover','all') and not (args.resume and (root/'b_final_verified_path.json').exists()):
         print(app.recover())
         if args.stage=='recover':
             return
     if args.stage in ('judge','all'):
         contexts=select(args.package,args.active)
-        if args.stage=='all':
+        if args.stage=='all' and not (args.resume and (root/'b_final_verified_path.json').exists()):
             from module_b.supplement import promote
             package,extra=promote(args.package,root,s.root)
             contexts.extend(extra)
@@ -264,15 +317,33 @@ def main():
                 package=fixed
             if package!=args.package:
                 app=Investigation(package,root,s,not args.bm25,args.depth)
-        app.init()
-        if args.spec:
+        app.flags=flags
+        app.resume=args.resume
+        if not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
+            save(root/'experimental.json',flags)
+        if flags['use_llm'] and flags['contribution_matching']:
+            app.init()
+        else:
+            app.profiles={w['work_id']:dict(w,items=[]) for w in app.a['representatives']}
+            if flags['retrieval'] and flags['use_llm']:
+                for t in app.a['representatives']:
+                    _,raw=s.fetch('https://arxiv.org/pdf/'+t['external_ids']['arxiv'])
+                    app.target_data[t['work_id']]=pdf_index(raw)
+        if args.spec and flags['use_llm'] and flags['contribution_matching']:
             from entry import independent_pool
             save(root/'independent_pool.json',independent_pool(root/'discovery/raw',app.profiles))
+        save(root/'resume_active.json',[dict(context_ids=[c['context_id']]) for c in contexts])
+        save(root/'b_final_verified_path.json',dict(path=os.path.relpath(app.package,REPO).replace(os.sep,'/')))
         rows=app.judge(contexts)
         if args.stage=='judge':
             return
     else:
         rows=load(root/'evidence_review_final.json')
+    if not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')) and args.stage=='all':
+        save(root/'experimental.json',flags)
+        return
+    if (root/'experimental.json').exists():
+        ap.error('Experimental findings cannot be published')
     if args.stage in ('identity','all'):
         app.identities(rows,load(root/'requested.json') if (root/'requested.json').exists() else [])
     if args.corroboration:
@@ -280,7 +351,7 @@ def main():
         additions=corroborate(load(args.corroboration),load(root/'people.json'),app)
         save(root/'supplemental_identities.json',additions)
     if args.stage!='report':
-        save(root/'execution.json',dict(mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
+        save(root/'execution.json',dict(flags=flags,mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
              vector=not args.bm25,cache=os.path.relpath(s.root,root),package_hash=digest((app.package/'manifest.json').read_bytes())))
     from report import export
     export(app,rows)

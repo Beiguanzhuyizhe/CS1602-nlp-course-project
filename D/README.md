@@ -8,6 +8,14 @@
 
 回查 --depth 0 到 10，默认 10，每段最多 20 次文档检索。重复查询或连续两轮无新证据停止。
 
+### 第三阶段统一入口与消融
+
+从根目录使用下方离线命令，可附加 --scholar 林洲汉 --institution "Shanghai Jiao Tong University"。输入必须与 --spec 的消歧锚点一致。首次运行若 B 包不存在，在线模式会执行 A → 地址补全 → B → C → D。已有包会校验候选关系。用 --resume 在同配置、同目录续跑语境。更改输入或代码版本请使用新目录。
+
+可用 --use-llm、--validation、--contribution-matching、--retrieval、--embedding、--review，均接 true 或 false。--bm25 等价于关闭向量。缺少校验、贡献匹配或复核的实验仅输出中间文件。--stage judge 只判读，--stage identity 复查作者，--stage report 重建报告，后两者需沿用同一 --cache。
+
+运行 python D/ablation.py --preset all --out D/runs/new_experiment --cache D/runs/p3cache。默认离线，追加 --online 才调用模型。--bundle 指向含 b、active.json、verified、cache 的公开固定包，先用 --limit 2 冒烟。E0 规则、E1 单段、E2 校验、E3 贡献、E4 BM25、E5 向量、E6 复核。D0、D1、D3、D5 与 E6 组成深度对照。实验输出按配置分目录，逐请求按 URL 和完整负载复用。使用 python D/score.py 实验目录 --gold 裁决文件 重算，文件含 sample 指纹和 labels 字典，按语境 ID 存 sentiment、usage_labels 和 impact。开发集默认读取本机旧记录，不进入模型。
+
 ### 离线复现
 
 将 review_v2_local.zip 解压到 D/runs，得到 review_v2 子目录。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
