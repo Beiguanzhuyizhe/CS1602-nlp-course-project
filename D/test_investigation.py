@@ -75,6 +75,17 @@ class Tests(unittest.TestCase):
         self.assertEqual(r['impact'],'unknown')
         self.assertEqual(len(r['trace']),3)
 
+    def test_ten_levels(self):
+        for n,expected in [(10,'depth_limit'),(2,'no_new_material')]:
+            ids=iter(range(15))
+            def ask(*args):
+                return dict(self.obj,query='lookup '+str(next(ids)),usage_labels=[],sentiment='unknown'),'id'
+            result=assess(self.ctx,self.profile,{},ask,lambda *args:['text'] if n==10 else [])
+            self.assertEqual(result['stop_reason'],expected)
+            self.assertEqual(sum(t['action']=='search' for t in result['trace']),n)
+        with self.assertRaises(ValueError):
+            assess(self.ctx,self.profile,{},None,None,11)
+
     def test_conflict_prevents_network(self):
         x=assess(dict(self.ctx,link_diagnostics=['equation_number_as_citation']),self.profile,{},None,None)
         self.assertEqual(x['stop_reason'],'link_conflict')

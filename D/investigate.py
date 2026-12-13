@@ -1,5 +1,6 @@
 """Run the evidence investigation on an A handoff packaged by B."""
 import argparse
+import re
 from collections import Counter,defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -45,7 +46,7 @@ def prepare(work,s,root):
 
 
 class Investigation:
-    def __init__(self,package,root,s,vector=True,depth=3):
+    def __init__(self,package,root,s,vector=True,depth=10):
         self.package,self.root,self.s=package,root,s
         self.a,self.works=load_a(package/'assets/a_handoff.json')
         self.docs={d['document_id']:d for d in records(package,'documents')}
@@ -106,11 +107,12 @@ class Investigation:
         def search(question,level):
             hits=[]
             for k in (ctx['document_id'],target):
-                sig=key([k,question.casefold()])
-                if self.actions[cid]>=6 or sig in self.seen[cid]:
+                unit=ctx['context_id']
+                sig=key([k,self.vector,' '.join(re.findall(r'\w+',question.casefold()))])
+                if self.actions[unit]>=20 or sig in self.seen[unit]:
                     continue
-                self.seen[cid].add(sig)
-                self.actions[cid]+=1
+                self.seen[unit].add(sig)
+                self.actions[unit]+=1
                 idx=self.index(k)
                 try:
                     found=idx.search(question,3)
@@ -123,8 +125,9 @@ class Investigation:
                                 mode=self.modes.get(k,'hybrid' if self.vector else 'bm25')))
                 for x in found:
                     ident=(ctx['context_id'],k,x['start'])
-                    if ident not in self.seen[cid]:
-                        self.seen[cid].add(ident)
+                    content=key([k,' '.join(x['text'].casefold().split())])
+                    if ident not in self.seen[unit] and content not in self.seen[unit]:
+                        self.seen[unit].update((ident,content))
                         hits.append(dict(x,source='target' if k==target else 'citing'))
             return sorted(hits,key=lambda x:x['rank'])[:5]
         try:
@@ -214,7 +217,7 @@ def main():
     ap.add_argument('--repair-pages',action='store_true')
     ap.add_argument('--stage',choices=['all','judge','recover','identity','report'],default='all')
     ap.add_argument('--bm25',action='store_true')
-    ap.add_argument('--depth',type=int,choices=range(4),default=3)
+    ap.add_argument('--depth',type=int,choices=range(11),default=10)
     ap.add_argument('--limits',type=Path)
     args=ap.parse_args()
     channels={'online':['web','model','vector','identity'],'offline':[],'hybrid':args.enable}[args.mode]

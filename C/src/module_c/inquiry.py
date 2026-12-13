@@ -149,7 +149,13 @@ def abstain(reason):
                 source_quotes=[],rationale=reason,limitations='未形成可归属的结论',attribution={'scope':'uncertain'})
 
 
-def assess(ctx,profile,meta,ask,retrieve,depth=3):
+def query_key(value):
+    return ' '.join(re.findall(r'\w+',value.casefold()))
+
+def assess(ctx,profile,meta,ask,retrieve,depth=10):
+    if not 0<=depth<=10:
+        raise ValueError('depth must be 0..10')
+    empty=0
     trace=[]
     def finish(row,reason):
         if row['impact']=='pending':
@@ -200,13 +206,17 @@ def assess(ctx,profile,meta,ask,retrieve,depth=3):
             row['query']=''
         if not row['query']:
             return finish(row,'resolved')
-        if level==depth or row['query'].casefold() in seen:
-            return finish(row,'depth_or_repeated_query')
-        seen.add(row['query'].casefold())
+        if level==depth:
+            return finish(row,'depth_limit')
+        signature=query_key(row['query'])
+        if not signature or signature in seen:
+            return finish(row,'repeated_query')
+        seen.add(signature)
         hits=retrieve(row['query'],level+1)
-        if not hits:
-            return finish(row,'no_new_material')
         trace.append(dict(action='search',query=row['query'],level=level+1,hits=hits))
+        empty=0 if hits else empty+1
+        if empty>=2:
+            return finish(row,'no_new_material')
         payload['evidence']=hits
         payload['question']=row['query']
         previous=row
