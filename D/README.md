@@ -14,25 +14,31 @@
 
 可用 --use-llm、--validation、--contribution-matching、--retrieval、--embedding、--review，均接 true 或 false。--bm25 等价于关闭向量。缺少校验、贡献匹配或复核的实验仅输出中间文件。--stage judge 只判读，--stage identity 复查作者，--stage report 重建报告，后两者需沿用同一 --cache。
 
-运行 python D/ablation.py --preset all --out D/runs/new_experiment --cache D/runs/p3cache。默认离线，追加 --online 才调用模型。--bundle 指向含 b、active.json、verified、cache 的公开固定包，先用 --limit 2 冒烟。E0 规则、E1 单段、E2 校验、E3 贡献、E4 BM25、E5 向量、E6 复核。D0、D1、D3、D5 与 E6 组成深度对照。实验输出按配置分目录，逐请求按 URL 和完整负载复用。使用 python D/score.py 实验目录 --gold 裁决文件 重算，文件含 sample 指纹和 labels 字典，按语境 ID 存 sentiment、usage_labels 和 impact。开发集默认读取本机旧记录，不进入模型。
+运行 python D/ablation.py --preset all --out D/runs/new_experiment --bundle D/runs/phase3 --cache D/runs/phase3/cache。默认离线，追加 --online 才调用模型。--bundle 指向含 b、active.json、verified、cache 的公开固定包，先用 --limit 2 冒烟。E0 规则、E1 单段、E2 校验、E3 贡献、E4 BM25、E5 向量、E6 复核。D0、D1、D3、D5 与 E6 组成深度对照。实验输出按配置分目录，逐请求按 URL 和完整负载复用。使用 python D/score.py 实验目录 --gold 裁决文件 重算，文件含 sample 指纹和 labels 字典，按语境 ID 存 sentiment、usage_labels 和 impact。开发集默认读取本机旧记录，不进入模型。
 
 ### 离线复现
 
-将 review_v2_local.zip 解压到 D/runs，得到 review_v2 子目录。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
+将 phase3_local.zip 解压到 D/runs，得到 phase3 子目录。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
 
 ```powershell
-$base = "D/runs/review_v2"
+$base = "D/runs/phase3"
 python -B D/investigate.py "$base/b" D/runs/replay --spec "$base/input.json" --discovery-cache "$base/discovery_cache" --active "$base/active.json" --requested "$base/requested.json" --cache "$base/cache" --mode offline --corroboration "$base/identity_supplement.json"
-python -B C/review/app.py --run D/runs/replay --port 8767
+python -B C/review/app.py --run D/runs/replay --port 8769
 ```
 
 A 重新筛选作者和引用关系，D 核实候选 ID 与 B 快照一致，C 回放已录制的推理。缺少输入或缓存时不能把失败算作新判断。打开 report.html，逐条核对 claims.json、people.json、evidence_review_final.json、summary.json 和 execution.json。run_calls 只统计本次适配器调用，cumulative_calls 包含同一缓存上的历次实验。
 
-旧包 offline_review 仍可用，修改 $base 路径并去掉 --corroboration。该选项独立记录机构主页、论文署名和补录的学会公告摘录，区分获评年份与论文发表年份，不计入自动核验数。
+早期包的模型提示词不同，请用对应版本提交回放。该选项独立记录机构主页、论文署名和补录的学会公告摘录，区分获评年份与论文发表年份，不计入自动核验数。
+
+### 交付与故障排查
+
+推荐直接打开 phase3/verified/report.html 和 phase3/experiment/ablation_report.html。图谱节点可拖动，滚轮缩放，Esc 暂停。主报告的 valid_impact、valid_sentiment 排除隔离片段，旧字段保留原始分母。回放时从仓库根目录执行，输出必须是新目录，保留 b/assets 的相对位置。每次执行保存 execution.json，案例在 cases 下，原始响应按 trace.id 对应 cache/model。实验目录下另存 experiment_manifest.json、case_comparison.json、metrics.json、ablation_results.csv、retrieval_depth.csv。热缓存命中时新增调用可以为零。
+
+cache_miss 先确认使用正确版本的 cache 和 discovery_cache。清单哈希不匹配时重新解压原包，禁止跳过校验。来源不可用见 lists.json 的 attempts。已取得授权的文章只通过 library.py 离线导入。图书馆登录仅在本机浏览器完成。开发集评测可选，缺少本机旧标注时 dev_n 为零，参考包内已记录的原始实验。更换模型或提示词请使用独立输出与缓存目录。
 
 ### 在线运行
 
-运行 python D/library.py B包路径 调查输出目录 可生成 library.html 和 missing.json。仅在校方许可下手工获取文件。授权目录仅供离线使用。追加 --pdf-dir ../tmp/authorized 并将输出指向仓库外新目录，用本地规则生成 local_only.json。
+运行 python D/library.py B包路径 调查输出目录 可生成 library.html 和 missing.json。仅在校方许可下手工获取文件。授权目录仅供离线使用。追加 --pdf-dir ../tmp/authorized 并将输出指向仓库外新目录，用本地规则生成 local_only.json、local_summary.json 和 local_review.html。
 
 对林洲汉本轮固定候选，可追加 `--public-sources A/configs/public_sources_reviewed.json`。B 优先核实补录网址的题名和作者，再查常规来源。引用旧版时应注明版本和页码，不能将其归到最新版。在线模式允许重新访问此前返回 HTTP 错误的来源，离线模式仅读缓存。
 
@@ -43,7 +49,7 @@ A 重新筛选作者和引用关系，D 核实候选 ID 与 B 快照一致，C �
 python -B D/investigate.py D/runs/new_b D/runs/new_report --spec A/runs/lin_zhouhan_final/input.json --mode online --repair-pages
 ```
 
-若 new_b 不存在，调用 A 检索、补全地址及 B 解析。首次 PDF 结构化解析需先按 B 的说明启动 GROBID。若已有 B 包，可直接传入该目录，跳过 --spec 时直接读取附带的 A 交接包。当前代表作档案要求有 arXiv ID。--repair-pages 仅复查未定位的 PDF，需使用新输出目录。--mode hybrid --enable model vector 只开模型和向量服务。--bm25 关闭向量。--limits 读取 JSON 全局上限（web、identity、model、vector、tokens、seconds），A/B 初次建包按其自身配置另计。--stage 可选 recover、judge、identity、report。长任务中断可用相同 --cache 和新的输出目录重放成功请求。--pdf-dir 仅用于离线导入已获授权、以候选 ID 命名的 PDF；本地材料无对应模型缓存时语义保持未知，勿分发含这些文件的目录。
+若 new_b 不存在，调用 A 检索、补全地址及 B 解析。首次 PDF 结构化解析需先按 B 的说明启动 GROBID。若已有 B 包，可直接传入该目录，跳过 --spec 时直接读取附带的 A 交接包。当前代表作档案要求有 arXiv ID。--repair-pages 仅复查未定位的 PDF，需使用新输出目录。--mode hybrid --enable model vector 只开模型和向量服务。--bm25 关闭向量。--limits 读取 JSON 全局上限（web、identity、model、vector、tokens、seconds），A/B 初次建包按其自身配置另计。--stage 可选 recover、judge、identity、report。长任务中断可用相同 --cache 和新的输出目录重放成功请求。--pdf-dir 仅用于离线导入已获授权、以候选 ID 命名的 PDF；自动切换到 library.py 本机规则，证据不足时语义保持未知，勿分发含这些文件的目录。
 
 ### 人工评测
 

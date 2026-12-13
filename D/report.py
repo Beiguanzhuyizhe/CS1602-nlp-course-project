@@ -2,6 +2,8 @@
 from collections import Counter,defaultdict
 from html import escape
 import os
+import json
+from pathlib import Path
 import re
 from urllib.parse import quote
 from services import save,load,digest
@@ -28,14 +30,15 @@ def export(app,rows):
         body=(app.package/doc['canonical_text_path']).read_text(encoding='utf8')
         if digest((app.package/doc['file_path']).read_bytes())!=doc['sha256']:
             raise ValueError('document hash mismatch')
-        if row.get('target_evidence'):
+        for ref in (row.get('target_evidence'),row.get('resource_evidence')):
+            if not ref:
+                continue
             import pymupdf
             profile=load(root/(app.works[row['target_work_id']]['external_ids']['arxiv']+'.json'))
             from services import key
             raw=(app.s.root/'web'/key(profile['source'])).read_bytes()
             if digest(raw)!=profile['sha256']:
                 raise ValueError('target PDF mismatch')
-            ref=row['target_evidence']
             with pymupdf.open(stream=raw,filetype='pdf') as pdf:
                 full=''.join(p.get_text()+'\n' for p in pdf)
                 if full[ref['start']:ref['end']]!=ref['quote']:
@@ -53,7 +56,8 @@ def export(app,rows):
                            citing=row['citing_work_id'],location=ctx['location'],source=doc['source_url'],
                            sha256=doc['sha256'],labels=row['usage_labels'],sentiment=row['sentiment'],
                            impact=row['impact'],quotes=row['source_quotes'],target_evidence=row.get('target_evidence'),
-                           limitations=row['limitations'],scope=row['attribution']['scope'],
+                           extent=row.get('extent'),resource_evidence=row.get('resource_evidence'),
+                           stop=row['stop_reason'],limitations=row['limitations'],scope=row['attribution']['scope'],
                            table_rows=row.get('metadata',{}).get('table_rows',[])))
     save(root/'claims.json',claims)
     summary=dict(candidates=len(status),coverage=Counter(x['status'] for x in status),contexts=len(rows),
@@ -64,7 +68,10 @@ def export(app,rows):
         people_checked=len(people),original_requests=len(asked),processed=len(set(asked)&{p['id'] for p in people}),
         identity=Counter(x['status'] for x in people),verified_on_confirmed=len({p['work'] for p in verified if any(p['work']==w for t,w in proofs)}),
         supplemental_records=sum(x['status']=='corroborated' for x in extras),
-        cumulative_calls=app.s.used,run_calls=app.s.run_calls,accuracy=None)
+        cumulative_calls=app.s.used,run_calls=getattr(app,'execution_calls',app.s.run_calls),accuracy=None)
+    valid=[r for r in rows if r['stop_reason']!='link_conflict']
+    summary.update(valid=len(valid),isolated=len(rows)-len(valid),unique_authors=len({p['id'] for p in people}),
+                   valid_impact=Counter(r['impact'] for r in valid),valid_sentiment=Counter(r['sentiment'] for r in valid))
     save(root/'summary.json',summary)
     print(summary)
     out=['''<!doctype html><html lang="zh"><meta charset="utf-8"><title>学者引用调研</title>
@@ -77,12 +84,36 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
     out.append(f'<h1>{escape(name)} · 学术影响力调研</h1><section>调查了 {len(status)} 条候选引用关系，'
                f'核查 {len(rows)} 段语境，发现 {len(proofs)} 条具有实质影响的独立引用关系。'
                '同一代表作与后续论文只计一次。以下为系统原始判断，未经独立人工定稿。</section>')
+    cards=[]
+    for claim,row in zip(claims,rows):
+        if row['stop_reason']=='link_conflict':
+            continue
+        doc=app.docs[row['document_ids'][0]]
+        local=quote(os.path.relpath(app.package/doc['file_path'],root).replace(os.sep,'/'))
+        page=claim['location'].get('page_start')
+        if page:
+            local+='#page='+str(page)
+        cards.append(dict(claim,local=local,reason=row['rationale'],
+                          steps=[str(a['level'])+' · '+a['mode'] for a in row['actions']]))
+    graph_authors=[dict(id=p['id'],name=p['name'],work=p['work'],
+                        detail=p['evidence']['title']+' · 论文 '+str(p.get('paper_year'))+' · '+p['evidence']['quote']) for p in verified]
+    for record in extras:
+        if record['status']=='corroborated':
+            e=record['entry']
+            graph_authors.append(dict(id=e['author_id'],name=e['name_local'],work=e['work'],
+                                  detail=f"辅助核验 · {e['title']} · {e['year']} 年获评，论文发表于 {record['paper_year']} 年"))
+    payload=dict(name=name,rows=cards,authors=graph_authors,labels=LABELS,moods=MOODS,
+                 works={t['work_id']:t['title'].split(':')[0][:24] for t in app.a['representatives']},
+                 coverage={'候选关系':len(status),'正文已定位':summary['coverage']['context_ready'],
+                           '有效引用关系':len({(r['target'],r['citing']) for r in cards}),'正向影响关系':len(proofs)})
+    out.append(Path(__file__).with_name('network.html').read_text(encoding='utf8').replace('__DATA__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c')))
+    out.append(f'<p>原始定位 {len(rows)} 段，隔离 {len(rows)-len(valid)} 段归属冲突，以下有效语境 {len(valid)} 段。旧版统计字段保留全部记录。</p>')
     out.append('<section><b>证据分布 · 每格按语境计</b>')
     for state,label in [('confirmed','正向影响'),('not_observed','本段未体现'),('unknown','暂不能确定')]:
-        n=summary['impact'][state]
-        out.append(f'<p>{label} <progress value="{n}" max="{len(rows) or 1}"></progress> {n}</p>')
+        n=summary['valid_impact'][state]
+        out.append(f'<p>{label} <progress value="{n}" max="{len(valid) or 1}"></progress> {n}</p>')
     out.append(f'<p>核查 {len(people)} 条作者记录，确认 {len(verified)} 条身份。点击论文原页核对头衔与引用。</p></section>')
-    out.append('<p>沿用A交接包中的代表作和候选筛选结果。仅明确评价、具体采用、资源复用或方法扩展进入主要发现。'
+    out.append('<p>沿用A交接包中的代表作和候选筛选结果。仅明确评价、具体采用、概念借鉴、资源复用或方法扩展进入主要发现。'
                '背景介绍和单纯基线对比保留在证据表中。作者身份仅说明参与论文，不代表个人评价。</p>')
     selection=load(root/'selection.json') if (root/'selection.json').exists() else {}
     if selection:
@@ -127,7 +158,7 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
                 local=quote(os.path.relpath(app.package/document['file_path'],root).replace(os.sep,'/'))
                 local+=('#page='+str(loc['page_start'])) if loc.get('page_start') else ''
                 label='、'.join(LABELS[v] for v in x['usage_labels'])
-                scope='并列共同评价' if x['attribution']['scope']=='shared_group' else '单篇'
+                scope='并列引用' if x['attribution']['scope']=='shared_group' else '单篇'
                 out.append(f'<b>{label} · {MOODS[x["sentiment"]]} · {scope}</b><p>{escape(x["rationale"])}</p>')
                 version=re.fullmatch(r'https://arxiv\.org/pdf/\d+\.\d+(v\d+)(?:\.pdf)?',url)
                 if version:
@@ -159,10 +190,11 @@ blockquote{border-left:3px solid teal;padding-left:16px;font:17px/1.6 Georgia}sm
             out.append('<b>'+escape(table['approach'])+'</b><p>'+' · '.join(escape(k+' '+v) for k,v in table['metrics'].items())+'</p>')
         out.append('</details>')
     out.append('<h2>覆盖与局限</h2><section>')
+    out.append('<p>本报告按公开调查包统计。组内另行获取的订阅文献不进入外部模型评测。群体评价仅适用于原文指向的群体，不能写成对成员的单独评价。</p>')
     out.append('正文定位成功 '+str(summary['coverage']['context_ready'])+' 条，正文未定位 '+str(summary['coverage']['citation_not_found'])+' 条。')
     out.append('全文未取得 '+str(summary['coverage']['fulltext_missing'])+' 篇。未确认的贡献与技术失败保留未知。'
                '学校订阅资源未自动调用。权威目录覆盖有限，未匹配不能推断没有相应头衔。')
-    for label,n in summary['impact'].items():
+    for label,n in summary['valid_impact'].items():
         out.append(f'<p>{dict(confirmed="正向影响",not_observed="本段未体现",unknown="尚不能判断")[label]} · {n} 段</p>')
     out.append('<a href="claims.json">全部证据</a> · <a href="people.json">身份核查</a> · <a href="summary.json">覆盖统计</a></section></html>')
     (root/'report.html').write_text('\n'.join(out),encoding='utf8')

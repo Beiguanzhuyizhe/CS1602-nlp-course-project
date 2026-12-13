@@ -204,6 +204,49 @@ class Tests(unittest.TestCase):
         self.assertEqual(page_links(pages,target)[0]['page'],1)
         self.assertFalse(page_links([pages[0],pages[1].replace('2017','2016')],target))
 
+    def test_ligature_and_newlines(self):
+        text='The beneﬁt of infor- mation about self- attention [1].'
+        row=exact(text,'The benefit of information about self-attention [1].')
+        self.assertEqual(row['quote'],text)
+
+    def test_group_range(self):
+        from module_b.page_links import group_contains
+        self.assertTrue(group_contains('[38–41]',39))
+        self.assertTrue(group_contains('[16, 17]',17))
+        self.assertFalse(group_contains('[18, 20]',19))
+
+    def test_unavailable_directory(self):
+        from module_c.scholar import directories
+        r=directories(lambda *args:({'status':403,'sha256':'x'},b''),{'ACL':'https://example.org'})
+        self.assertEqual(r['ACL']['health'],'unavailable')
+        self.assertEqual(r['ACL']['attempts'][0]['status'],403)
+
+    def test_presets(self):
+        from ablation import PRESETS
+        from investigate import boolean
+        self.assertFalse(boolean('false'))
+        self.assertTrue(boolean('True'))
+        for i in range(1,7):
+            self.assertEqual(sum(PRESETS['E'+str(i)].values()),i)
+        self.assertFalse(PRESETS['E4']['embedding'])
+        self.assertFalse(PRESETS['E5']['review'])
+
+    def test_no_new_hypotheses(self):
+        def ask(*args):
+            return dict(self.obj,query='LOOKUP!',usage_labels=[],sentiment='unknown'),'id'
+        row=assess(self.ctx,self.profile,{},ask,lambda *args:[])
+        self.assertEqual(row['stop_reason'],'repeated_query')
+
+    def test_concept(self):
+        result=self.decision(extent='concept')
+        self.assertNotIn('method_adoption',result['usage_labels'])
+        self.assertEqual(result['impact'],'confirmed')
+
+    def test_method_and_resource_need_separate_evidence(self):
+        row=self.decision(usage_labels=['resource_reuse','method_adoption'],resource_id=1,
+                          use_phrase='use matrix attention',resource_phrase='use matrix attention')
+        self.assertEqual(row['usage_labels'],['method_adoption'])
+
     def test_metadata_and_control(self):
         w=dict(title='A structured sentence encoder',authors=[{'name':'H Lin'}],year=2022)
         self.assertFalse(matches(w,w['title'],['A Doe'],2022))

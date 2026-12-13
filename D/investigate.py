@@ -261,6 +261,11 @@ def main():
     root=args.root
     if args.pdf_dir and (channels or args.cache or root.resolve().is_relative_to(REPO)):
         ap.error('Use a separate offline root outside the repository without a shared cache')
+    if args.pdf_dir:
+        from library import local_review,checklist
+        local_review(args.package,args.pdf_dir,root)
+        checklist(args.package,root)
+        return
     if args.requested:
         save(root/'requested.json',load(args.requested))
     if args.scholar or args.institution:
@@ -285,7 +290,6 @@ def main():
         save(root/'settings.json',dict(id=signature,flags=flags,depth=args.depth))
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
-    app.pdf_dir=args.pdf_dir
     if args.public_sources:
         app.hints=load(args.public_sources)
         for wid,urls in app.hints.items():
@@ -351,8 +355,10 @@ def main():
         additions=corroborate(load(args.corroboration),load(root/'people.json'),app)
         save(root/'supplemental_identities.json',additions)
     if args.stage!='report':
-        save(root/'execution.json',dict(flags=flags,mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
+        save(root/'execution.json',dict(flags=flags,run_calls=s.run_calls,mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
              vector=not args.bm25,cache=os.path.relpath(s.root,root),package_hash=digest((app.package/'manifest.json').read_bytes())))
+    if args.stage=='report' and (root/'execution.json').exists():
+        app.execution_calls=load(root/'execution.json').get('run_calls',s.run_calls)
     from report import export
     export(app,rows)
 

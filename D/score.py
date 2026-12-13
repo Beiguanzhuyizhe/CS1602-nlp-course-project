@@ -122,6 +122,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;whit
         same=lambda a,b:all(all(x['results'][a][f]==x['results'][b][f] for f in ('usage_labels','sentiment','impact')) for x in cases.values())
         stable=next(r['depth'] for i,r in enumerate(depths) if all(same(r['group'],z['group']) for z in depths[i:]))
         html.append(f'<section>最小稳定深度为 {stable} 轮，此后用途、情感、影响逐条相同。当前固定集建议 {min(10,max(3,stable))} 轮，保留 10 轮上限用于新样本。缺少独立标签时不估算新增正确数。</section>')
+    initial=manifest.get('initial',{})
+    html.append(f"<p>本次重放启动前，服务账本已有模型请求 {initial.get('model',0)} 次、向量请求 {initial.get('vector',0)} 次，合计 {initial.get('tokens',0)} Token。包含连通测试、试跑与前序实验，不能将它们重复分摊到每一组。</p>")
     html.append('<p>缓存命中不产生新增请求，时间含读缓存。模型回执 Token 按每组唯一响应计，含复用，不等于费用。预热、失败重试与身份服务另计。逐例表保留所有分组标签，差异需人工核实。</p>')
     html.extend(details)
     html.append('<a href="metrics.json">评测明细</a> · <a href="ablation_results.csv">下载数据</a> · <a href="case_comparison.json">逐例比较</a></html>')

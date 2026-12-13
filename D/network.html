@@ -1,0 +1,147 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--paper:#f1f5f7;--ink:#112f40;--muted:#506878;--panel:white;--line:#d5e1e6;--accent:#00776e}
+:root[data-night]{--paper:#08141f;--ink:#edf7fd;--muted:#b0c5d2;--panel:#122333;--line:#32495a;--accent:#6de1c5}
+body{background:var(--paper);color:var(--ink);max-width:1220px;padding:3vw 5vw;font:15px/1.7 system-ui}
+article,section,details.proof,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+h1{font-size:clamp(26px,4vw,46px);margin:14px 0}h2{font-weight:650}a,small{color:var(--accent)}
+#atlas{margin-top:20px}#atlas nav,.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+select,button,input{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 12px;font:inherit;border-radius:10px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(285px,1fr);gap:14px}
+#sky{border-radius:18px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#16364a,#081724 80%);color:#c7d8e5}
+canvas{display:block;width:100%;height:490px;touch-action:none;cursor:grab}
+#tip{position:absolute;pointer-events:none;left:16px;right:16px;bottom:12px;text-align:center;color:#effaff;font-size:13px}
+#info{overflow:auto;max-height:460px;overflow-wrap:anywhere;padding:18px}#info h3{margin:8px 0}#info blockquote{font-size:15px;margin:10px 0}
+#info p{font-size:14px}#info small{font-weight:bold}
+.legend{font-size:13px;color:var(--muted)}.legend i{font-style:normal;margin-left:6px}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+#bars>div{padding:18px}#bars p{display:grid;grid-template-columns:105px 1fr 40px;align-items:center;font-size:13px;margin:6px 0}
+progress{accent-color:var(--accent);width:96%}.proof{padding:12px;margin:7px 0}#atlas strong{color:var(--accent);margin-right:auto}
+@media(max-width:780px){.layout,#bars{grid-template-columns:1fr}canvas{height:400px}}
+@media print{#atlas nav,#sky,#info,.legend,body>input{display:none!important}details.proof{break-inside:avoid}body{background:white;color:black}#bars{display:block}}
+</style>
+<div id="atlas">
+<nav><strong>引用网络　/　探索证据</strong><button id="theme">深浅切换</button><button id="motion">暂停动画</button><button id="reset">复位</button></nav>
+<nav><select id="work" aria-label="代表作"><option value="">全部代表作</option></select><select id="use" aria-label="用途"><option value="">全部用途</option></select><select id="mood" aria-label="情感"><option value="">全部情感</option></select><select id="impact" aria-label="影响"><option value="">全部影响</option><option value="confirmed">正向影响</option><option value="not_observed">未体现</option><option value="unknown">待确认</option><option value="expert">已核验作者参与</option></select></nav>
+<div class="layout"><div id="sky"><canvas aria-label="引文关系图，按下方证据索引也可阅读原文"></canvas><div id="tip"></div></div><div class="card" id="info" aria-live="polite"></div></div>
+<div class="legend"><i>🟣 学者</i><i>🔵 代表作</i><i>🟢 正向影响</i><i>⚪ 其他引用</i><i>🟠 核验作者</i>　实线表示引用，虚线表示署名。拖动节点或空白处，滚轮缩放。</div>
+<div id="bars"><div class="card" id="funnel"><b>调查覆盖 · 固定样本</b></div><div class="card" id="dist"><b>用途分布 · 当前筛选</b></div></div></div>
+<script>
+(()=>{
+const data=__DATA__, el=id=>document.getElementById(id),c=document.querySelector('#sky canvas'),g=c.getContext('2d')
+const colors=['#c3a0ff','#6caefa','#61e4bc','#bdd1de','#ffc16c']
+const fill=(id,obj)=>Object.entries(obj).forEach(([v,s])=>el(id).add(new Option(s,v)))
+fill('work',data.works);fill('use',data.labels);fill('mood',data.moods)
+function node(tag,par,text){let e=document.createElement(tag);e.textContent=text;par.append(e);return e}
+function bar(id,label,n,max){let p=node('p',el(id),label),v=node('progress',p,'');v.max=max||1;v.value=n;node('span',p,n)}
+for(const [label,n] of Object.entries(data.coverage))bar('funnel',label,n,Math.max(...Object.values(data.coverage)))
+let nodes,edges,rows,selected,hover,zoom=1,ox=0,oy=0,drag,last,W,H,stop=matchMedia('(prefers-reduced-motion: reduce)').matches
+const involved=w=>data.authors.filter(a=>a.work===w)
+function choose(n){
+ selected=n;const panel=el('info');panel.replaceChildren()
+ if(!n){node('p',panel,'当前筛选没有记录');return}
+ node('small',panel,['调研对象','代表作','正向影响','引用论文','作者身份'][n.kind])
+ node('h3',panel,n.title)
+ if(n.kind===4){node('p',panel,n.detail);node('p',panel,'署名只说明参与论文，不能据此推断个人评价。')}
+ for(let r of rows.filter(r=>n.kind===0||n.id===r.target||n.id===r.citing||n.work===r.citing)){
+  if(n.kind===4||n.kind===1||!n.kind)node('h4',panel,r.paper)
+  node('small',panel,r.labels.map(l=>data.labels[l]).join(' / ')+' · '+data.moods[r.sentiment]+' · '+(r.location.page_start?'第 '+r.location.page_start+' 页':'网页段落'))
+  for(let q of r.quotes)node('blockquote',panel,q.quote)
+  node('p',panel,r.reason);node('p',panel,r.limitations)
+  let a=node('a',panel,r.evidence_id+' · 核查原页 ↗');a.href=r.local;a.target='_blank';a.rel='noopener'
+  if(r.steps.length)node('p',panel,'回查　'+r.steps.join(' → ')+' → '+r.stop)
+  node('hr',panel,'')
+ }
+ panel.scrollTop=0
+}
+function build(){
+ const val=id=>el(id).value,match=(id,v)=>!val(id)||val(id)===v
+ rows=data.rows.filter(r=>match('work',r.target)&&match('mood',r.sentiment)&&(!val('use')||r.labels.includes(val('use')))&&(val('impact')==='expert'?involved(r.citing).length:match('impact',r.impact)))
+ nodes=[];edges=[];hover=drag=null
+ let map=new Map(),seen=new Set()
+ function add(id,title,kind,x,y,extra={}){
+  if(map.has(id)){let old=map.get(id);old.kind=Math.min(old.kind,kind);return old}
+  let n={id,title,kind,x,y,hx:x,hy:y,vx:0,vy:0,r:[15,13,8,5,9][kind],...extra};map.set(id,n);nodes.push(n);return n
+ }
+ function edge(a,b,dash){let k=JSON.stringify([a.id,b.id]);if(!seen.has(k)){seen.add(k);edges.push({a,b,dash})}}
+ let root=add('root',data.name,0,0,0)
+ let groups=[...new Set(rows.map(r=>r.target))]
+ groups.forEach((k,i)=>{
+  let x=(i-(groups.length-1)/2)*300,y=groups.length===1?-70:0
+  let t=add(k,data.works[k],1,x,y);edge(root,t,true)
+  let papers=[...new Set(rows.filter(r=>r.target===k).map(r=>r.citing))]
+  papers.forEach((id,j)=>{
+   let group=rows.filter(r=>r.target===k&&r.citing===id),a=j*2.4+1.42,d=70+21*Math.sqrt(j)
+   let p=add(id,group[0].paper,group.some(r=>r.impact==='confirmed')?2:3,x+d*Math.cos(a),y+d*Math.sin(a));edge(t,p,false)
+   for(let author of involved(id))edge(p,add(author.id+id,author.name,4,p.x+42,p.y-34,author),true)
+  })
+ })
+ el('dist').replaceChildren();node('b',el('dist'),'用途分布 · '+rows.length+' 段')
+ for(let [k,v] of Object.entries(data.labels))bar('dist',v,rows.filter(r=>r.labels.includes(k)).length,rows.length)
+ choose(nodes.find(n=>n.kind===2)||nodes.find(n=>n.kind===3))
+}
+function tick(time){
+ const scale=Math.min(W/680,H/470)*zoom
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,W,H)
+ g.translate(W/2+ox,H/2+oy);g.scale(scale,scale)
+ if(!stop){
+  for(let n of nodes){
+   n.vx+=(n.hx-n.x)*.014+.045*Math.cos(time/1500+n.hy)
+   n.vy+=(n.hy-n.y)*.014+.045*Math.sin(time/1200+n.hx)
+   for(let m of nodes)if(n!==m){
+    let x=n.x-m.x,y=n.y-m.y,d=Math.hypot(x,y)||1,f=Math.max(0,n.r+m.r+20-d)*.08/d
+    n.vx+=x*f;n.vy+=y*f
+   }
+  }
+  for(let {a,b} of edges){let x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||1,f=(d-(b.kind===4?52:125))*.002/d;a.vx+=x*f;a.vy+=y*f;b.vx-=x*f;b.vy-=y*f}
+  for(let n of nodes)if(n!==drag){n.x+=n.vx*=.84;n.y+=n.vy*=.84}
+ }
+ let h=hover||selected,near=new Set([h])
+ for(let {a,b,dash} of edges){
+  let hot=a===h||b===h||h?.work===b.id||rows.some(r=>r.target===b.id&&(r.citing===h?.id||r.citing===h?.work))
+  if(hot){near.add(a);near.add(b)}
+  g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.setLineDash(dash?[4,4]:[]);g.lineWidth=hot?1.8:1
+  g.strokeStyle=hot?'#acf6e5':'#7295ad66';g.stroke()
+ }
+ g.setLineDash([])
+ for(let n of nodes){
+  g.globalAlpha=hover&&!near.has(n) ? 0.35 : 1
+  g.beginPath();g.arc(n.x,n.y,n.r+(n===h?3:0),0,Math.PI*2)
+  g.fillStyle=colors[n.kind];g.shadowColor=g.fillStyle;g.shadowBlur=n===h?24:9;g.fill();g.shadowBlur=0
+  if(n.kind<=1||n.kind===4){
+   g.fillStyle='#fff';g.textAlign='center';g.font='bold 13px system-ui'
+   const title=n.title.startsWith('A Structured')?'结构化句嵌入':n.title.slice(0,17)
+   g.lineWidth=5;g.strokeStyle='#112b3b';g.strokeText(title,n.x,n.y-n.r-9);g.fillText(title,n.x,n.y-n.r-9)
+  }
+ }
+ g.globalAlpha=1;const text=hover?hover.title:rows.length+' 段证据 · 选择节点查看原文';if(el('tip').textContent!==text)el('tip').textContent=text
+ requestAnimationFrame(tick)
+}
+function hit(e){
+ let s=Math.min(W/680,H/470)*zoom
+ return [...nodes].reverse().find(n=>Math.hypot(n.x*s+ox+W/2-e.offsetX,n.y*s+oy+H/2-e.offsetY)<Math.max(n.r*s,11))
+}
+c.onpointerdown=e=>{drag=hit(e)||'pan';last=e;c.setPointerCapture(e.pointerId);if(drag!=='pan')choose(drag)}
+c.onpointermove=e=>{
+ hover=hit(e)
+ if(!drag)return
+ let x=e.clientX-last.clientX,y=e.clientY-last.clientY,s=Math.min(W/680,H/470)*zoom
+ if(drag==='pan'){ox+=x;oy+=y}else{drag.x+=x/s;drag.y+=y/s}
+ last=e
+}
+c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointerleave=()=>hover=null
+c.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)))}
+for(let id of ['work','impact','use','mood'])el(id).onchange=build
+el('reset').onclick=()=>{zoom=1;ox=oy=0;for(let s of document.querySelectorAll('#atlas select'))s.selectedIndex=0;build()}
+el('theme').onclick=()=>document.documentElement.toggleAttribute('data-night')
+function update(){el('motion').textContent=stop?'开启动画':'暂停动画'}
+el('motion').onclick=()=>{stop=!stop;update()}
+function resize(){W=c.clientWidth;H=c.clientHeight;c.width=2*W;c.height=2*H}
+window.addEventListener('resize',resize);resize();update();build();requestAnimationFrame(tick)
+let open=[]
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){stop=true;update()}})
+window.onbeforeprint=()=>{open=[...document.querySelectorAll('details:not([open])')];open.forEach(x=>x.open=true)}
+window.onafterprint=()=>open.forEach(x=>x.open=false)
+})()
+</script>

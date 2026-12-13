@@ -62,6 +62,5 @@ if __name__=='__main__':
     p.add_argument('--limit',type=int,default=0)
     a=p.parse_args()
     run(a.bundle,a.out,a.cache,a.online,a.preset,a.limit)
-    if Path(__file__).with_name('score.py').exists():
-        from score import report
-        report(a.out)
+    from score import report
+    report(a.out)
