@@ -50,6 +50,8 @@ class Investigation:
         self.package,self.root,self.s=package,root,s
         self.a,self.works=load_a(package/'assets/a_handoff.json')
         self.docs={d['document_id']:d for d in records(package,'documents')}
+        if s.online and any(p.get('service')=='licensed' for doc in self.docs.values() for p in doc.get('provenance',[])):
+            raise ValueError('Local-only package cannot use external services')
         self.vector=vector
         self.depth=depth
         self.indexes={}
@@ -191,10 +193,11 @@ class Investigation:
             w=self.works[doc['work_id']]
             page=first_page(doc,self.package)
             if w['work_id'] in priority or any(a.get('author_id') in required or byline(a['name'],page) for a in w['authors']):
-                return audit(w,doc,page,lists,self.s.fetch,required)
+                return audit(w,doc,page,lists,self.s.fetch,required,count=None if w['work_id'] in priority else 3)
             return []
         with ThreadPoolExecutor(3) as pool:
             people=sum(pool.map(check,self.docs.values()),[])
+        people=list({(p['work'],p['id'] or p['name']):p for p in sorted(people,key=lambda p:p['status']=='verified')}.values())
         save(self.root/'people.json',people)
         return people
 
@@ -222,8 +225,8 @@ def main():
     args=ap.parse_args()
     channels={'online':['web','model','vector','identity'],'offline':[],'hybrid':args.enable}[args.mode]
     root=args.root
-    if args.pdf_dir and channels:
-        ap.error('Local authorized PDFs require offline mode')
+    if args.pdf_dir and (channels or args.cache or root.resolve().is_relative_to(REPO)):
+        ap.error('Use a separate offline root outside the repository without a shared cache')
     if args.requested:
         save(root/'requested.json',load(args.requested))
     if args.spec:

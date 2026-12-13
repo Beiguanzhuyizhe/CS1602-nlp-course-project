@@ -211,6 +211,11 @@ class Services:
         obj,row=self.inference(False,req)
         save(self.root/'prompts'/(row['id']+'.json'),req)
         choice=obj['choices'][0]
+        if choice['finish_reason']=='length' and thinking:
+            req['max_tokens']=9000
+            obj,row=self.inference(False,req)
+            save(self.root/'prompts'/(row['id']+'.json'),req)
+            choice=obj['choices'][0]
         if choice['finish_reason']!='stop':
             raise ValueError('incomplete response')
         return json.loads(choice['message']['content']),row['id']

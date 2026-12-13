@@ -24,6 +24,8 @@ A 重新筛选作者和引用关系，D 核实候选 ID 与 B 快照一致，C �
 
 ### 在线运行
 
+运行 python D/library.py B包路径 调查输出目录 可生成 library.html 和 missing.json。仅在校方许可下手工获取文件。授权目录仅供离线使用。追加 --pdf-dir ../tmp/authorized 并将输出指向仓库外新目录，用本地规则生成 local_only.json。
+
 对林洲汉本轮固定候选，可追加 `--public-sources A/configs/public_sources_reviewed.json`。B 优先核实补录网址的题名和作者，再查常规来源。引用旧版时应注明版本和页码，不能将其归到最新版。在线模式允许重新访问此前返回 HTTP 错误的来源，离线模式仅读缓存。
 
 

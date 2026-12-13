@@ -26,26 +26,52 @@ def byline(name,text):
         return dict(title=(m[1] or m[2]).upper()+' Fellow',quote=m[0],page=1)
 
 
+ANNOUNCEMENTS={
+    'ACL':('https://www.aclweb.org/portal/content/acl-fellows-2024',2024),
+    'ACM':('https://www.acm.org/binaries/content/assets/press-releases/2025/january/2024-acm-fellows-press-release_final.pdf',2024),
+    'IEEE':('https://www.ieee.org/content/dam/ieee-org/ieee/web/org/about/fellows/2024-fellow-class.pdf',2024),
+    'CCF':('https://www.ccf.org.cn/Membership/Individual_member/Updates/2025-12-24/855538.shtml',2025)
+}
+
+
+def directory_lines(data):
+    if data.startswith(b'%PDF'):
+        with pymupdf.open(stream=data,filetype='pdf') as pdf:
+            # A single name is only a lead. Never concatenate neighbouring authors.
+            return [v.strip() for page in pdf for v in page.get_text().splitlines() if len(v.strip())>4]
+    doc=html.fromstring(data)
+    return [' '.join(x.text_content().split()) for x in doc.xpath('//li|//p|//tr|//dd')
+            if 4<len(x.text_content().strip())<750]
+
+
 def directories(fetch,sources=None):
     result={}
-    for title,url in (sources or DIRECTORIES).items():
-        try:
-            row,data=fetch(url,'identity')
-            if row['status']!=200:
-                # A public copy already fetched by the metadata reader can be reused.
-                import contextlib
-                with contextlib.suppress(LookupError):
-                    cached,body=fetch(url,'web')
-                    if cached['status']==200:
-                        row,data=cached,body
-            lines=[]
-            if row['status']==200:
-                doc=html.fromstring(data)
-                lines=[' '.join(x.text_content().split()) for x in doc.xpath('//li|//p|//tr|//dd')]
-                lines=[s for s in lines if 4<len(s)<750]
-            result[title]=dict(source=row,lines=lines)
-        except Exception as exc:
-            result[title]=dict(url=url,error=type(exc).__name__,lines=[])
+    for title in (sources or dict(DIRECTORIES,CCF=None)):
+        urls=[((sources or DIRECTORIES).get(title),None)]
+        if title in ANNOUNCEMENTS and sources is None:
+            urls.append(ANNOUNCEMENTS[title])
+        attempts=[]
+        item=dict(lines=[],attempts=attempts,health='unavailable')
+        result[title]=item
+        for url,year in urls:
+            if not url:
+                continue
+            attempt=dict(url=url,year=year)
+            attempts.append(attempt)
+            try:
+                row,data=fetch(url,'identity')
+                attempt.update(status=row['status'],sha256=row['sha256'])
+                if row['status']!=200:
+                    continue
+                lines=directory_lines(data)
+                attempt['lines']=len(lines)
+                content=' '.join(lines).lower()
+                if len(lines)>=20 and ('fellow' in content or '会士' in content):
+                    item.update(lines=lines,source=row,year=year,health='annual' if year else 'directory')
+                    break
+                attempt['error']='unusable_content'
+            except Exception as exc:
+                attempt['error']=type(exc).__name__
     return result
 
 
@@ -110,14 +136,17 @@ def audit(work,doc,page,lists,fetch,required=(),count=3):
             checked.append(title)
             for line in item['lines']:
                 if compact(line).startswith(compact(name)) and re.match(r'\b'+r'[\s-]*'.join(map(re.escape,re.split('[- ]+',name)))+r'\b',line,re.I):
-                    possibilities.append(dict(title=title+' Fellow',quote=line,source=item['source']))
+                    possibilities.append(dict(title=title+' Fellow',quote=line,source=item['source'],year=item.get('year')))
         if not evidence and len(possibilities)==1:
             line=possibilities[0]['quote']
             if any(compact(x) in compact(line) for x in aff if len(x)>10) or any(
                 k.lower()=='orcid' and v and str(v).split('/')[-1] in line for k,v in ids.items()):
                 evidence=possibilities[0]
         state='verified' if evidence else 'ambiguous' if possibilities else 'not_found_in_checked_sources' if checked else 'unavailable'
-        results.append(dict(name=name,id=actor.get('author_id'),work=work['work_id'],document=doc['document_id'],
+        year=(evidence or {}).get('year')
+        timing=('unknown' if not year or not work.get('year') else
+                'after_publication' if year>work['year'] else 'same_year' if year==work['year'] else 'before_publication')
+        results.append(dict(name=name,timing=timing,paper_year=work.get('year'),id=actor.get('author_id'),work=work['work_id'],document=doc['document_id'],
                             source=doc['source_url'],status=state,evidence=evidence,affiliations=sorted(aff),
                             identifiers=ids,metadata=traces,checked=checked,possible=possibilities))
     return results

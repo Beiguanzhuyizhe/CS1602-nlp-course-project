@@ -1,5 +1,6 @@
 """Discover alternative public copies. A title alone cannot approve a version."""
 import json
+import re
 from urllib.parse import quote, urljoin
 from lxml import html, etree
 from .contributions import matches
@@ -38,7 +39,6 @@ def discover(work, fetch):
                 continue
             data=json.loads(raw)
             if name=='openaire':
-                import re
                 for link in re.findall(r'https://[^"\\ ]+',raw.decode()):
                     if any(part in link.lower() for part in ('bitstream/','arxiv.org/','/handle/','.pdf','/repository/')):
                         add(link,'openaire:doi')
@@ -75,6 +75,17 @@ def discover(work, fetch):
         add(url,'handoff')
     if doi:
         add('https://doi.org/'+doi,'doi')
+    arxiv=work.get('external_ids',{}).get('arxiv') or doi.lower().removeprefix('10.48550/arxiv.')
+    if re.fullmatch(r'\d{4}\.\d{4,5}',arxiv):
+        try:
+            row,raw=fetch('https://arxiv.org/abs/'+arxiv)
+            versions=sorted({int(v) for v in re.findall(rb'\[v(\d+)\]',raw)})
+            older=versions[:-1]
+            selected=sorted(set(older[:1]+older[-2:]))
+            trace.append(dict(provider='arxiv_history',status=row['status'],versions=selected))
+            links={**{'https://arxiv.org/pdf/'+arxiv+'v'+str(n):'history' for n in selected},**links}
+        except Exception as exc:
+            trace.append(dict(provider='arxiv_history',error=type(exc).__name__))
     return links,trace
 
 
@@ -85,5 +96,5 @@ def attachments(raw,url):
     for anchor in tree.xpath('//a[@href]'):
         href=anchor.get('href')
         label=anchor.text_content().strip().lower()
-        if '.pdf' in href.lower() or 'bitstream/' in href or label in ('download','full text','view pdf','download pdf'):
+        if '.pdf' in href.lower() or '/download/' in href.lower() or '/server/api/core/bitstreams/' in href or 'bitstream/' in href or label in ('download','full text','view pdf','download pdf'):
             yield urljoin(url,href)
