@@ -16,6 +16,10 @@
 
 运行 python D/ablation.py --preset all --out D/runs/new_experiment --bundle D/runs/phase3 --cache D/runs/phase3/cache。默认离线，追加 --online 才调用模型。--bundle 指向含 b、active.json、verified、cache 的公开固定包，先用 --limit 2 冒烟。E0 规则、E1 单段、E2 校验、E3 贡献、E4 BM25、E5 向量、E6 复核。D0、D1、D3、D5 与 E6 组成深度对照。实验输出按配置分目录，逐请求按 URL 和完整负载复用。使用 python D/score.py 实验目录 --gold 裁决文件 重算，文件含 sample 指纹和 labels 字典，按语境 ID 存 sentiment、usage_labels 和 impact。开发集默认读取本机旧记录，不进入模型。
 
+### 固定基线验收
+
+`python D/baseline.py` 不需要离线包或密钥。输入 SHA-256 为 `4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287`。空缓存测试可直接用 `python D/cold.py A/runs/lin_zhouhan_sources_20261210/handoff.json D/runs/cold01`。固定输入不随新实验改写。报告的章节与类型为提示，unknown 保留待核。
+
 ### 离线复现
 
 将 phase3_local.zip 解压到 D/runs，得到 phase3 子目录。包中包含公开来源与本地保存的原文，仅限有权阅读的人员本地使用。输出目录选择一个新名字。
@@ -23,6 +27,7 @@
 ```powershell
 $base = "D/runs/phase3"
 python -B D/investigate.py "$base/b" D/runs/replay --spec "$base/input.json" --discovery-cache "$base/discovery_cache" --active "$base/active.json" --requested "$base/requested.json" --cache "$base/cache" --mode offline --corroboration "$base/identity_supplement.json"
+python D/baseline.py --reference "$base/verified" --replay D/runs/replay
 python -B C/review/app.py --run D/runs/replay --port 8769
 ```
 
@@ -173,3 +178,15 @@ D01 的 A 测试用 A 自己的环境执行；不要要求所有依赖都混装�
 代码、锁定依赖、配置、contracts、运行/校验 CLI、真实总装产物、原始与审核差异、评测和失败案例、离线回放、6 分钟展示素材必须可定位。课程报告/PPT由四人提供本人段落，你负责合并与核对，不代写其他三人的事实。
 
 **完成后填写 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) 全部 7 节。** §4 给测试与复现命令；§6.1 列唯一推荐 assembly config/总装包；§6.2 列实际 A/B/C 输入版本、python_exe/cwd、工具注册与恢复方式；§6.3 列人工复核/模型配置/未完成项。根目录组装文档据此决定最终用哪一版。
+
+### 公开全文冷启动与争议复核
+
+从根目录执行下列命令。第一条联网，输出目录须不存在。第二条只用第一次收集的响应，缺失请求会报 cache_miss。仅测固定 A 候选后的全文获取与初步解析，未测引用定位或学者发现。每条诊断见 results，汇总见 summary.json。图书馆清单的出版商链接仅用于手动访问。
+
+```powershell
+python D/cold.py D/runs/phase3/b/assets/a_handoff.json ../tmp/cold_new
+python D/cold.py D/runs/phase3/b/assets/a_handoff.json ../tmp/replay_new --replay-cache ../tmp/cold_new/cache
+python D/recheck.py D/runs/phase3 ../tmp/audit_new CTX_ac808c2d5671925222c996aa --online
+```
+
+第三条仅用于公开 arXiv 双篇原页复核，需设置 DEEPSEEK_API_KEY_FILE，按上下文 ID 输入。去掉 --online 只读同一输出目录的模型缓存。输出中的 verified 仅表示引文能定位，复核意见不会改写正式结论。禁止输入授权材料。根目录 review.bat 使用本机第三阶段包及 experiment/case_comparison.json 打开标注页，默认端口 8771，标注在 C/runs/manual_review/annotations-phase3-recheck.jsonl。仓库未附实验包。

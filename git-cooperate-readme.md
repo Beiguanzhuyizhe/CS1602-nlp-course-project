@@ -1,8 +1,17 @@
-# GitHub 协作说明（初步规划）
+# GitHub 协作说明
 
-仓库：https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project
+## 2026-12-14 共同基线
 
-本说明更新于 2026-12-08。采用一个仓库、A/B/C/D 四个模块；B/C/D 同时开发，D 明确负责最终总装，各人负责自己模块的修复。本文描述待执行的协作方案，不代表远端已配置分支、权限或自动检查。本地已初始化 Git，首次发布采用 main 分支；成员开发分支和分支保护需后续配置。
+从最新 main 开新分支。固定对照版本为 `phase3-20261214`，运行入口见 [README](README.md) 和 [D 联调说明](D/README.md)。先执行 `python D/baseline.py` 检查60条输入。下方第一阶段示例仅供查阅，不要继续使用已合并的分支。
+
+| 负责人 | GitHub Issue | 建议分支 |
+|---|---|---|
+| A | #3 固定输入、#10 身份与独立评测 | feat/a-benchmark、feat/a-evaluation |
+| B | #4 全文、#5 章节与定位 | feat/b-fulltext-recovery、feat/b-evidence-extraction |
+| C | #6 贡献核验、#7 同篇关联 | feat/c-contribution-review、feat/c-paper-aggregation |
+| D | #8 总装、#9 展示 | feat/d-pipeline、feat/d-dashboard |
+
+每个 PR 关联对应 [Issue](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues)，给出运行命令、改动前后指标、真实改善案例、剩余失败、接口或依赖变化及测试结果。共同契约变化先同步上下游。D 改动同步 README 与 IMPLEMENTATION_STATUS。
 
 ## 1. 仓库根目录与工程结构
 

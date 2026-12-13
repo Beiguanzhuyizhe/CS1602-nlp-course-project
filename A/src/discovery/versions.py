@@ -6,6 +6,28 @@ from lxml import html, etree
 from .contributions import matches
 
 
+def publisher_urls(work):
+    doi=work['external_ids'].get('doi','').lower()
+    # MDPI OA asset layout uses journal, volume and article number.
+    match=re.fullmatch(r'10[.]3390/([a-z]+)\d+',doi)
+    if match:
+        for url in work.get('fulltext_urls',[]):
+            loc=re.fullmatch(r'https?://www[.]mdpi[.]com/[-0-9]+/(\d+)/\d+/(\d+)(?:/pdf)?(?:[?]version=(\d+))?',url)
+            if loc:
+                name=f'{match[1]}-{int(loc[1]):02d}-{int(loc[2]):05d}'
+                base=f'https://mdpi-res.com/d_attachment/{match[1]}/{name}/article_deploy/{name}.pdf'
+                if loc[3]:
+                    yield base+'?version='+loc[3]
+                yield base
+    warse=re.fullmatch(r'10[.]30534/ijatcse/\d{4}/(\d+)',doi)
+    if warse:
+        yield f'https://www.warse.org/IJATCSE/static/pdf/file/ijatcse{warse[1]}.pdf'
+    if doi.startswith('10.1145/'):
+        yield 'https://dl.acm.org/doi/pdf/'+doi
+    if doi.startswith('10.1007/'):
+        yield 'https://link.springer.com/content/pdf/'+doi+'.pdf'
+
+
 def discover(work, fetch):
     title=work['title']
     doi=work['external_ids'].get('doi','')
@@ -22,6 +44,8 @@ def discover(work, fetch):
     def add(url,reason):
         if url and url.startswith(('http://','https://')):
             links.setdefault(url.replace('http://','https://',1),reason)
+    for link in publisher_urls(work):
+        add(link,'publisher:doi')
     for name,url in sources:
         if not doi and name in ('crossref','openalex'):
             continue

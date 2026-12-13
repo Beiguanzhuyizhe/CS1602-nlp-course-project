@@ -14,7 +14,7 @@ def check_pdf(work,raw):
     terms=set(re.findall('[a-z0-9]{4,}',work['title'].lower()))
     names={a['name'].lower().split()[-1] for a in work['authors'] if a.get('name')}
     if (len(index['text'])<2000 or not terms or
-        sum(t in first for t in terms)<.85*len(terms) or not (doi_match or any(re.search(r'\b'+re.escape(n)+r'\b',first) for n in names))):
+        sum(t in first for t in terms)<.85*len(terms) or not (doi_match or any(re.search(r'\b'+re.escape(n)+r'(?=\b|\d{1,2}(?!\w))',first) for n in names))):
         raise ValueError('unconfirmed title, authors or incomplete PDF')
     return index
 

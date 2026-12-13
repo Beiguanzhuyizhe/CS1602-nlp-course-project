@@ -4,6 +4,9 @@ from html import escape
 from investigate import Path, load_a, records, load, save
 
 
+from discovery.versions import publisher_urls
+
+
 def checklist(package,root):
     _,works=load_a(package/'assets/a_handoff.json')
     entries=[]
@@ -16,7 +19,7 @@ def checklist(package,root):
         log=load(path) if path.exists() else {}
         errors=sorted({str(t.get('error') or t.get('status')) for t in log.get('trace',[])
                        if t.get('error') or t.get('status')!=200})
-        entries.append(dict(id=cid,title=w['title'],doi=w['external_ids'].get('doi',''),
+        entries.append(dict(pdfs=list(publisher_urls(w)),id=cid,title=w['title'],doi=w['external_ids'].get('doi',''),
                             status=log.get('status','pending'),errors=errors))
     save(root/'missing.json',entries)
     html=['<!doctype html><meta charset=utf-8><title>交大 · 论文访问清单</title>',
@@ -24,7 +27,8 @@ def checklist(package,root):
           '<h1>全文补查 · 上海交通大学</h1><a target="_blank" rel="noopener" href="https://www.lib.sjtu.edu.cn/">进入图书馆并登录</a>',
           '<p>在有权限的平台访问下列论文。如需本地解析，请按卡片文件名保存至 NLP_project/tmp/authorized。凭据只在学校或出版商页面输入。</p>']
     for i,r in enumerate(entries,1):
-        html.append(f'<article>{i:02} · <a target="_blank" rel="noopener" href="https://doi.org/{escape(r["doi"])}">{escape(r["title"])}</a>'
+        pdfs=''.join(f' · <a href="{escape(u)}" target="_blank" rel="noopener">出版商PDF</a>' for u in r['pdfs'])
+        html.append(f'<article>{i:02} · <a target="_blank" rel="noopener" href="https://doi.org/{escape(r["doi"])}">{escape(r["title"])}</a>{pdfs}'
                     f'<br><code>{r["id"]}.pdf</code><small>{escape(r["status"])} · {escape(", ".join(r["errors"]))}</small></article>')
     (root/'library.html').write_text(''.join(html),encoding='utf8')
 

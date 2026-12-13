@@ -51,7 +51,7 @@ for(const [k,[name,opts]] of Object.entries(fields)){
 }
 const sorted=a=>[...a].sort().join('|')
 function diffs(r,i){return [r.human_label!==i.model_label,sorted(r.usage)!==sorted(i.model.usage_labels.length?i.model.usage_labels:['unknown']),r.impact!==i.model.impact]}
-const base=()=>data.items.filter(i=>$('queue').value==='all'||i.sample===($('queue').value==='sample'))
+const base=()=>data.items.filter(i=>$('queue').value==='all'||(i.groups?i.groups.includes($('queue').value):i.sample===($('queue').value==='sample')))
 const visible=()=>base().filter(i=>$('filter').value==='all'||($('filter').value==='todo'?!rows[i.id]:rows[i.id]&&diffs(rows[i.id],i).some(Boolean)))
 function list(){
  const all=base(),done=all.filter(i=>rows[i.id]);$('stats').textContent=user+'　已标 '+done.length+' / '+all.length+'　·　仅本机保存'
@@ -132,9 +132,9 @@ document.onkeydown=e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagNam
  if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)
  if(/^[1-5]$/.test(e.key))document.querySelectorAll('[name=label]')[Number(e.key)-1].click()}
 async function init(){
- data=await call('/api/data');$('user').value=user;rows=await call('/api/annotations?reviewer='+encodeURIComponent(user))
+ data=await call('/api/data');if(Object.keys(data.queues||{}).length)$('queue').replaceChildren(...Object.entries(data.queues).map(([k,v])=>new Option(v,k)));$('user').value=user;rows=await call('/api/annotations?reviewer='+encodeURIComponent(user))
  if(!base().length)$('queue').value='all'
- await go(base().find(i=>i.id===localStorage.review2id)||base()[0])
+ await go(base().find(i=>!rows[i.id])||base().find(i=>i.id===localStorage.review2id)||base()[0])
 }
 init().catch(e=>$('stats').textContent=e.message)
 </script></html>

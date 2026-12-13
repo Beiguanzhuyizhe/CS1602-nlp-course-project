@@ -171,7 +171,7 @@ def handler(dataset, store, token):
             if url.path == "/":
                 return self.reply((HERE / ("v2.html" if dataset.v2 else "index.html")).read_bytes(), mime="text/html; charset=utf-8")
             if url.path == "/api/data":
-                return self.reply({"items": [dataset.items[cid] for cid in dataset.order],
+                return self.reply({"queues":getattr(dataset,"queues",{}),"items": [dataset.items[cid] for cid in dataset.order],
                                    "fingerprint": dataset.fingerprint, "token": token,
                                    "save_path": str(store.path)})
             if url.path == "/api/annotations":
