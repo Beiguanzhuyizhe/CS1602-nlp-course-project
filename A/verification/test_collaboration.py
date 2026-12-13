@@ -1,0 +1,65 @@
+"""Run with the integration environment, not the minimal discovery environment."""
+from pathlib import Path
+import json
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "A/scripts"))
+from build_holdout import numbered, locate
+from discovery.holdout import frame, identifiers, same, read, FIXED
+from verify_collaboration import check_file, cold_stats, compare, EXPECTED
+
+
+class TestHoldout(unittest.TestCase):
+    target = dict(title='An example of structured representations', year=2017,
+                  authors=[dict(name='A. Lin'), dict(name='B. Feng')],
+                  external_ids={'arxiv': '1703.03130'})
+    ref = '[11] Z. Lin, M. Feng. An example of structured representations, 2017.'
+
+    def test_locked_input_and_no_development_overlap(self):
+        check_file(FIXED, EXPECTED)
+        papers = frame()
+        self.assertEqual(len(papers), len({a for a, *_ in papers}))
+        old = set().union(*(identifiers(w) for w in read(FIXED)['citing_works']))
+        self.assertGreaterEqual(len(papers), 40)
+        for aid, work, _, edge in papers:
+            self.assertFalse(old & identifiers(work))
+            self.assertEqual(edge['chronology_status'], 'later')
+            self.assertIs(edge['self_citation'], False)
+
+    def test_different_versions_are_not_independent(self):
+        a = dict(title="An early title", external_ids=dict(doi="https://doi.org/10.48550/ARXIV.1703.03130"))
+        b = dict(title="New title", external_ids=dict(arxiv="1703.03130v3"))
+        self.assertTrue(same(a, b))
+        self.assertTrue(same(a, dict(title="An early Title!", external_ids={})))
+        self.assertFalse(same(a, dict(title="Completely unrelated", external_ids={})))
+
+    def test_numbered_initials_range_and_no_guessed_offset(self):
+        links = numbered(["In [9–12], but not [1] or [110].", self.ref], self.target)
+        self.assertEqual([(x['page'], x['marker']) for x in links], [(1, '[9–12]')])
+        self.assertFalse(numbered(["See [11]", self.ref], self.target))
+        self.assertFalse(numbered(["In [11]", self.ref.replace('Feng', 'Wu')], self.target))
+        self.assertFalse(numbered(["In [11]", self.ref.replace('2017', '2016')], self.target))
+        self.assertFalse(numbered(["In [11]", self.ref, self.ref], self.target))
+
+    def test_repeated_marker_is_not_a_unique_anchor(self):
+        pages = ['Prior work '*21 + '[11] and [11].', self.ref]
+        self.assertIsNone(locate(pages, self.target, '1703.03130')[0])
+
+    def test_reject_replayed_cold_run_and_changed_hash(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder/'summary.json').write_text(json.dumps(dict(replay=True, calls={})))
+            with self.assertRaises(ValueError):
+                cold_stats(folder, {})
+            with self.assertRaises(ValueError):
+                check_file(folder/'summary.json', EXPECTED)
+
+    def test_replay_cannot_use_network(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder/'execution.json').write_text(json.dumps(dict(mode='hybrid', channels=['web'],run_calls={})))
+            with self.assertRaises(ValueError):
+                compare(folder, folder)

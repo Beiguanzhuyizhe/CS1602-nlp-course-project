@@ -2,9 +2,65 @@
 
 本目录为可独立运行和交接的 A 模块。主案例是上海交通大学林洲汉老师，吴小宝老师有备用输入配置。无需训练模型，无需大模型 API。
 
-**已完成真实检索：52 篇发表记录 → 2 篇代表作 → 扫描 477 条后续引用 → 60 条候选（38 篇有未测试的公开全文链接）。这不是 60 条正向影响证据：正文核查数量目前为 0。**
+**早期发现记录：52 篇发表记录 → 2 篇代表作 → 扫描 477 条后续引用 → 60 条候选（38 篇有未测试的公开全文链接）。这不是 60 条正向影响证据：正文核查数量目前为 0。**
 
-先看 `IMPLEMENTATION_STATUS.md`，再看 `docs/HANDOFF.md` 和 `docs/REFERENCES.md`。
+此前统计只覆盖A发现阶段，当前全链路结果见下方基线。先看 `IMPLEMENTATION_STATUS.md`，再看 `docs/HANDOFF.md` 和 `docs/REFERENCES.md`。
+
+## 第三阶段 · 共同基线与评测（#3）
+
+原始发现流程见下文。当前固定输入是 [两篇代表作及60条候选](runs/lin_zhouhan_sources_20261210/handoff.json)，版本 `phase3-20261214`。旧版开发样本、争议样本和授权补充全部隔离于新评测。请在仓库根目录运行。
+
+### 新目录复现
+
+使用 Python 3.12。Windows 示例使用新虚拟环境，命令无需激活环境。先从当前分支获得验收脚本。
+
+```powershell
+py -3.12 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -e ./A -e ./B -e ./C numpy
+& $py D/baseline.py
+```
+
+**离线**。有权使用组内原始 `phase3_local.zip` 时，解压到 D/runs/，应有 D/runs/phase3/b/manifest.json。已解压的跳过解压。组员把下方 B 替换为本人角色，输出选新目录。无需模型密钥。核对固定材料后重跑，比较59条有效、4条隔离、原文、身份及统计，并要求新调用数为0。只需将 receipt.json 交回A，避免发送运行目录。local 表示本机自检，不能代替另一位同学的复跑。
+
+```powershell
+& $py A/scripts/verify_collaboration.py --reviewer B --bundle D/runs/phase3 --out A/work/check_B
+```
+
+**固定候选冷启动**。以下命令会联网，从空目录独立获取公开全文，无需旧包和模型。允许和 --bundle 一起用。回执中的 cold.parsed 统计初步解析，另按 #4 验收覆盖率。离线回放不能用于证明实时下载成功。
+
+```powershell
+& $py A/scripts/verify_collaboration.py --reviewer B --cold --out A/work/cold_B
+```
+
+**从姓名开始的完整冷启动**。先按 B 的说明启动 GROBID。在线模式可能发送公开原文到外部服务。密钥文件只放仓库外，替换示例路径。不会读取 A/.env 中的模型密钥。中断续跑保留相同路径和参数并附加 --resume，避免拿缓存当冷启动。完整流程不保证重建历史时点的文献集合。参数详见 [D 联调手册](../D/README.md)。
+
+```powershell
+$env:DEEPSEEK_API_KEY_FILE = "<仓库外的 DeepSeek 密钥文件>"
+$env:EMBEDDING_API_KEY_FILE = "<仓库外的 SiliconFlow 密钥文件>"
+$env:DEEPSEEK_MODEL = "deepseek-v4-flash"
+$env:EMBEDDING_MODEL = "BAAI/bge-m3"
+& $py D/investigate.py D/runs/online_b D/runs/online --spec A/runs/lin_zhouhan_final/input.json --mode online --repair-pages
+```
+
+**本地授权补充（可选）**。学校或出版社登录只在本人浏览器进行。获授权的PDF用候选ID命名，输入和输出都在仓库外。只允许本机离线解析和人工复核，禁止发送至外部模型、公开报告、盲评包和Git。
+
+```powershell
+& $py D/library.py D/runs/phase3/b ../tmp/local_review_new --pdf-dir ../tmp/authorized
+```
+
+### 固定独立样本
+
+A 从仓库已扫描的477条记录出发，排除所有旧候选及目标论文、非后续、共享作者或自引不确定的记录，要求有arXiv编号。用DOI、arXiv（统一不同版本）、S2、规范题名和近似题名排除跨集重复。按固定种子和论文对排序，按标题作者及正文参考文献核实，逐篇最多取一段，两篇代表作各20篇。失败与跳过记录保存在 screening.json。抽样前不看预测或人工答案。仅覆盖可取得、可定位的公开预印本，不能外推至完整引文图。
+
+评测负责人持有 freeze.json。其他人只接收相应盲标页，开发请继续用原60篇。下方示例从冻结记录重建原始语境，缺少缓存时显式添加 --online 才访问公开PDF。来源更新、哈希或位置变化会报错，不能偷换样本。首次建立新版本才允许省略 --freeze，换新版本需在实验中单列分母。缓存、锁文件、推理输出和个人标注都放在仓库外。
+
+```powershell
+& $py A/scripts/build_holdout.py --bundle D/runs/phase3 --cache ../tmp/eval_cache --out ../tmp/rebuilt --freeze ../tmp/freeze.json
+& $py D/ablation.py --bundle ../tmp/rebuilt --cache ../tmp/model_cache --preset all --out ../tmp/predictions
+```
+
+第二行默认离线，首次预测加 --online，使用上述模型配置。只在评测端运行，完成双人标注前不向标注者展示预测。复现中若有跳过、服务降级、技术失败，逐项报告，不按结果删题。
 
 ## 本机直接运行
 
