@@ -36,8 +36,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(x['impact'],'pending')
         self.assertIsNone(x['target_evidence'])
 
-    def test_reuse_is_adoption_subtype(self):
-        x=self.decision(usage_labels=['resource_reuse','method_adoption'],contribution_id=1)
+    def test_reuse_only(self):
+        self.ctx['quote']='We use their data [1].'
+        x=self.decision(quote='@focus',usage_labels=['resource_reuse','method_adoption'],contribution_id=1,resource_phrase='their data')
+        self.assertEqual(x['usage_labels'],['resource_reuse'])
+        self.assertEqual(x['impact'],'confirmed')
+
+    def test_independent_resource_and_method(self):
+        self.ctx['quote']='We use matrix attention and their data [1].'
+        x=self.decision(quote='@focus',usage_labels=['resource_reuse','method_adoption'],contribution_id=0,
+                        resource_id=1,resource_phrase='their data',use_phrase='use matrix attention')
         self.assertEqual(x['usage_labels'],['method_adoption','resource_reuse'])
         self.assertEqual(x['impact'],'confirmed')
 

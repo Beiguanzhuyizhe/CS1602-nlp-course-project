@@ -24,6 +24,9 @@ Use query="" for clear background, baseline, adoption or praise. Only investigat
 Use "quote":"@focus" to select the supplied exact focus excerpt if an exact substring is hard to copy.
 Only judge this occurrence including its marker. No unrelated evidence. For positive or mixed provide "evaluation_phrase" exactly from quote.
 For adoption/extension/reuse provide "use_phrase" exactly from quote describing use. A concrete format specified in a target formula counts as a local component when explicitly followed. Generic metrics do not.
+For a released resource provide resource_id and resource_phrase independently of method contribution_id and use_phrase.
+For a method give extent=full/component/design/concept/direction/generic. General attention without a concrete link is generic.
+Separate praise of a whole group from references merely supporting an observation. The latter alone is neutral.
 Distinguish resources created by the target from existing datasets they evaluated on. Evaluate only locally supported details."""
 
 
@@ -80,17 +83,32 @@ def decide(ctx,obj,profile):
         anchors=[a['name'].split()[-1] for a in authors[:1]]+profile.get('aliases',[])[:1]
         if not any(len(a)>=2 and re.search(r'\b'+re.escape(a)+r'\b',q['quote'],re.I) for a in anchors):
             scope='shared_group'
+    resource=None
+    extent=obj.get('extent','unspecified')
+    if extent not in ('full','component','design','concept','direction','generic'):
+        extent='unspecified'
     if 'resource_reuse' in uses:
-        uses-= {'method_adoption','method_extension'}
-    if uses & SUBSTANTIVE:
-        needed={'resource'} if 'resource_reuse' in uses else {'innovation','formula'}
+        rid=obj.get('resource_id')
+        if rid is None and match and match['type']=='resource':
+            rid=k
+        item=profile['items'][rid] if type(rid) is int and 0<=rid<len(profile['items']) else None
+        phrase=obj.get('resource_phrase') or ''
+        if (scope=='target' and item and item['type']=='resource' and len(phrase)>=3
+                and phrase in q['quote'] and phrase!=obj.get('use_phrase')):
+            resource=item
+        else:
+            uses.remove('resource_reuse')
+            query=query or 'Was the resource released by the target?'
+    methods={'method_adoption','method_extension'}
+    if uses & methods:
+        needed={'innovation','formula'}
         verb=re.search(r'\b(?:adopt(?:ed)?|follow(?:ed)?|employ(?:ed)?|utilized|use[ds]?|extend(?:ed|s)?|build on|apply|reuse[ds]?)\b',q['quote'],re.I)
         use=obj.get('use_phrase') or (verb[0] if verb else '')
         if re.search(r'\bor self[- ]attentive\b',q['quote'],re.I) and not verb:
             uses={'background'}
             query=''
-        if uses & SUBSTANTIVE and (scope!='target' or not match or match['type'] not in needed or len(use)<3 or use not in q['quote']):
-            uses-=SUBSTANTIVE
+        if uses & methods and (extent=='generic' or scope!='target' or not match or match['type'] not in needed or len(use)<3 or use not in q['quote']):
+            uses-=methods
             if scope=='shared_group':
                 uses.add('other')
             query=query or 'Which specific component is used from '+profile['title']
@@ -112,12 +130,17 @@ def decide(ctx,obj,profile):
             explanation='该语境仅列举可选方法。'
         if not uses and mood!='unknown':
             uses={'other'}
-    if 'resource_reuse' in uses:
-        # Group under adoption in the course taxonomy, retaining the resource subtype.
-        uses.add('method_adoption')
-    return dict(sentiment=mood,usage_labels=sorted(uses),attribution={'scope':scope},
-                impact=impact,query=query,source_quotes=[q],target_evidence=match if uses & SUBSTANTIVE else None,
-                target_contribution=obj.get('contribution'),rationale=explanation,limitations=obj['limitations'],
+    limitations=obj['limitations']
+    if uses & methods:
+        limits={'full':'完整方法','design':'局部设计','component':'具体组件','concept':'仅借鉴概念，不能推断实现了原算法',
+                'direction':'仅延伸研究方向，不能推断沿用原模型','unspecified':'采用范围待核实'}
+        limitations=limits[extent]+'。'+limitations
+        if extent=='concept':
+            uses-=methods
+            uses.add('other')
+    return dict(resource_evidence=resource,extent=extent,sentiment=mood,usage_labels=sorted(uses),attribution={'scope':scope},
+                impact=impact,query=query,source_quotes=[q],target_evidence=match if uses & methods or (extent=='concept' and impact=='confirmed' and match and match['type']=='innovation') else resource,
+                target_contribution=obj.get('contribution'),rationale=explanation,limitations=limitations,
                 support_status='supported' if uses or mood!='unknown' else 'insufficient')
 
 

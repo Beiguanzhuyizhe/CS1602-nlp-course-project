@@ -36,7 +36,7 @@ legend{font-weight:700}textarea{width:100%;resize:vertical}#submit{background:#1
 <div id="result"></div></section></main>
 <script>
 const $=id=>document.getElementById(id), fields={
- usage:['引用用途 · 可多选',{background:'背景',method_adoption:'采用',method_extension:'扩展',resource_reuse:'资源复用',result_comparison:'结果对比',other:'其他',unknown:'未知'}],
+ usage:['引用用途 · 可多选',{background:'背景',method_adoption:'方法采用',method_extension:'扩展',resource_reuse:'资源复用（仅用数据集不选方法采用）',result_comparison:'结果对比',other:'其他',unknown:'未知'}],
  label:['评价方向',{positive:'正面 1',negative:'负面 2',neutral:'中性 3',mixed:'混合 4',insufficient:'未知 5'}],
  impact:['实质性正向影响',{confirmed:'已确认',not_observed:'未体现',unknown:'未知'}]}
 let data,rows={},user=localStorage.reviewer2||'我',x,page,busy=false,dirty=false,timer,peeks=new Set()
