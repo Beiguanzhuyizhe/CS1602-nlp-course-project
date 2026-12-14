@@ -4,6 +4,8 @@
 
 新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。
 
+多次引用实验用 `--stage judge --paper-context local` 或 `--stage judge --paper-context model`，详见 [C-02](../C/docs/occurrences.md)。两者均不发布正式统计。
+
 ## 联调入口
 
 资源复用与方法采用独立举证。只用配套数据集计入资源复用，同一关系多种用途只计一次影响。
