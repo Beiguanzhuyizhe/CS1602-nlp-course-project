@@ -1,92 +1,50 @@
-# A：学者消歧、代表作筛选与后续被引发现
+# A · 确认学者、筛代表作、找后续引用
 
-本目录为可独立运行和交接的 A 模块。主案例是上海交通大学林洲汉老师，吴小宝老师有备用输入配置。无需训练模型，无需大模型 API。
+A 从学者主页和文献数据库筛出代表作，再列出可能引用它们的论文。B 根据这张清单找全文、定位原句，C 判断作者怎样使用和评价原作，D 生成调查报告。
 
-**已完成真实检索：52 篇发表记录 → 2 篇代表作 → 扫描 477 条后续引用 → 60 条候选（38 篇有未测试的公开全文链接）。这不是 60 条正向影响证据：正文核查数量目前为 0。**
+**接入 B 请使用[补全来源后的 handoff.json](runs/lin_zhouhan_sources_20261210/handoff.json)**。文件已随 Git 提供，含 2 篇代表作、60 条候选关系、作品标识和来源，52 篇有全文地址线索。文件里没有论文全文。名称带 `final` 的目录保存的是补全前的发现记录。
 
-先看 `IMPLEMENTATION_STATUS.md`，再看 `docs/HANDOFF.md` 和 `docs/REFERENCES.md`。
+[验收状态](IMPLEMENTATION_STATUS.md) · [字段与交接](docs/HANDOFF.md) · [来源补全](docs/FULLTEXT_ENRICHMENT.md) · [依赖与调研依据](docs/REFERENCES.md)
 
-## 本机直接运行
+## 直接使用固定输入
 
-以下命令从项目根目录执行，要求已按下一节在 A 目录创建 `.venv` 并安装依赖。新克隆的仓库不包含虚拟环境。
-
-```powershell
-Set-Location './A'
-& '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
-& '.\.venv\Scripts\python.exe' -m discovery.cli validate runs/lin_zhouhan_final/raw/handoff.json
-```
-
-查看结果：用浏览器打开 `runs/lin_zhouhan_final/raw/discovery_report.html`。这是 A 的发现报告，不是整个作业的最终学术影响力报告。
-
-## 在另一台电脑安装
-
-需要 Python 3.11+。复制代码、configs、schemas、scripts 和需要回放的 runs；不要复制本机 `.venv`。
+在仓库根目录执行。第一条只用 Python 标准库，核对文件指纹。其余命令请先按[项目说明](../README.md)安装联调依赖，单独开发 A 也可用 `python -m pip install -e ./A`。
 
 ```powershell
-python -m venv .venv
-& '.\.venv\Scripts\python.exe' -m pip install -r requirements.lock
-& '.\.venv\Scripts\python.exe' -m pip install --no-build-isolation --no-deps -e .
+python D/baseline.py
+python -m discovery.cli validate A/runs/lin_zhouhan_sources_20261210/handoff.json
+python -m unittest discover -s A/tests -v
 ```
 
-如系统缺少 setuptools，先 `python -m pip install setuptools`。项目本身有 `pyproject.toml`，也可常规 `pip install -e .`；后者解析依赖时可能选择更新版本，严格复现优先使用 lock。
+预期输出含 `Targets 2 candidates 60` 和 `VALID: 2 representatives, 60 edges`。前者检查字节一致，后者检查结构和对象间引用。验证完成即可用 [B 的冷启动命令](../B/README.md)或 [D 的离线回放](../D/README.md)。
 
-## 在线运行
+## 重放最初的学者发现
+
+只需仓库内的元数据缓存，无需模型、密钥或组内离线包。输出目录使用新名字。
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m discovery.cli run --spec configs/lin_zhouhan.json --out runs/my_new_run --cache cache/http
+python -m discovery.cli run --spec A/runs/lin_zhouhan_final/input.json --out A/work/discovery01 --cache A/runs/lin_zhouhan_final/replay_cache --offline
+python A/scripts/verify_replay.py A/runs/lin_zhouhan_final A/work/discovery01 --out A/work/check01.json
 ```
 
-已有输出目录禁止覆盖；请使用新目录名。也可运行 `scripts/run.ps1`，默认自动加时间戳。`configs/wu_xiaobao.json` 是另一位老师的配置，本次未做其完整引用调查。
+这一步核对原始 60 条边和 38 篇有地址的作品。检查脚本比较业务内容及覆盖统计，允许运行 ID 和缓存标记不同，并检查网络请求为 0。可查看[当时的发现报告](runs/lin_zhouhan_final/raw/discovery_report.html)。要复现补全后的 52 篇，接着按[来源补全说明](docs/FULLTEXT_ENRICHMENT.md)操作。
 
-默认复用已有缓存，不把缓存复用冒充新抓取；每条 provenance 记录 `online` 或 `cache`。如确需刷新，改用一个新的 `--cache cache/new_snapshot` 目录。增加 `max_citing_scan` 后可以利用先前页面缓存继续补查，不会无条件重抓全部数据。
-
-退出码：0＝在配置预算和候选目标下完成 A 发现任务；2＝部分结果或失败，查看 `coverage.json.errors` 和 trace。`completed` 不代表所有后续引用已穷举，更不代表正文验证完成。
-
-## 不联网回放
+## 发起新的在线发现
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m discovery.cli run --spec runs/lin_zhouhan_final/input.json --out runs/my_offline_replay --cache runs/lin_zhouhan_final/replay_cache --offline
-& '.\.venv\Scripts\python.exe' scripts/verify_replay.py runs/lin_zhouhan_final runs/my_offline_replay --out runs/my_replay_check.json
+python -m discovery.cli run --spec A/configs/lin_zhouhan.json --out A/work/discovery02 --cache A/cache/snapshot02 --env-file A/.env
 ```
 
-`--offline` 遇缓存缺失会停止，不访问网络。回放缓存记录实际使用的 provider，不受后来配置密钥影响。检查脚本比较交接内容与覆盖统计，忽略运行 ID 和 online/cache 标记，另检查网络请求确实为 0。trace 时间戳不要求一致。
+- `run` 可选用 [A/.env.example](.env.example) 中的 `OPENALEX_API_KEY`、`S2_API_KEY`。在本机创建 `A/.env` 或设置环境变量。没有文件也可运行，匿名接口可能限流。模型密钥由 D 单独配置。
+- `provider=auto` 在有 OpenAlex 密钥时优先用 OpenAlex，否则优先用 Semantic Scholar。切换来源会改变检索结果。`--cache` 指向新目录才是全新采集，使用旧目录会复用响应。
+- 退出码 2 表明任务部分完成或失败。先看输出下的 `raw/coverage.json` 和 `raw/trace.jsonl`。成功表示达到配置目标，分页是否到底另看 `complete`。
+- [吴小宝配置](configs/wu_xiaobao.json)可用于另一位学者，尚未完成与林洲汉案例同等范围的验收。完整在线总装还需要 B 的解析服务和 D 的模型配置。
 
-## 密钥是什么、怎么填
+## 筛选的依据
 
-作业 PDF 第 6 页推荐了 OpenAlex 和 Semantic Scholar：它们提供文献数据库和引文图谱。DeepSeek 一类模型 API 是另一种服务，不能代替学术数据库的 key。
+1. 由主页、机构和作者 ID 等交叉确认身份。同名或只有相似题名时保留歧义。
+2. 从发表池选取主页可佐证、符合年份和主题范围的作品。先选范围内高被引作品，再选近期且主题不同的高被引作品。
+3. 本例每篇至多扫描 300 条后续引用。按时间、共享作者 ID 和强标识去重等规则筛选，从已取回的池中每篇选 30 条，包含高被引、近期和固定种子抽样各 10 条。记录同名作者、时间不确定和版本冲突。
+4. `fulltext.py` 用 DOI 和题名补地址。`versions.py` 参与公开替代版本查找。`contributions.py` 为总装提供代表作贡献与原文对照能力。贡献证据和 B 的引用语境要一起交给 C，不能仅凭相似主题推断采用。
 
-本次匿名 S2 检索成功，暂时没有必须填写的密钥。匿名接口有共享限流，不保证以后都能成功。建议后续扩展时申请 OpenAlex 免费 key：在 https://openalex.org/ 注册，进入 Settings → API key，复制到本目录 `.env` 的 `OPENALEX_API_KEY=` 后面；如使用 S2，则填 `S2_API_KEY=`。无需把密钥发到聊天里。
-
-`.env` 已创建，当前为空；`.env.example` 是可共享样例。代码在发请求时注入密钥，日志、缓存键和 manifest 不保存 key。提交前不要把 `.env` 打包；也应复查自己后续加入的截图和日志。
-
-`provider: auto`：有 OpenAlex key 优先 OpenAlex，否则优先 S2；身份确认／接口失败时明确记录并尝试另一来源。只希望用某家可把配置改成 `s2` 或 `openalex`。
-
-## 选题与筛选规则
-
-- 输入主页必须支持姓名与上海交通大学身份；优先读取主页直接给出的作者 ID，避免名字搜索误匹配。
-- OpenAlex 作者需主页链接／ORCID 等依据，或机构吻合加两个主页论文锚点；仅同名不确认为同一人。
-- 代表作从图谱发表池出发，只选主页出现、时间范围内、命中公开主题词的作品。先选该范围内被引最多的一篇，再选近期且主题不同的高被引作品。规则公开，不把被引量称为质量评分。
-- 每篇扫描最多 300 条后续引用；S2 返回顺序未保证。每篇 30 条候选按池内高被引 10、近期 10、剩余固定种子抽样 10；这是**已取回池内抽样**，不是整个数据库的均匀抽样或全局排名。
-- DOI／arXiv／provider ID 归并，版本不累加引用数；同标题不能独自触发合并，冲突另记。默认排除有共享作者 ID 的自引；仅同名记不确定。
-- 同年但无明确日期不能断言是后续研究，排到审计表。未来日期和截止日后作品排除。图谱被引数仍是抓取时快照，不是历史日期重建。
-
-## 目录
-
-```text
-A/
-  src/discovery/           实际模块代码
-  tests/                  单元与集成测试（合成测试数据不冒充调研）
-  configs/                两位老师的输入与范围
-  schemas/                自动导出的 JSON Schema
-  docs/                   接口交接、参考与边界说明
-  scripts/                运行和回放校验脚本
-  runs/lin_zhouhan_v1/     首次真实联网运行原始记录
-  runs/lin_zhouhan_final/  当前代码基于真实抓取缓存生成的最终 A 交接包
-  runs/lin_zhouhan_final_replay/  纯离线验证
-  runs/replay_check_final.json
-  cache/                  本地请求缓存（不入版本控制）
-  work/                   调研与开发中间文件（不入版本控制）
-  .env                    本地密钥，不提交
-```
-
-技术边界：A 不下载论文 PDF、不做正文语义判定、不核定 Fellow／院士身份、不生成完整影响力结论。`first10_review_queue.jsonl` 是待 B 补原文、C 与人共同定标签的候选队列，不是已检查的 10 条正文引用。
+固定输入与新实验分开保存。开发输出放 `A/work/`，不得提交密钥、回放目录、个人标注或授权材料。

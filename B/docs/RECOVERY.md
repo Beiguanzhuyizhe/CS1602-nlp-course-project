@@ -1,6 +1,6 @@
 # 按失败原因恢复全文获取
 
-默认配置启用 recovery；旧配置未写 recovery.enabled 时保持旧行为。回归对照仍可使用 configs/enriched.json，真实恢复测试使用 configs/recovery.json。恢复请求的上限为每作品 8 个不同 URL，每个 URL 最多 2 次临时错误重试。
+本文说明 `module_b run` 的 [recovery.py](../src/module_b/recovery.py) 路径。[默认配置](../configs/default.json)和 [D 使用的配置](../configs/recovery.json)均启用恢复。`configs/enriched.json` 保留作早期对照。恢复队列每篇最多 8 轮，临时错误单个请求最多尝试 2 次（含首次）。这个上限不覆盖首次 PDF 尝试或 D 另行编排的公开来源搜索。
 
 处理顺序：原有 PDF 路径 → 对响应分类 → 已声明 PDF/跳转链接 → PMC 官方 XML → DOI 元数据替代位置 → 停止并保留未知。禁止覆盖旧包。
 
@@ -15,6 +15,6 @@ acquisition_attempts.jsonl 增加兼容的诊断字段：final_url、status_code
 
 PDF 缓存与恢复 HTTP 响应缓存在配置的 cache_dir；恢复缓存带 -recovery 后缀。--offline 只读缓存、不发网络请求。跨机器从头重放需复制缓存；已生成的文档包及 assets 可直接离线 validate、扩读和交给 C，不需要网络。
 
-实现为 recovery.py 独立模块。公共 CLI 不变，core/validation/tools 增加非 PDF 正文兼容。C 的分类策略不在本补丁内改变；C 能消费结构化正文不代表真实语义判断已通过。
+固定候选的公开冷启动另走 [D/cold.py](../../D/cold.py)，组合 A 的公开版本检索与 B 的替代版本、附件及 PMC 处理。命令、产物差异与缓存要求见 [B 运行说明](../README.md)。早期实测见 [12 月 10 日记录](../../INTEGRATION_20261210.md)。
 
 官方接口依据：https://pmc.ncbi.nlm.nih.gov/tools/developers/ 、https://pmc.ncbi.nlm.nih.gov/tools/oai/ 。不依赖已停用的旧 OA Web Service。

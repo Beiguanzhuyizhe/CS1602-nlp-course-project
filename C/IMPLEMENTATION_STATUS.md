@@ -1,94 +1,43 @@
-# C 模块实施进度
+# C · 实现与验收状态
 
-当前状态 **已实现，待 B/D 正式集成和组内人工校准**。分支 `feat/c-analysis` 基于 `main` 的 `2f8b2f389faa742b02d72189ae515b2a72b82b7d`，接口 v1.0.0。
+基线 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214)。B、C、D 已完成固定样本联调与本机离线回放。独立双人标注和裁决尚未完成。
 
-## 1. 已完成内容
+## 1. 已完成
 
-- `run / tool / resume / validate`。逐候选输出核查状态、用途多标签、评价方向、支持程度、原文短引、动作请求及覆盖。证据可沿 Unicode 字符偏移回到 B 的规范全文和实际 PDF/HTML。
-- 默认按保守规则判断，另有可配置的在线 JSON 模型适配和离线录制回放。原响应、提示词、参数和输入指纹在 `raw/model_outputs`，失败原因可回查。不提供密钥也能运行规则入口。
-- 从引用论文作者表筛选身份核查对象，按 ACL Fellow 名录存档，使用姓名、机构或 ORCID 消歧。支持扩大语境、查替代版本、查身份与停止四类请求。
-- `resume` 保留历史证据和已处理请求，同一候选以 active IDs 汇总。在不同输出目录保留原始快照。生产判断全为机器输出，人工改动由总装流程另行存档。
+`inquiry.assess` 先隔离引用归属冲突，再执行语义判断、逐字短引定位、贡献匹配、补证和复核。`scholar` 查作者署名和名录，`corroborate` 单列辅助来源。早期 `module_c` 命令仍支持合成样例、录制回放和工具恢复。[两种入口的区别](README.md)
 
-## 2. 真实运行数字
+## 2. 固定公开调查包
 
-| 项目 | 实际结果 |
+| 统计对象 | 结果 |
 |---|---|
-| A | `lin_zhouhan_final`，代表作 2 篇，候选 60 条 |
-| B 格式输入 | C 独立制作的 ReFSQL 真实小样，1 篇 PDF、初始 1 处语境、扩阅后累计 2 处语境 |
-| C 最终包 | 60 条 assessment，正文用途已核查 1 条，未尝试 59 条 |
-| 活跃证据 | 1 条受支持的中性结果比较，对应 1 个独立目标–引用论文对 |
-| 身份和决定 | 0 条核实身份，扩读成功 1 次，待处理请求 0 |
+| 输入 | 60 条候选，41 篇定位，选取 63 处引用。2 处公式、2 处错指被隔离 |
+| 59 条有效语境的用途 | 背景 41、结果比较 12、方法采用 3、方法扩展 1、其他 2、资源复用 0 |
+| 59 条有效语境的情感 | 中性 56、正面 2、负面 1 |
+| 影响 | 7 条系统确认、51 条未观察到、1 条未知。去重后有 7 对正向影响线索，待人工专审 |
+| 身份 | 原 8 个请求已处理，61 条作者记录中自动确认 1 人，另有辅助核实 1 人。未检索到头衔不代表没有头衔 |
+| 实际回查 | 2 处启动检索，共 4 轮、8 次文档检索。58 条以 `resolved` 停止，1 条因重复查询停止 |
 
-A `handoff.json` SHA-256 为 `0affb1767969eb9061d595d187a241fe60c3b24846d725d2f20f71753c3b60c9`。ReFSQL PDF SHA-256 为 `ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d`。C 合成样例接入 13 条候选，17 项回归覆盖 C01–C12、防篡改和 B 交接兼容性。合成数据与真实统计分别保存。
+`summary.json` 的 `valid_sentiment` 和 `valid_impact` 排除隔离项。旧字段含 4 条隔离项，影响未知因此显示 5 条。语境数、独立论文对和作者人数不能混作同一个分母。
 
-## 3. 实际过程中的证据触发动作
+## 3. 真实证据如何改变判断
 
-| 阶段 | 记录 |
-|---|---|
-| 初读 | `C17cbe56e4ca942bb99da`，ReFSQL 第 6 物理页（印刷页 669）表 1 的 RASAT + PICARD 引用行。第 9 物理页（印刷页 672）书目以 arXiv:2205.06983 关联目标 |
-| 初始判断 | `CTX_765153585390f6bfebf35a6b` 对应 `EVIDENCE_f6f4e4264de1e0fcc434fe3b`，证据不足、方向未知 |
-| 扩读 | `REQ_fe0f9e0c2470e5bf03700b28` 请求扩读同一位置。小样脚本传回表题和完整行列中的比较语境，并记录工具结果 |
-| 最终 | `CTX_bcdaff690c38e9fa139d86c4` 对应 `EVIDENCE_8d69d3b7cbe986027a682c29`，`result_comparison / neutral / supported`。初读证据保留在历史记录中，当前只计最终证据 |
-
-本次范围是表 1。论文表 2 另有组合实验，需单独取证后判断其含义。原始来源见 [ACL Anthology 正文](https://aclanthology.org/2023.findings-emnlp.48.pdf#page=6)。
+DimeRec 的第 5 页列举备选方法，第 6 页涉及实际组件。原调查第 6 页回查一轮后重复提问，影响保留未知。后续独立原页复核提示组件采用，未回填原实验。Trigger-Guided LoRA 检索三轮，找到了使用相似度的陈述，未证明该指标源于目标论文。保留背景判断。
 
 ## 4. 测试与复现
 
-`PYTHONPATH=src python -m unittest discover -s tests -v` 在 C 目录通过 17 项，覆盖 C01–C12、正文文件和短引偏移被篡改，以及 B 的换行、组引用和补查返回格式。模型异常、重试、离线回放及身份同名边界走受控样例。真实小样用默认规则，模型调用为 0，未计算对金标的准确率。
+[README](README.md)列出命令。主干 `C/tests` 31 项、`C/review` 5 项通过。按 [D 复现说明](../D/README.md)校对 63 条语境判断与短引。旧 [ReFSQL 小样](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/blob/phase3-20261214/C/IMPLEMENTATION_STATUS.md)和 [48 条规则版记录](../INTEGRATION_20261210.md)用于追溯接口演变。
 
-已用 `feat/b-fulltext@eb413ad` 的原始 B CLI 和其离线 PDF/TEI 合成样例验证 B → C。B 自身 10 项回归通过；跨模块验证覆盖 Windows 换行、C 触发 B 扩读、备用版本缓存缺失、同 ID 工具重放及 D 停止结果，最终两条样例候选均为 final。该测试使用合成输入。
+旧 24 条边界样本中有 20 条可比，完整配置情感一致 16/20。另一次首判重复实验中，59 条里 57 条三次情感相同，旧 20 条单次与投票均一致 15 条。它们只反映开发集表现与模型稳定性。
 
-真实小样复现需额外安装 `pdfplumber==0.11.9`，此依赖仅供小样从 PDF 提取规范文本。仅要运行 C 或重验已有 B/C 包时使用 Python 3.10+ 标准库即可。真实小样检查时渲染了正文表格页、书目页，并核对了正文标记和目标 arXiv ID。
+## 5. 使用的组件
 
-```bash
-export PYTHONPATH=src
-mkdir -p runs
-curl -fL 'https://aclanthology.org/2023.findings-emnlp.48.pdf' -o runs/refsql_source.pdf
-python fixtures/real_refsql.py --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --pdf runs/refsql_source.pdf --config configs/default.json --out runs/real_refsql
-python -m module_c validate --a-handoff ../A/runs/lin_zhouhan_final/raw/handoff.json --b-package runs/real_refsql/b1 --package runs/real_refsql/c1
-```
+C 的独立命令依赖 Python 标准库。真实调查还使用 B 的 BM25 关键词检索、NumPy、PyMuPDF 和 D 的模型与网络服务。作者核验尝试 ACL、AAAI、ACM、IEEE 和 CCF 等来源。目录可用性和年度覆盖不一，核对来源时间与论文发表时间后再表述。
 
-输出目录必须为新目录，重复演示时更改 `--out`。
+## 6. 交接与人工复核
 
-## 5. 开源使用
+D 读取 `evidence_review_final.json`、`cases/` 与作者核验记录生成报告。按[复核说明](review/README.md)查看真实证据。[#10](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) 由 A 牵头，C 维护判定口径，与 A 专审 7 条公开结论，并与 D 独立盲标分配到的半数新样本。授权补充的 11 条只在本地复核。
 
-C 正式运行仅使用标准库。真实 ReFSQL 小样使用 `pdfplumber==0.11.9` 输出规范文本及字符位置。默认身份查证使用 ACL 官方名录，当前文本分析基线为本仓库规则实现。通用模型适配使用兼容 JSON 响应格式，可从 `src/module_c/prompt.txt` 检查模型指令。未选定团队模型服务。
+## 7. 未完成与验收目标
 
-## 6. 待人工与其他模块接续
-
-### 6.1 组装出口索引
-
-- C 工作目录 `C`，使用本机 Python 3.10+，配置 `configs/default.json`、依赖见 `requirements.lock`。使用 `PYTHONPATH=src`，或在 C 虚拟环境中安装包。
-- 本地真实小样为 `runs/real_refsql/c1`，上游 `runs/real_refsql/b1`，均为接口 v1.0.0。当前 C1 manifest SHA-256 `87aa13abbb919e0398c419facd510b1699cddc38f387872e8a57beeed2b6118c`，B1 manifest SHA-256 `516ceb0d1ca002c40794218e2b0f3ea6458299c7a9ca8c3b9cd9efe943ae5519`。包按 §4 在本地生成，重跑的 run ID、时间和 manifest hash 会变化。
-- 小样可用于演示 C 的真实证据链，正式组装需要 B 自身交付的累计全文包。C 输出由 manifest 索引，文件为 `raw/{evidence,candidate_assessments,identity_evidence,decision_requests,trace}.jsonl`、`raw/{state,coverage}.json`、`raw/model_outputs/`。身份工具同目录输出 `tool_result.json`。
-- 实际合成回归入口见 [README](README.md)，实际真实 `run / resume` 由 [小样脚本](fixtures/real_refsql.py) 调用。独立的 `tool` 和其他入口见下一节。
-
-### 6.2 D 接入与补查恢复
-
-```bash
-export PYTHONPATH=src
-python -m module_c run --offline --a-handoff "$A" --b-package "$B0" --config configs/default.json --out "$C0"
-python -m module_c tool --offline --a-handoff "$A" --request "$IDENTITY_REQUEST" --config "$IDENTITY_CONFIG" --out "$IDENTITY_PACKAGE"
-python -m module_c resume --offline --a-handoff "$A" --b-package "$B_LATEST" --previous-package "$C0" --tool-results "$RESULTS" --config configs/default.json --out "$C1"
-python -m module_c validate --a-handoff "$A" --b-package "$B_LATEST" --package "$C1"
-```
-
-其中 `$IDENTITY_REQUEST` 是 D 从请求 JSONL 中取出的单条 `verify_author_identity`。`$RESULTS` 是 JSONL，`output_package_path` 始终以这个文件的父目录为基准。将工具输出合并到该文件时，D 需要重计算此相对路径。身份快照由 C1 导入。语境、文档 ID 在 B 累计快照中应保留，C1 的 `active_evidence_ids` 是下游统计入口。只有身份补查时可继续传原 B 包。补查失败、预算耗尽、离线缓存缺失均可落为 final，遇到部分结果保留退出码 2。
-
-B `eb413ad` 的失败或缓存缺失结果可能携带用于记录尝试的累计包，备用版本结果也可能重复列出旧语境。C 接受前者的状态并保留具体错误原因，仅把对应新版本的语境视为新增。D 汇总 JSONL 时仍需根据结果文件位置重算相对路径。B 的 Windows 正文若使用 CRLF 写盘，而偏移按解析器的 LF 计算，C 会在同一文本表示下重新验证所有短引位置。
-
-### 6.3 待人工事项
-
-真实小样已按表 1 和参考文献页目视复核；后续需要组内独立确认 6–10 条真实语境，按 [标注规范](docs/annotation-guide.md) 建立小金标。B 的真实运行摘要已发布，实际推荐包 `B/runs/b_offline` 及其 `assets/` 仍需向 B 组员取得。团队模型配置、真实作者身份复核和 D 总装待接入。本次访问 ACL 名录的连接超时，离线名录处理与消歧由合成快照回归通过。
-
-## 7. 已知限制
-
-默认规则优先覆盖清晰的表述。缺少跨段推理、间接语义或明确归属时容易多报未知，并列引用默认从严。在线模型适配尚未用团队服务做真实质量校准，模型输出的机械核验无法代替语义复核。身份入口仅覆盖 ACL Fellow；没有充分消歧线索时保留未知，其他奖项、院士头衔需扩充可核验来源。真实小样只支持一项比较结论，无法据此评价 60 条候选的总体用途或正向影响。
-
-## 2026-12-10 Windows 兼容修复
-
-输出发布改用同级独占锁预留名称，再重命名到尚不存在的目标目录，避免 Windows 拒绝替换既有目录。保留已有输出拒绝覆盖与失败清理；测试读取显式使用 UTF-8。Windows/Python 3.12 下现有 17 项回归通过；模型服务真实效果仍待校准。
-
-## 2026-12-10 批量 B 输入实测
-
-用新 B 包对全部 60 候选运行默认规则，48 条语境产生 48 条当前证据，但 supported 为 0，仍有待处理动作。真实扩读一次成功，resume 与 validate 通过，语义结论仍不足。不是准确率 0%，也不能称语义效果通过。正式代码未改分类策略、未调用在线模型；首批人工校准和模型配置仍待团队完成。详细路径和统计见根目录 INTEGRATION_20261210.md。
+- [#6 贡献归属](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/6) 需提升重要争议的双向复核，确保所有重要结论可回原文。独立集目标为情感准确率 ≥80%、用途 Macro-F1 ≥0.70、正向影响精确率 ≥85%，同时报告召回率、未知率和分母。目前没有独立准确率。
+- [#7 同篇多次引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) 需比较独立判断与同篇位置摘要。当前调度按候选分组，语义仍逐条判断。固定样本 41 组关系中，11 组包含 29 处引用，须逐案核查归属与成本，再决定如何汇总。

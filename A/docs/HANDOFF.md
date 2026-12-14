@@ -1,8 +1,10 @@
 # 交给 B／C／D 的接口（schema 1.0.0）
 
-使用 `runs/lin_zhouhan_final/raw/handoff.json`，可用 `discovery.models.Handoff` 做严格校验。JSONL 版本按对象独立保存，适合不使用 Python 的模块接入。所有文件 UTF-8，CSV 为带 BOM 的 UTF-8，方便中文 Excel 查看。
+**当前交接文件为 [lin_zhouhan_sources_20261210/handoff.json](../runs/lin_zhouhan_sources_20261210/handoff.json)。** 从仓库根目录运行 `python D/baseline.py` 核对版本。它保留原候选 ID 并补充全文地址。B 的包校验按文件 SHA-256 匹配，上游文件即使有相同的 60 个候选，也不能随意替换。
 
-## 文件与责任
+## 发现阶段的附表与责任
+
+下表列的是[原始发现目录](../runs/lin_zhouhan_final/raw)内的历史附表。需要补全后的地址时读上方交接文件的 `citing_works` 和[来源审计](../runs/lin_zhouhan_sources_20261210/source_audit.json)。
 
 | 文件 | 内容 | 谁接 |
 |---|---|---|
@@ -29,7 +31,7 @@
 from pathlib import Path
 from discovery.models import Handoff
 
-h = Handoff.model_validate_json(Path('runs/lin_zhouhan_final/raw/handoff.json').read_text(encoding='utf-8'))
+h = Handoff.model_validate_json(Path('A/runs/lin_zhouhan_sources_20261210/handoff.json').read_text(encoding='utf-8'))
 targets = {w.work_id: w for w in h.representatives}
 citing = {w.work_id: w for w in h.citing_works}
 for edge in h.candidates:
@@ -44,15 +46,15 @@ B 输出 context 时必须带回 `target_work_id`、`citing_work_id` 和实际 `
 
 `candidates[].verification_status` 固定为 `graph_edge_only_body_unchecked`，不得直接当正向标签。A 的作者列表帮助 C 主动发现待核验引用者，但没有预设名人白名单。
 
-首批 6–10 条**真实正文语境**需要等 B 提供对应位置和版本，再由 C 与人工确认背景／资源复用／采用／扩展等边界。当前队列的 `body_context`、`label` 均为 null。请不要让人仅凭题名填写正向标签。
+早期 `first10_review_queue.jsonl` 只记录待查候选。当前 D 根据 B 包和 `active.json` 选取 63 段，C 隔离 4 条链接冲突，对其余 59 条分别判断用途、情感与影响。独立双标和专项复核按 [#10](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) 分开组织。
 
 ## D 的接法与工具接口
 
-`discovery.pipeline.run(spec_path, out_dir, cache_dir, offline=False)` 返回 `(manifest, coverage)`。输出目录不可覆盖。`discovery.providers.S2` 和 `OpenAlex` 对外提供 `search_authors(name)`、`author(id)`、`works(author_id, limit)`、`citations(paper_id, limit)`；传入统一 `Transport`，即可纳入 D 的事件与请求预算。
+`discovery.pipeline.run(spec_path, out_dir, cache_dir, offline=False)` 返回 `(manifest, coverage)`。输出目录不可覆盖。`discovery.providers.S2` 和 `OpenAlex` 对外提供 `search_authors(name)`、`author(id)`、`works(author_id, limit)`、`citations(paper_id, limit)`；传入统一 `Transport`，使用 A 自己的请求预算。D 的服务调用上限另计。
 
 同名作者验证见 `identity.match_author`；代表作策略和候选策略分别在 `selection.representatives`、`selection.candidates`。D 不应读取或依赖这些模块的内部状态。
 
-补查接口可复用同一 provider 方法：刷新论文／作者元数据时使用新的缓存目录，或增加扫描上限后新建 run，原始产物保留。`verify_author_identity` 的 Fellow／奖项查证和 B 的 `expand_context` 属于 C/B 的工具，A 不代替实现。
+D 在 `D/entry.py` 核对候选、代表作与引用论文的 ID 组合。B 的 `validate` 另查文件与资源哈希。D 直接编排 C 的 `inquiry`、`scholar` 和 B 检索，主流程与早期工具请求的边界见[公共接口](../../INTERFACE_CONTRACT.md)。
 
 覆盖统计中的 `complete` 是该 API 分页是否走到底；`status=completed` 是 A 配置任务完成，二者意义不同。本次自注意力论文只扫描了设定的前 300 条，不能声称查全。`selected_with_fulltext_url` 也不等于成功获取全文。
 

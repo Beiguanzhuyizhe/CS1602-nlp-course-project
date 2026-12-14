@@ -8,4 +8,4 @@ citation_links.py不猜测新的参考文献编号映射，而是审核解析器
 
 真实最小TEI回归样本位于fixtures/citation_link_regressions.json。离线重建必须重新parse_tei，再extract；旧index未包含这些元数据，不能只换代码直接复用旧提取结果。B的validate也会重新检查verified链接是否有诊断冲突。
 
-可运行`python -m module_b reextract --a-handoff <A/handoff.json> --package <旧B包> --out <新B包> --offline`。它先核查输入包hash，然后仅从包内结构化正文重建，不访问下载缓存或网络，不覆盖旧包。
+按 [B 运行说明](../README.md)运行 `reextract`。它核查输入包哈希，只用包内结构化正文重建段落。若要重放原 63 条语境，请保留原包和对应 `active.json`，重抽包没有历史章节扩读。

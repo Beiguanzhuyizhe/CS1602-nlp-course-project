@@ -1,3 +1,5 @@
+> **历史记录** · 下文保留当时的输入、实测范围和限制。当前运行请从[项目首页](../../README.md)进入，任务与验收见[协作说明](../../git-cooperate-readme.md)。
+
 # C证据流程补丁验收（2026-12-11）
 
 分支：fix/c-evidence-model-flow。仅本地修改，未提交、未推送。
@@ -10,7 +12,7 @@ C共26项测试通过：原17项保留，新增9项覆盖Unicode定位、旧模�
 
 ```powershell
 $env:PYTHONPATH="$PWD/C/src;$PWD/C"
-$env:TMP='D:\College\自然语言处理\NLP_project\tmp'
+$env:TMP=(New-Item -ItemType Directory -Force ../tmp).FullName
 $env:TEMP=$env:TMP
 & B/.venv/Scripts/python.exe -X utf8 -B -m unittest discover -s C/tests -v
 ```
