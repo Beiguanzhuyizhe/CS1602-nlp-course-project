@@ -146,12 +146,25 @@ class Investigation:
                         self.seen[unit].update((ident,content))
                         hits.append(dict(x,source='target' if k==target else 'citing'))
             return sorted(hits,key=lambda x:x['rank'])[:5]
+        def sources():
+            import pymupdf
+            if doc['media_type']!='application/pdf':
+                return {}, ''
+            loc=ctx['location']
+            with pymupdf.open(self.package/doc['file_path']) as pdf:
+                pages={n:pdf[n-1].get_text() for n in range(loc['page_start'],loc['page_end']+1)
+                       if 1<=n<=len(pdf)}
+            return pages,self.target_data[target]['text']
+        focused=self.flags.get('focused_review',False)
         try:
             result=assess(ctx,profile,meta,self.s.ask,search,self.depth if self.flags['retrieval'] else 0,
                           use_llm=self.flags['use_llm'],validation=self.flags['validation'],
-                          matching=self.flags['contribution_matching'],review=self.flags['review'])
+                          matching=self.flags['contribution_matching'],review=self.flags['review'],
+                          focused=focused,sources=sources)
         except Exception as e:
             result=dict(abstain('调查工具未完成'),stop_reason='budget' if isinstance(e,Limit) else type(e).__name__)
+            if focused:
+                result['dimension_status']=dict.fromkeys(('intent','sentiment','contribution','impact'),'technical_failure')
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
                       target_work_id=target,citing_work_id=ctx['citing_work_id'],evidence_id='E_'+key(ctx['context_id'])[:16],
                       metadata=meta,actions=log)
@@ -248,12 +261,17 @@ def main():
     ap.add_argument('--repair-pages',action='store_true')
     ap.add_argument('--stage',choices=['all','judge','recover','identity','report'],default='all')
     ap.add_argument('--bm25',action='store_true')
+    ap.add_argument('--focused-review',action='store_true',help='Check attribution and review only unresolved claims')
     ap.add_argument('--depth',type=int,choices=range(11),default=10)
     ap.add_argument('--limits',type=Path)
     for flag in FLAGS:
         ap.add_argument('--'+flag.replace('_','-'),type=boolean,default=True)
     args=ap.parse_args()
     flags={f:getattr(args,f) for f in FLAGS}
+    if args.focused_review:
+        if not all(flags[k] for k in ('use_llm','validation','contribution_matching')):
+            ap.error('--focused-review requires model, validation and profiles')
+        flags['focused_review']=True
     if args.bm25 or not flags['retrieval']:
         flags['embedding']=False
     args.bm25=not flags['embedding']
