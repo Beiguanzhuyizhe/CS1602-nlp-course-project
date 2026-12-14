@@ -4,6 +4,8 @@
 
 [验收状态](IMPLEMENTATION_STATUS.md) · [模型和校验流程](docs/model-flow.md) · [人工判定规范](docs/annotation-guide.md) · [复核网页](review/README.md)
 
+同一论文多次引用的两种实验入口、逐案结果和缓存限制见 [C-02 同篇关联](docs/occurrences.md)。
+
 ## 选对入口
 
 | 目标 | 入口 | 输入与产物 |

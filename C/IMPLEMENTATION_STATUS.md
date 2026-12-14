@@ -33,6 +33,8 @@ DimeRec 的第 5 页列举备选方法，第 6 页涉及实际组件。原调查
 
 C 的独立命令依赖 Python 标准库。真实调查还使用 B 的 BM25 关键词检索、NumPy、PyMuPDF 和 D 的模型与网络服务。作者核验尝试 ACL、AAAI、ACM、IEEE 和 CCF 等来源。目录可用性和年度覆盖不一，核对来源时间与论文发表时间后再表述。
 
+[C-02 同篇关联](docs/occurrences.md)离线覆盖 11 组 29 处，3 处组合比较限定为组级。新模型提示词的 29 处响应待补，正式统计未启用。
+
 ## 6. 交接与人工复核
 
 D 读取 `evidence_review_final.json`、`cases/` 与作者核验记录生成报告。按[复核说明](review/README.md)查看真实证据。[#10](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) 由 A 牵头，C 维护判定口径，与 A 专审 7 条公开结论，并与 D 独立盲标分配到的半数新样本。授权补充的 11 条只在本地复核。
