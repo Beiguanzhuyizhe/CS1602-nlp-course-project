@@ -93,3 +93,47 @@ class TestHoldout(unittest.TestCase):
                 diff = compare(folder, replay)
                 self.assertFalse(diff['passed'])
                 self.assertEqual(diff['changed_fields'], {'8': ['extent']})
+
+
+class TestRelatedVersions(unittest.TestCase):
+    work = dict(title="A study of test-time comparisons", year=2024, authors=[dict(name="Li Wang")],
+                external_ids={"doi": "10.9999/article"})
+    other = dict(DOI="10.9999/preprint", title=[work["title"]], author=[dict(family="Wang")],
+                 published={"date-parts": [[2023]]}, link=[dict(URL="https://example.invalid/article.pdf")])
+
+    def search(self, items):
+        from discovery.versions import discover
+
+        def fetch(url):
+            if "crossref.org/works?" in url:
+                return {"id": "demo", "status": 200}, json.dumps({"message": {"items": items}}).encode()
+            return {"id": "demo", "status": 404}, b""
+
+        links, trace = discover(self.work, fetch)
+        return links, next(row for row in trace if row.get("provider") == "related")
+
+    def test_missing_date_on_attachment_does_not_hide_later_preprint(self):
+        attachment = dict(self.other, DOI="10.9999/article/mm1", type="component", issued={"date-parts": [[None]]})
+        del attachment["published"]
+        links, trace = self.search([attachment, self.other])
+        self.assertNotIn("error", trace)
+        self.assertNotIn("https://doi.org/10.9999/article/mm1", links)
+        self.assertIn("https://example.invalid/article.pdf", links)
+        self.assertEqual(trace["skipped"], {"component": 1})
+
+    def test_typed_date_fallback_and_record_level_skips(self):
+        other = dict(self.other, issued={"date-parts": [[2023, 11]]})
+        del other["published"]
+        links, trace = self.search([None, {"title": []}, dict(other, issued={"date-parts": [[None]]}),
+                                    dict(other, author=[None]), other])
+        self.assertNotIn("error", trace)
+        self.assertIn("https://doi.org/10.9999/preprint", links)
+        self.assertEqual(4, sum(trace["skipped"].values()))
+
+    def test_never_trust_attachment_title_or_unrelated_metadata(self):
+        for invalid in ({"type": "component"}, {"relation": {"is-component-of": [{"id": "10.9999/article"}]}},
+                        {"author": [{"family": "Zhang"}]}, {"published": {"date-parts": [[2009]]}},
+                        {"title": ["An unrelated experiment"]}):
+            links, trace = self.search([dict(self.other, **invalid)])
+            self.assertNotIn("https://example.invalid/article.pdf", links)
+            self.assertNotIn("error", trace)
