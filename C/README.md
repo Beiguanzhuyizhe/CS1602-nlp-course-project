@@ -38,6 +38,10 @@ python D/baseline.py --reference D/runs/phase3/verified
 
 预期 59 条有效、4 条隔离。定位失败时先查 `stop_reason` 和 `cases/<context_id>.json`，再回到 `source_quotes` 所指的 B 语境、版本与页码。`people.json` 和 `supplemental_identities.json` 分别保存自动核验与辅助证据。`module_c validate` 只适用于旧版 C 包。
 
+### 贡献归属实验
+
+通过 D 的 `--focused-review` 运行 [C-01 贡献核验与回放对照](docs/contribution-review.md)。默认仍能回放原版。
+
 ### 重新调用模型时
 
 正式调查由 [D/services.py](../D/services.py)读取 `DEEPSEEK_API_KEY_FILE` 与 `EMBEDDING_API_KEY_FILE`，默认使用 `deepseek-v4-flash` 和 `BAAI/bge-m3`。在线、离线、部分联网、调用上限与断点续跑见 [D 说明](../D/README.md)。仅将允许外发的材料交给这些服务。

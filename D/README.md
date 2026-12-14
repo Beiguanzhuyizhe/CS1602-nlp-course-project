@@ -18,6 +18,8 @@
 
 `--use-llm`、`--validation`、`--contribution-matching`、`--retrieval`、`--embedding`、`--review` 均接 `true` 或 `false`，默认开启。`--bm25` 关闭向量。关闭检索也会关闭向量。关闭模型、校验、贡献匹配或复核时仅输出实验中间文件。`--stage judge` 只判读，`--stage identity` 复查作者并导出，`--stage report` 重建报告，后两者需沿用同一 `--cache`。
 
+可选 `--focused-review` 启用 [C 的贡献归属核验](../C/docs/contribution-review.md)。需保留模型、原文校验与贡献匹配，使用新输出目录。
+
 ### 消融实验
 
 ```powershell
