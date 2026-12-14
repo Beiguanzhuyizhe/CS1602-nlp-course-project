@@ -1,8 +1,24 @@
-# A/B/C/D 公共接口契约 v1.0.0
+# A/B/C/D 接口与兼容约定
 
-制定日期：2026-12-06。本文是 B/C/D 开发与总装的唯一接口基准；各模块任务书引用本文，不各自另起字段名。A 已有代码与真实交接数据保持原样。本文中 B/C/D 的文件、命令和状态是**待实现的交付要求**，当前不能当已存在的功能执行。
+## 当前主干的实际接线
 
-发生冲突时：A 输入按 `A/src/discovery/models.py` 和实际 `A/runs/lin_zhouhan_final/raw/handoff.json` 解释；B/C/D 新接口按本文实现。修改本契约需记录版本、兼容迁移和受影响模块，不能单人悄悄改字段。
+[总装入口](D/investigate.py)在同一 Python 环境直接调用 A/B/C。下表说明第三阶段运行时使用的文件与校验边界。原 v1 数据结构仍供独立 CLI 和旧快照使用，后文中旧版 C 判断包与 D 设计字段不作为第三阶段输出清单。
+
+| 边界 | 输入与输出 | 校验 |
+|---|---|---|
+| A → B | [固定 handoff](A/runs/lin_zhouhan_sources_20261210/handoff.json) 含作者、代表作、引用论文和候选边 | [A 模型](A/src/discovery/models.py)检查结构，`D/baseline.py` 检查固定输入哈希 |
+| B → D | `manifest.json`、`assets/`、`raw/` 与 `effective_config.json` | [B 验证器](B/src/module_b/validation.py)检查文件与关联。[D/entry.py](D/entry.py)重新发现时另比对三元组 `candidate_id / target_work_id / citing_work_id` |
+| D → C | 固定回放以 `active.json` 选语境，传入代表作档案、语境、元数据与服务回调 | [inquiry.assess](C/src/module_c/inquiry.py)独立判断每处，冲突显式隔离，保留停止原因和短引 |
+| C → D | `cases/`、`evidence_review_final.json`、`people.json`、可选 `supplemental_identities.json` | 以 `context_ids` 回查 B。情感、用途、影响与充分性分列，身份区分自动和辅助 |
+| D → 阅读与评测 | `report.html`、`claims.json`、`summary.json`、`execution.json` 和实验清单 | 参考[总装验收](FINAL_ASSEMBLY.md)。`--reference` 配合 `--replay` 比较关键判断和短引，作者与报告另验 |
+
+修改接口时写明影响、兼容方式和回归样例。`phase3-20261214` 是运行基线标签，文件格式仍按各包声明解释。
+
+---
+
+## v1.0.0 文件契约与历史设计
+
+以下保留 2026-12-06 的文件协议及早期设计要求。第 4、5 节描述独立工具交接，第 7、8 节的完整发布规范为设计参照。实际运行从上表和各模块 README 进入。
 
 ## 1. 数据流与共同约定
 
@@ -31,7 +47,7 @@ A Handoff ───────────────→ B 全文包 ───
 
 ## 2. A 的已存在接口（只读）
 
-入口：`A/runs/lin_zhouhan_final/raw/handoff.json`，顶层已有：
+当前固定输入为 `A/runs/lin_zhouhan_sources_20261210/handoff.json`，顶层字段如下。
 
 ```text
 schema_version: str = "1.0.0"
@@ -46,7 +62,7 @@ WorkRecord 重点字段：work_id、title、year、publication_date、external_i
 
 CitationCandidate 已有字段：candidate_id、target_work_id、citing_work_id、source_edge、selection_reason、self_citation（bool 或 null）、self_citation_basis、chronology_status、dedup_group、verification_status。**verification_status 当前为 graph_edge_only_body_unchecked，不是正向标签。**
 
-A 附件：coverage、两个 filter_audit、trace、source_manifest、first10_review_queue 等见 `A/docs/HANDOFF.md`。38 个全文 URL 线索不等于成功下载；正文核查为 0。477 条是扫描边，60 条才是当前下游候选边；下游覆盖分母不得混用。
+A 附件：coverage、两个 filter_audit、trace、source_manifest、first10_review_queue 等见 `A/docs/HANDOFF.md`。原始发现有 38 篇带地址，补全后为 52 篇。477 条是上游扫描边，60 条是下游候选，全文覆盖另由 B 核验。
 
 ## 3. B → C/D：全文、语境与候选状态
 
@@ -229,9 +245,9 @@ C 身份工具产物被 resume 导入，最终 C1 需包含当前使用的身份
 
 D 是总预算权威：默认每候选最多 2 次额外语义补查、每论文最多 2 个备用版本、全局工具次数/模型 token/费用/时长另设上限。HTTP 技术重试另计并受全局时长约束。执行前检查余额；每次成功/失败都扣实际调用并记账。相同 request_id 已有结果则复用；重复循环、无新增证据或预算耗尽，生成结果交回 C，让它 final 且如实降级，不能永远 needs_action。
 
-## 6. 必交 CLI 与本地目录约定
+## 6. B 和 C 的独立 CLI
 
-以下命令约定模块包名与参数；实现时可有内部函数，但必须能用本模块 venv 通过这些命令运行。D 使用 subprocess 调用显式 python_exe，不能假定三人的依赖都装在 D 环境。
+下面的尖括号表示参数占位符。实际示例见 [B](B/README.md) 和 [C](C/README.md)。D 使用[独立脚本入口](D/README.md)。
 
 ```text
 # 在 B 目录
@@ -244,13 +260,9 @@ python -m module_c run --a-handoff <A_JSON> --b-package <B0> --config <C_CONFIG>
 python -m module_c tool --a-handoff <A_JSON> --request <REQUEST_JSON> --config <C_CONFIG> --out <IDENTITY_TOOL_PACKAGE>
 python -m module_c resume --a-handoff <A_JSON> --b-package <B1> --previous-package <C0> --tool-results <RESULTS_JSONL> --config <C_CONFIG> --out <C1>
 python -m module_c validate --a-handoff <A_JSON> --b-package <B1> --package <C1>
-
-# 在 D 目录
-python -m module_d run --config <ASSEMBLY_CONFIG> --out <ASSEMBLY_RUN>
-python -m module_d validate --package <ASSEMBLY_RUN>
 ```
 
-B/C/D 的 run/tool/resume 均支持 `--offline`：禁止网络，包括远程模型调用；仅用文件、规则或已录制响应。缺缓存明确 cache_miss/partial，不能在线兜底。模型接口使用录制结果的离线回放要标明 replay，不能冒充新推理。
+B/C 的 run、tool 和 C 的 resume 支持 `--offline`：禁止网络，包括远程模型调用；仅用文件、规则或已录制响应。缺缓存明确 cache_miss/partial，不能在线兜底。模型接口使用录制结果的离线回放要标明 replay，不能冒充新推理。
 
 各模块还交 `python -m unittest discover -s tests -v` 的回归入口；可用其他测试框架，但在进度文档 §4 给出实际统一命令。CLI 参数中的 config 文件由模块提供默认示例，并在 §6 填实际可复制运行命令。stdout 允许简短摘要，机器接口以文件为准，不靠解析自然语言日志装配。
 
@@ -275,7 +287,7 @@ B coverage 至少报候选数、每个 candidate status 的计数、独立文档
 
 ## 8. 契约验收与防漂移
 
-D 负责把本文转换成 JSON Schema 和统一 contract validator，放在 D 的 `contracts/` 并交 B/C 使用；在其完成前，各人依本表在自己的工程实现本域模型和 fixture，不等待 D。共享只读，不让某一人单独增删必需字段。
+早期设计拟在 D 集中校验契约。当前分别使用 A 的 Handoff、B/C 的独立验证器和 D 的固定样本比对。主干没有通用的 D 契约验证命令。
 
 总装必须检查：schema_version 兼容；A ID 不被改写；每候选 B/C 当前状态各一条；所有 context/document/evidence/identity 引用存在；文件 hash 和路径可回查；新旧证据只有当前 active 被计数；ToolResult 对应已有请求且动作匹配；正式包只含 real 数据；raw 与 reviewed 分开。
 

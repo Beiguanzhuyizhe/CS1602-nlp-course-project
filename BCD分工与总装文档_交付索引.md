@@ -1,24 +1,12 @@
-# B/C/D 分工与总装文档已建立
+# B、C、D 协作与总装索引
 
-目标目录：项目根目录（本文所在目录）。
+当前主干已接通固定案例。下载代码后从[项目首页](README.md)开始，按 [GitHub 协作说明](git-cooperate-readme.md)选任务与分支。
 
-本轮只编写开发与装配文档，未实现 B/C/D 代码，不改动 A 的代码和真实产物，也未新增开源调研。
+| 模块 | 运行方法 | 结果和限制 | 下一步 |
+|---|---|---|---|
+| A | [学者与候选](A/README.md) | [状态](A/IMPLEMENTATION_STATUS.md) | [固定输入](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/3)、[独立评测](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) |
+| B | [全文与定位](B/README.md) | [状态](B/IMPLEMENTATION_STATUS.md) | [公开获取](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/4)、[章节与归属](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/5) |
+| C | [语义与身份](C/README.md) | [状态](C/IMPLEMENTATION_STATUS.md) | [贡献复核](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/6)、[同篇引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) |
+| D | [调查与报告](D/README.md) | [状态](D/IMPLEMENTATION_STATUS.md) | [换机与恢复](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/8)、[前端展示](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/9) |
 
-新增 8 份 Markdown 文件：
-
-| 相对 NLP 根目录的路径 | 内容 |
-|---|---|
-| `INTERFACE_CONTRACT.md` | 公共接口基准：字段、状态、ID、文件/CLI、补查协议、主张与计数、路径/版本/验收 |
-| `FINAL_ASSEMBLY.md` | 最后组装手册：到各进度文档哪节找接口、环境与输入版本，如何接线、补查、校验与发布 |
-| `B/README.md` | 全文获取/解析/引用定位任务；独立推进方式、开源参考、B01–B12 回归要求 |
-| `B/IMPLEMENTATION_STATUS.md` | 保持 A 七节结构的待填写进度模板；§6.1/6.2 登记实际组装出口 |
-| `C/README.md` | 证据语义/身份核验/补查任务；独立 fixture、CLI、C01–C12 回归要求 |
-| `C/IMPLEMENTATION_STATUS.md` | 同结构待填写模板；记录真实补查、人工确认、工具与恢复接口 |
-| `D/README.md` | 编排/报告/看板/评测与发布；A/B/C 接口、配置、D01–D13 回归要求 |
-| `D/IMPLEMENTATION_STATUS.md` | 同结构待填写模板；登记唯一推荐总装配置、上游版本与环境 |
-
-接口原则：A ID 沿用；B 交文档/语境/逐候选状态，C 交证据/身份/当前判断/动作请求，D 编排并输出主张与报告。补查为 C 请求 → D 调 B/C 工具 → C resume，保留全部阶段，修正旧证据不重复计数。
-
-各人只拿 A 和公共契约即可开始本地开发：B 用少量公开 PDF；C/D 用显著标记的合成 fixture 与 stub 完成接口，再替换真实 B/C 包。正式调查和评测拒绝把合成语境冒充真实材料。
-
-组装时先查 B/C/D 的 `IMPLEMENTATION_STATUS.md` §4 与 §6.1–6.3，再按根目录手册取实际包、配置与命令。模板当前均标 NOT_STARTED，不代表代码完成。
+交接前核对[公共接口](INTERFACE_CONTRACT.md)，合并后按[总装手册](FINAL_ASSEMBLY.md)回归。只需固定候选时使用[随仓库提供的输入](A/runs/lin_zhouhan_sources_20261210/handoff.json)。完整回放包另行按权限提供。
