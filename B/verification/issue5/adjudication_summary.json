@@ -1,0 +1,15 @@
+{
+  "sample_size": 30,
+  "section_correct": 30,
+  "location_attribution_correct": 30,
+  "section_threshold": 27,
+  "location_threshold": 28,
+  "section_sampling_passed": true,
+  "location_sampling_passed": true,
+  "original_section_score": 14,
+  "improved_before_adjudication": 25,
+  "after_explicit_five_case_adjudication": 30,
+  "evaluation_basis": "same_fixed30_after_human_adjudication_not_independent_holdout",
+  "independent_genre_gold_count": 0,
+  "overall_status": "partial_requires_genre_reference"
+}

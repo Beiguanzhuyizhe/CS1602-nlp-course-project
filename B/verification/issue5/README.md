@@ -48,3 +48,10 @@ python -m unittest discover -s B/tests -v
 +
 +会核验上游完整B包、原文不变、逐次引用与原句offset后，导出manifest和context_metadata.jsonl。已在本机 B/work/b02_metadata_package01 跑通。不得把此侧包当作完整全文包；C/D需持有同一hash的phase3/b并按context_id连接。输出仅是章节、类型和位置提示，不能覆盖C的用途或评价结论。
 +
++
++## 固定30条人工裁决完成
++
++收到5条明确的人工修订后，保持原始标注及历史分数不变，单独合并并重算：章节30/30，位置与引用归属30/30。此前原始14/30、修正规则后对原标注25/30均保留。这是同一固定样本的裁决后成绩，不是独立盲测准确率。
++
++最新本地元数据快照为原工作区 B/work/b02_metadata_package02；此前 package01 保留。新快照仅把已核对的30条section_kind标为human_confirmed，不将剩余29条或41篇genre自动标成人工确认。不含私人原始核验JSON；匿名抽检摘要见 adjudication_summary.json。该快照整体仍为partial，独立综述参考集尚未确认。
++
