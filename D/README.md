@@ -2,7 +2,26 @@
 
 [当前结果和未完成事项](IMPLEMENTATION_STATUS.md) · [总装验收](../FINAL_ASSEMBLY.md) · [早期任务书](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/blob/phase3-20261214/D/README.md)
 
-新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。
+新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py`、`python D/doctor.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。公开流程不需要学校图书馆账号。
+
+## 新环境一键入口
+
+从仓库根目录运行。路径一律相对仓库，不依赖开发机绝对路径。Windows 可用 `powershell -File D/run.ps1`，其他系统可用 `bash D/run.sh`，参数与 `python D/oneclick.py` 相同。
+
+```powershell
+python D/doctor.py
+python D/oneclick.py check
+python D/oneclick.py baseline
+python D/oneclick.py replay
+python D/oneclick.py resume --package D/runs/phase3/b --out D/runs/replay --cache D/runs/phase3/cache --mode offline
+python D/oneclick.py cold --out D/runs/cold01
+python D/oneclick.py name --scholar 林洲汉 --institution "Shanghai Jiao Tong University"
+python D/oneclick.py online-fixed --out D/runs/online60 --cache D/runs/online60_cache
+```
+
+`check` 检查 Python、A/B/C 依赖、固定输入、凭据文件是否可读、GROBID 是否存活，以及 `D/runs/phase3/b/manifest.json` 是否存在。它只报告密钥文件路径是否配置，不打印密钥内容。凭据示例见 [`.env.example`](.env.example)：把 `DEEPSEEK_API_KEY_FILE` 和 `EMBEDDING_API_KEY_FILE` 设为仓库外密钥文件路径。可选 `--env-file` 只读取路径配置。
+
+失败时查看 `ERROR stage=...`。`cache_miss` 表示缓存缺失，调查会中止，不会把该条写成未知结论。缺少离线包、密钥或 GROBID 时，对应子命令会在真正调查前退出。`replay` 需要组内包；`name` 与 `online-fixed` 需要模型密钥，全新 PDF 解析还需要 GROBID。`cold` 只测固定 60 条候选的公开全文获取，不需要图书馆账号。
 
 ## 调查网站
 
