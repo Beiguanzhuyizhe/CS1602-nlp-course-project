@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学者引用调查</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">学者引用调查</div>
+    <nav class="nav">
+      <button data-page="home">首页</button>
+      <button data-page="progress">调查过程</button>
+      <button data-page="results">调查结果</button>
+      <button data-page="evidence">证据详情</button>
+    </nav>
+    <div class="toolbar">
+      <button id="theme">深浅色</button>
+      <button id="motion">减少动画</button>
+      <button id="export">静态导出</button>
+    </div>
+  </header>
+  <div class="banner" id="notice">正在载入公开示例或本地报告…</div>
+  <main>
+    <section id="page-home" class="home card hidden">
+      <h1>开始一次调查</h1>
+      <p class="muted">输入学者姓名和机构。公开流程不需要学校图书馆账号。</p>
+      <label>学者姓名 <input id="scholar" value="林洲汉"></label>
+      <label>机构 <input id="institution" value="Shanghai Jiao Tong University"></label>
+      <button class="primary" id="start">开始调查</button>
+      <button id="open-progress">查看调查进度</button>
+      <p class="muted">本页在没有后端任务队列时只进入演示进度。真实在线调查仍走 D/oneclick.py，且需要密钥。</p>
+    </section>
+
+    <section id="page-progress" class="hidden">
+      <div class="card">
+        <h1>调查过程</h1>
+        <p id="progress-meta" class="muted"></p>
+        <p>当前阶段：<b id="progress-stage"></b> · 进度 <b id="progress-percent"></b></p>
+        <p>正在处理：<span id="progress-paper"></span></p>
+        <div id="stages"></div>
+        <h2>失败与重试</h2>
+        <div id="failures"></div>
+      </div>
+    </section>
+
+    <section id="page-results" class="hidden">
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <select id="filter-work" aria-label="代表作"><option value="">全部代表作</option></select>
+        <select id="filter-usage" aria-label="用途">
+          <option value="">全部用途</option>
+          <option value="background">背景介绍</option>
+          <option value="result_comparison">结果对比</option>
+          <option value="method_adoption">方法采用</option>
+          <option value="method_extension">方法扩展</option>
+          <option value="resource_reuse">资源复用</option>
+        </select>
+        <select id="filter-mood" aria-label="情感">
+          <option value="">全部情感</option>
+          <option value="neutral">中性</option>
+          <option value="positive">正面</option>
+          <option value="negative">负面</option>
+          <option value="unknown">未知</option>
+        </select>
+        <select id="filter-impact" aria-label="影响">
+          <option value="">全部影响</option>
+          <option value="confirmed">正向影响</option>
+          <option value="not_observed">未体现</option>
+          <option value="unknown">未知</option>
+        </select>
+        <button id="pause">暂停</button>
+        <button id="reset">复位</button>
+      </div>
+      <div class="layout">
+        <div>
+          <canvas id="graph" aria-label="引用关系图"></canvas>
+          <p class="muted">实线表示引用，虚线表示署名或身份。拖动、滚轮缩放、悬停查看。仅显示当前数据中的节点。</p>
+          <div class="grid-2">
+            <div class="card" id="usage-dist"></div>
+            <div class="card" id="mood-dist"></div>
+          </div>
+        </div>
+        <aside class="card" id="sidebar"></aside>
+      </div>
+      <p class="muted" id="filter-count"></p>
+    </section>
+
+    <section id="page-evidence" class="hidden">
+      <div class="card">
+        <button id="back-graph">返回图谱</button>
+        <h1>证据详情</h1>
+        <div id="occ-switch" class="toolbar"></div>
+        <div id="evidence-body"></div>
+        <div id="print-evidence" class="print-only"></div>
+      </div>
+    </section>
+  </main>
+  <aside id="drawer" class="drawer hidden" aria-label="证据抽屉展开状态">
+    <button id="close-drawer">收起抽屉</button>
+    <div id="drawer-body"></div>
+  </aside>
+  <script src="app.js"></script>
+</body>
+</html>

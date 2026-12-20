@@ -50,7 +50,7 @@ DimeRec 触发一轮双文档检索，因重复查询停止，影响未知。Tri
 
 ACL、IEEE、CCF 目录直接访问失败或正文不可用。CCF 身份使用机构主页和补录公告摘录，获评晚于论文发表。作者姓名未匹配不能证明没有头衔。语义判断需要人工核实，尚无独立准确率。第三阶段未重新从零搭建 GROBID 环境，未完成旧契约的全部发布校验。授权材料禁入在线链路。
 
-[#8](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/8) 仍需验证新环境姓名入口、在线调查、中断恢复和跨机器复现。[#9](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/9) 要求先用生图 AI 对比简约与沉浸式两种结果页，D 自主选一套，逐页出示意图后实现首页、进度、结果与证据详情。建议分享进度，无需等待批准。现有静态看板只覆盖其中一部分。
+[#8](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/8) 仍需验证新环境姓名入口、在线调查、中断恢复和跨机器复现。本分支 `feat/d-dashboard` 不包含 #8 的一键入口改动。[#9](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/9) 已比较 macOS 简约与沉浸式 3D 两张结果页示意图，选定 macOS 路线，并实现首页、调查过程、调查结果、证据详情和抽屉展开。当前默认可运行数据是占位演示。真实数据回看、同篇多位置原文、筛选计数与源数据抽查，仍依赖组内离线包；B #5 / C #7 未合并，不能把未合并分支的章节或逐处判断写成 main 结果。离线打开、打印、深浅色和减少动画已在实现中提供，完整录屏和真实报告截图仍待有包环境补做。
 
 ### 12月13日补测
 

@@ -4,6 +4,16 @@
 
 新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。
 
+## 调查网站
+
+选定 macOS 风格简约路线。本地打开：
+
+```powershell
+python D/serve_dashboard.py --port 8765
+```
+
+浏览器访问 `http://127.0.0.1:8765/`。页面不引用 CDN。无离线包时使用 `D/dashboard/demo.json` 占位数据，学者、机构、代表作和 DimeRec 题名来自公开 A 交接包，判断与原句不是真实调查结论。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。未合并的 B PR #13、C PR #11/#12 结果未接入。支持深浅色、减少动画、打印和静态导出。
+
 ## 联调入口
 
 资源复用与方法采用独立举证。只用配套数据集计入资源复用，同一关系多种用途只计一次影响。
