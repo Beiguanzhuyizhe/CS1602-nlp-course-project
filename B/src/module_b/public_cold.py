@@ -8,6 +8,8 @@ import sys
 import time
 from urllib.parse import urlsplit
 from .core import read,write,now,digest
+from .public_search import extra_versions
+from .cold_recording import recording_services
 
 
 def repository_attachments(raw,url,fetch,base_attachments,events):
@@ -55,17 +57,26 @@ def run(handoff,out,replay_cache=None,baseline=None):
     sys.path[:0]=[str(repo/'D'),str(repo/'A/src'),str(repo/'C/src')]
     import cold
     original=cold.investigate
+    original_services=cold.Services
+    cold.Services=recording_services(original_services)
     def investigate(work,fetch,discover,attachments,**kwargs):
         events=[]
         def enriched(raw,url):
             yield from repository_attachments(raw,url,fetch,attachments,events)
-        result=original(work,fetch,discover,enriched,**kwargs)
+        def search(w,f):
+            links,trace=discover(w,f)
+            more,additional=extra_versions(w,f)
+            trace.extend(additional)
+            return dict(links,**more),trace
+        result=original(work,fetch,search,enriched,**kwargs)
         result['trace'].extend(events)
         return result
     cold.investigate=investigate
     start=now();clock=time.monotonic()
     try:cold.run(Path(handoff),Path(out),Path(replay_cache) if replay_cache else None)
-    finally:cold.investigate=original
+    finally:
+        cold.investigate=original
+        cold.Services=original_services
     root=Path(out)
     rows=[read(f) for f in sorted((root/'results').glob('*.json'))]
     diagnostics=[]
@@ -81,7 +92,9 @@ def run(handoff,out,replay_cache=None,baseline=None):
         mode='replay' if replay_cache else 'empty_cache_public_online',input_sha256=digest(Path(handoff).read_bytes()),
         candidate_count=len(rows),independent_acquired_and_parsed=len(successful),new_work_ids=sorted(successful-previous) if baseline else [],
         lost_work_ids=sorted(previous-successful) if baseline else [],target43_met=len(successful)>=43,
-        human_identity_review='pending',local_import_count=0))
+        human_identity_review='pending',local_import_count=0,
+        empty_output_enforced=not bool(replay_cache),receipt_replay=bool(replay_cache),
+        code_sha256=digest(b''.join(p.read_bytes() for p in sorted(Path(__file__).parent.glob('*.py'))))))
     print(read(root/'measurement.json'))
 
 
