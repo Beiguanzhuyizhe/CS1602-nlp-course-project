@@ -33,6 +33,10 @@ python D/serve_dashboard.py --port 8765
 
 浏览器访问 `http://127.0.0.1:8765/`。页面无需 CDN。公开案例使用 DimeRec 的两个公开引文片段，并链接 arXiv 对应版本。调查报告按可用书目信息显示作者、年份、题名及来源。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。真实报告会读取 `rationale`、回查轨迹、表格指标、作者核验和来源链接；论文对影响按各处有效语境汇总，隔离记录单独计数。连接设置页的“开始在线调查”会调用本地 `D/oneclick.py name`。静态导出生成可单独打开的 HTML。未合并的 B PR #13、C PR #11/#12 结果未接入。支持深浅色、减少动画、打印和静态导出。
 
+### 首页动效与主题
+
+首页轨道中的字符鲸、卡片滚动视差和主题圆形切换均使用本地脚本。开启「减少动画」后，字符鲸和卡片保持静止，主题立即切换。支持系统减少动画的浏览器默认采用静态状态。
+
 ### 在线调查前的连接流程（2026-12-21）
 
 首次打开无需凭据，可直接浏览公开示例。点击首页的继续按钮或顶部“连接设置”，分别验证 DeepSeek 与 Embedding 连接，再检查 Python、A/B/C 依赖、固定输入和 GROBID。只填写密钥、文件可读或仅一个模型通过，都不能创建在线任务；后端同样拦截绕过按钮的请求。缺少配置返回 `428`，输入错误返回 `400`，已有任务运行返回 `409`。
@@ -51,6 +55,8 @@ python -B -m unittest discover -s D -p "test_*.py" -v
 node D/tests/onboarding.e2e.cjs
 # 另开终端启动附有真实报告的本机服务后运行，脚本默认检查 8877 端口。
 node D/tests/dashboard.e2e.cjs
+# 动效场景默认检查 8883，也可通过 DASHBOARD_URL 指定本机服务。
+node D/tests/motion.e2e.cjs
 ```
 
 浏览器测试通过真实 HTTP handler 和真实页面操作，提供方验证与调查执行使用 `D/tests/browser_fixture.py` 的虚构数据，不触发付费调用。可用 `PYTHON` 指向已安装依赖的解释器、`PLAYWRIGHT_MODULE` 指向现有 Playwright 包，`E2E_OUTPUT` 指定报告目录。测试专用接口只存在于 fixture，不包含在正式服务中。

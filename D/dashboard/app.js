@@ -683,8 +683,8 @@
   }
 
   async function exportStandalone() {
-    const assets = ["styles.css", "app.js", "index.html"];
-    const [css, script, template] = await Promise.all(assets.map(url => fetch(url).then(response => {
+    const assets = ["styles.css", "motion.js", "app.js", "index.html"];
+    const [css, motion, script, template] = await Promise.all(assets.map(url => fetch(url).then(response => {
       if (!response.ok) throw new Error("asset unavailable");
       return response.text();
     })));
@@ -701,7 +701,7 @@
     doc.querySelector("link[rel=stylesheet]").replaceWith(sheet);
     doc.querySelectorAll("script").forEach(node => node.remove());
     const inline = doc.createElement("script");
-    inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + script;
+    inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + motion + "\n" + script;
     doc.body.append(inline);
     download("<!doctype html>\n" + doc.documentElement.outerHTML,"text/html","dashboard-export.html");
   }
@@ -712,11 +712,13 @@
     window.openConnectionPage = () => show("setup");
     $("browse-demo").onclick = () => show("results");
     $("start").onclick = () => startInvestigation();
-    $("theme").onclick = () => {
-      const root = document.documentElement;
-      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-      drawSoon();
+    $("theme").onclick = event => {
+      window.switchDashboardTheme(event.currentTarget);
+      if (state.paused) drawSoon();
     };
+    new MutationObserver(drawSoon).observe(document.documentElement, {
+      attributes:true, attributeFilter:["data-theme"]
+    });
     function toggleMotion() {
       state.paused = !state.paused;
       document.documentElement.dataset.motion = state.paused ? "reduce" : "full";

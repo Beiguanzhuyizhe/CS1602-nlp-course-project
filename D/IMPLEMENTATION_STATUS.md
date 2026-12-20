@@ -12,6 +12,10 @@
 
 公开入口采用 DimeRec 两处有出处的引文。证据页提供引用论文、被引代表作和原文跳转链接。回查记录展示动作与结果，详细运行信息可从本机运行文件查阅。图谱的点阵涟漪和首页分段入场遵循暂停及减少动画设置。浏览器验收可用 dashboard.e2e.cjs 复现。
 
+## 动效分支
+
+首页轨道加入程序绘制的 ASCII 鲸鱼、分层滚动视差和深浅主题圆形切换。动效可在导出的 HTML 中离线使用。字符绘制参考 [Character Ocean 的 Canvas 循环](https://github.com/jiezi1234/character-ocean/blob/main/src/engine.ts)，滚动视差和深浅主题分别参考 [Santal](https://santalarch.com/) 和 [Incólume](https://www.incolume.mx/)。主题通过浏览器的 View Transition 实现，支持范围以本机浏览器为准。三处动效与公开案例和数据图谱各自独立。
+
 截至 2026-12-14，固定样本联调、对照实验和本机离线复现完成。双人裁决、换机测试和课程发布仍待接手。当前调查版本不兼容旧 C manifest 的直接消费。
 
 2026-12-20 在 Linux 云环境、提交基于 `main` `8d452140da7ee09a0c52ccefe807aa3442c38b87` 补了新环境入口。本次实际完成：`python D/baseline.py` 通过；安装依赖后原 D 35 项通过，加上新入口测试后 `python -m unittest discover -s D -v` 为 43 项通过；新增一键入口、依赖检查、凭据示例和错误定位。本次未完成：组内 `phase3_local.zip` 与 `D/runs/phase3` 不在本环境，因此没有做 63 条离线回放比对；没有 DeepSeek / BGE-M3 密钥，因此没有做 60 条在线联调、姓名入口全流程或中断恢复计费核对；本环境 GROBID `http://localhost:8070` 不可达；没有另一台组员机器，因此没有换机记录。
