@@ -150,8 +150,16 @@ class Investigation:
             result=assess(ctx,profile,meta,self.s.ask,search,self.depth if self.flags['retrieval'] else 0,
                           use_llm=self.flags['use_llm'],validation=self.flags['validation'],
                           matching=self.flags['contribution_matching'],review=self.flags['review'])
+        except Limit as e:
+            result=dict(abstain('调查工具未完成'),stop_reason='budget')
+        except LookupError:
+            raise
+        except ValueError as e:
+            if str(e)=='cache integrity failure':
+                raise
+            result=dict(abstain('调查工具未完成'),stop_reason=type(e).__name__)
         except Exception as e:
-            result=dict(abstain('调查工具未完成'),stop_reason='budget' if isinstance(e,Limit) else type(e).__name__)
+            result=dict(abstain('调查工具未完成'),stop_reason=type(e).__name__)
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
                       target_work_id=target,citing_work_id=ctx['citing_work_id'],evidence_id='E_'+key(ctx['context_id'])[:16],
                       metadata=meta,actions=log)
@@ -364,4 +372,10 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as exc:
+        from errors import abort
+        abort(exc, stage='investigate')
