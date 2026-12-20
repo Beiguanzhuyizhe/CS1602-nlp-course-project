@@ -46,11 +46,23 @@ if __name__ == "__main__":
     if args.replay and not args.reference:
         parser.error("--replay needs --reference")
     if args.reference:
+        evidence = args.reference / "evidence_review_final.json"
+        if not evidence.is_file():
+            raise SystemExit("Missing reference evidence: " + str(evidence) +
+                             ". Unpack the authorized phase3 pack; missing cache is not an unknown conclusion.")
         ref = results(args.reference)
         if len(ref) != 63:
             raise ValueError("expected all 63 baseline contexts")
+        ref_rows = json.loads((args.reference / "evidence_review_final.json").read_bytes())
+        isolated = [r for r in ref_rows if r["stop_reason"] == "link_conflict"]
+        valid = [r for r in ref_rows if r["stop_reason"] != "link_conflict"]
+        print("Distinguish valid", len(valid), "isolated", len(isolated),
+              "cache_miss_is_not_unknown")
         if args.replay:
             actual = results(args.replay)
+            missing = sorted(ref.keys() - actual.keys())
+            if missing:
+                raise SystemExit("Replay cache or output missing contexts; not treated as unknown: " + ", ".join(missing))
             changed = sorted(k for k in ref.keys() | actual.keys() if ref.get(k) != actual.get(k))
             if changed:
                 raise SystemExit("Missing or changed contexts: " + ", ".join(changed))

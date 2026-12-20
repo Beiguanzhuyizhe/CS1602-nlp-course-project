@@ -2,6 +2,8 @@
 
 截至 2026-12-14，固定样本联调、对照实验和本机离线复现完成。双人裁决、换机测试和课程发布仍待接手。当前调查版本不兼容旧 C manifest 的直接消费。
 
+2026-12-20 在 Linux 云环境、提交基于 `main` `8d452140da7ee09a0c52ccefe807aa3442c38b87` 补了新环境入口。本次实际完成：`python D/baseline.py` 通过；安装依赖后原 D 35 项通过，加上新入口测试后 `python -m unittest discover -s D -v` 为 43 项通过；新增一键入口、依赖检查、凭据示例和错误定位。本次未完成：组内 `phase3_local.zip` 与 `D/runs/phase3` 不在本环境，因此没有做 63 条离线回放比对；没有 DeepSeek / BGE-M3 密钥，因此没有做 60 条在线联调、姓名入口全流程或中断恢复计费核对；本环境 GROBID `http://localhost:8070` 不可达；没有另一台组员机器，因此没有换机记录。
+
 ## 1. 已完成内容
 
 D 将学者配置、A 的消歧和筛选、B 的正文、C 的语境判断与身份核验接到同一入口。报告提供 Canvas 关系图、筛选、回查轨迹、原文页和可打印证据索引。公式与错指隔离，资源复用、方法采用独立举证，影响按代表作与引用论文去重。
@@ -50,7 +52,7 @@ DimeRec 触发一轮双文档检索，因重复查询停止，影响未知。Tri
 
 ACL、IEEE、CCF 目录直接访问失败或正文不可用。CCF 身份使用机构主页和补录公告摘录，获评晚于论文发表。作者姓名未匹配不能证明没有头衔。语义判断需要人工核实，尚无独立准确率。第三阶段未重新从零搭建 GROBID 环境，未完成旧契约的全部发布校验。授权材料禁入在线链路。
 
-[#8](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/8) 仍需验证新环境姓名入口、在线调查、中断恢复和跨机器复现。[#9](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/9) 要求先用生图 AI 对比简约与沉浸式两种结果页，D 自主选一套，逐页出示意图后实现首页、进度、结果与证据详情。建议分享进度，无需等待批准。现有静态看板只覆盖其中一部分。
+[#8](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/8) 的代码入口已补：`D/oneclick.py`、`D/doctor.py`、`D/.env.example`、`D/run.sh`、`D/run.ps1`。仍需在有离线包、密钥、GROBID 和另一台机器的环境验证姓名入口、固定 60 条在线联调、中断恢复、无网络回放和 `python D/baseline.py --reference D/runs/phase3/verified --replay D/runs/replay`。缓存缺失现在会中止，不再写成未知结论。换机结果仍待记录。[#9](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/9) 在分支 `feat/d-dashboard` 处理，本分支不改展示页。现有静态看板只覆盖其中一部分。
 
 ### 12月13日补测
 
