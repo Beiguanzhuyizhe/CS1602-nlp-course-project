@@ -1,0 +1,1019 @@
+[
+  {
+    "work_id": "arxiv:2610.31932",
+    "title": "MICE to Meet You: From Re-ranking Only to End-to-End Retrieval",
+    "document_id": "DOC_97a70af848b3f2e1df79ee83901cdc331740673e21c93a84930faacfe070ce7b",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We conduct a controlled comparison of MICE, ColBERT and cross-encoders by training comparable models using the Ettin Family under matched experimental conditions"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "MICE-P(LAID)",
+      "From MICE to MICE-P: Using PLAID to Store Documents",
+      "Transferring Cross-Encoders to MICE",
+      "Experimental Setup",
+      "PLAID Configuration.",
+      "Results",
+      "Mice-P is Pareto Optimal."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "arxiv:2611.04216",
+    "title": "LiSA: Linear Stochastic Attention for Long-Range Visual Modeling",
+    "document_id": "DOC_ce0a512b658039a4f7bda6fd66f2accacdef39bf48e4f9037e3e0e1d96872efa",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We propose Linear Stochastic Attention (LiSA), a linear attention plug-in module that enables higher-order token interactions via a stochastic diffusion process based on truncated random walks"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Efficient Vision Transformer",
+      "Linear Attention",
+      "Higher-Order Attention",
+      "Method",
+      "Preliminaries",
+      "Linear Attention (LA).",
+      "Linear Stochastic Attention (LiSA)"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "arxiv:2611.11862",
+    "title": "Are UFOs Real? Introducing Unified Factored Organizers",
+    "document_id": "DOC_9447a062146e39de00f36817f2d209e4cb68d1131aea11990b931fdadfec2231",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "this paper introduces unified factored organizers\n(UFOs), neural networks that are specially trained to model regularities in the representations of\nother neural networks"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Weight Decay Alone",
+      "Background",
+      "Picbreeder, FER, & UFR",
+      "Grokking",
+      "Motivation",
+      "Regular Functions of Pixel-Coordinate Inputs Irregular Functions of Pixel-Coordinate Inputs",
+      "Training with a UFO"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "arxiv:2611.18088",
+    "title": "Two-Clustering Regime of Token Dynamics in Causal Attention",
+    "document_id": "DOC_caba523a3caab6cad6953a9eacaa6f4b8fdf5b91f43a8fd802db2e816955abe6",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We prove that this behavior holds when λ max > 0 and is generally false when λ max ≤ 0"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Hierarchy dim. deduction two clusters ±ξmax; Error-to-traverse ratio Theoretical justification of dimensional deduction",
+      "Background -Causal Attention Dynamics and a Two-Clustering Conjecture",
+      "Our main contributions",
+      "Our new approach.",
+      "Organization. Section 2 analyzes hierarchical suppression and high-dimensional dimensionreduction mechanisms.",
+      "Hierarchical Suppression Mechanism and Dimension Reduction",
+      "(ii). (Recursive suppression)"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1007/s10489-024-05894-0",
+    "title": "Multimodal market information fusion for stock price trend prediction in the pharmaceutical sector",
+    "document_id": "DOC_f29176d9bcda8a65125267c455ac6560373a1b30bf05fbfa3d9c97fdca3fbf2b",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This research pioneers the use of multimodal information to predict stock market fluctuations"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Methodologies in stock trend prediction",
+      "Impact of investor sentiment on the stock market",
+      "Impact of COVID-19 on the stock market",
+      "Data collection and preparation",
+      "Stock trend prediction model",
+      "LSTM",
+      "Transformer"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1016/j.jss.2026.113001",
+    "title": "Vulnerability Identification by Harnessing Inter-connected Multi-Source Information",
+    "document_id": "DOC_d0cf9fbb579b1c9805c54989367dd1cc8bb959537bb3e2eff088bf33d8876cfe",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose an approach that involves training an AI model to integrate multiple sources, thus enhancing the effectiveness of vulnerability identification and vulnerability type classification"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "RELATED WORK",
+      "Positioning of VPFinder.",
+      "Motivating Example",
+      "APPROACH",
+      "Embedding Layer",
+      "Multi-Source Information Fusion Layer",
+      "Processing of patches"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1016/j.neucom.2026.132865",
+    "title": "Enhanced Text-to-SQL using cooperative reinforcement learning for small language models",
+    "document_id": "DOC_0c60e2ce33bbb86bf2092744a8705badd811f926e08aae7f148b56ded786fa06",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This paper proposes a cooperative reinforcement learning (CRL) framework for \nText-to-SQL that explicitly decomposes the task into two stages: schema linking and SQL generation"
+      }
+    ],
+    "organization_headings": [],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1016/j.xplc.2024.101223",
+    "title": "Cropformer: An interpretable deep learning framework for crop genomic prediction",
+    "document_id": "DOC_e65f24e3ad8bf3ddd2703c02c2f86609ed3a9d0f15b945b8c5c48e21bf0b9b07",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we developed Cropformer, a deep learning framework for predicting crop phenotypes and exploring downstream tasks"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Design of Cropformer",
+      "Cropformer outperforms existing models for genomic prediction",
+      "Cropformer supports classification prediction",
+      "Cropformer identifies DTT-related loci through mapping of attention weights",
+      "Identification of loci associated with PH and EW through attention weighting",
+      "Webserver for Cropformer",
+      "Discussion"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1038/s41598-024-61886-7",
+    "title": "Unifying aspect-based sentiment analysis BERT and multi-layered graph convolutional networks for comprehensive sentiment dissection",
+    "document_id": "DOC_c1c4f48cbbfb977a40b7ec15714efb50da26213265a6c3ff6247ddbb7b20009e",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We conduct extensive \nexperiments on benchmark datasets, where our model significantly outperforms existing approaches"
+      }
+    ],
+    "organization_headings": [
+      "Related work",
+      "Aspect based sentiment analysis and its subtasks",
+      "Innovative approaches to sentiment analysis leveraging attention mechanisms",
+      "Syntax-driven approaches to aspect-level sentiment analysis",
+      "Proposed framework",
+      "Aspect Term Extraction (ATE): Extracts all aspect terms from the given sentence S.",
+      "Relation definition and table filling",
+      "Algorithm 1."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1038/s41598-026-39128-9",
+    "title": "A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs",
+    "document_id": "DOC_7f5867fd152c05ba37c67972c6f1b47694b17f73c97795d7c4cbe5b8d72e6984",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose TriSQL, a novel three-stage framework designed to analyze question complexity and generate accurate and executable SQL"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Context-Aware Text2SQL Generation Methods",
+      "A R T I C L E I N P R E S S",
+      "Structure-Aware Text2SQL Generation Methods",
+      "LLM-based Text2SQL Methods",
+      "Analysis of Text2SQL Model Robustness",
+      "Overall Design of TriSQL",
+      "Question-Guided Schema Selector"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1109/tmi.2024.3412402",
+    "title": "Token-Mixer: Bind Image and Text in One Embedding Space for Medical Image Reporting",
+    "document_id": "DOC_28e016fdb1101bea6d16fd36583f6a68ae4e28130dee459e2ed014c7c4530c80",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "\nof-the-art performance.\nII. RELATED WORKS\nIn this section, we review related works concerning image-\ntext alignment and medical image report generation.\nA. Image and Text Alignment\nImage and text alignment has attracted remarkab"
+      },
+      {
+        "source": "abstract",
+        "quote": "we propose a novel Token-Mixer framework that learns to bind image and text in one embedding space for medical image reporting"
+      }
+    ],
+    "organization_headings": [
+      "Image Encoder",
+      "Text Tokens Image Tokens",
+      "I. INTRODUCTION",
+      "II. RELATED WORKS",
+      "A. Image and Text Alignment",
+      "B. Medical Image Report Generation",
+      "III. METHOD",
+      "A. Image Encoder"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1145/3691620.3695495",
+    "title": "ART: A Unified Unsupervised Framework for Incident Management in Microservice Systems",
+    "document_id": "DOC_2546bd6393041f2240446cc19b1cbc1ee9fa41247509194773f65bbb3f7ac5e3",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose ART, an unsupervised framework that integrates a full-process solution covering Anomaly detection, failure Triage, and Root cause localization"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "Customized modelings for different stages",
+      "Elegant",
+      "MOTIVATION",
+      "Is There Any Shared Knowledge among AD, FT, and RCL?",
+      "Deviations Manifested in AD.",
+      "Deviations Manifested in RCL.",
+      "Finding 1:"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1145/3701551.3703555",
+    "title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+    "document_id": "DOC_d630add9c761aa9e2f3f9bc3a92026a6a7d3f212777fc9dc4bfe63cf7fc62f5e",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a novel framework called DimeRec (Diffusion with multi-interest enhanced Recommender)"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Sequential Recommendation",
+      "Diffusion Models for Recommendation",
+      "Preliminary",
+      "Framework Overview",
+      "Guidance Extraction Module Diffusion Aggregation Module",
+      "Guidance Extraction Module",
+      "Diffusion Aggregation Module"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1145/3737873",
+    "title": "A Survey on Employing Large Language Models for Text-to-SQL Tasks",
+    "document_id": "DOC_bdcc0b622384cc15f1baf180bd53805733fa32ec3e3491100afc080fc1d13387",
+    "primary_type": "survey",
+    "secondary_survey_component": false,
+    "reason": "article_wide_review_purpose",
+    "evidence": [
+      {
+        "source": "title",
+        "quote": "A Survey on Employing Large Language Models for Text-to-SQL Tasks"
+      },
+      {
+        "source": "abstract",
+        "quote": "This survey provides a comprehensive review"
+      },
+      {
+        "source": "abstract",
+        "quote": "nge of LLM-based Text-to-SQL(Text2SQL) methods have emerged.This survey provides a comprehensive review of LLM-based Text2SQL studies.We first enumerate classic benchmarks and evaluation metrics.For the two mainstream methods, prom"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Difference between traditional and LLM-based Text-to-SQL Approaches",
+      "Why LLM-based Text-to-SQL",
+      "Benchmark and Evaluation Metrics",
+      "Benchmark",
+      "Evaluation Metrics",
+      "Benchmarking Studies",
+      "Pre-processing"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.1145/3786640",
+    "title": "DIVER: A Robust Text-to-SQL System with Dynamic Interactive Value Linking and Evidence Reasoning",
+    "document_id": "DOC_50e90c82d7e72325c9582c409c4f2a8ff00c5d6d5787775ff8381f26226725ce",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose DIVER, a robust system that automates evidence reasoning with dynamic interactive value linking"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Online Process",
+      "Expert Assistance Unavailable",
+      "Related Work",
+      "Schema Linking and Value",
+      "Motivation",
+      "Limitations of Expert-written Evidence.",
+      "System Overview"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.14778/3801059.3801074",
+    "title": "OpenSQL: Data-Efficient Text-to-SQL for Open-Source LLMs via Synthesized Intermediate Supervision",
+    "document_id": "DOC_4cde85104569d87b98f128aa7e67ac34a0db666ad017d94cb6404a70a2136851",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we present OpenSQL, a data-efficient framework that improves Textto-SQL performance of open-source LLMs via synthesized intermediate supervision"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "RELATED WORK",
+      "Base",
+      "Data Agents.",
+      "OPENSQL OVERVIEW",
+      "Online Inference Phase",
+      "Global-Local Schema Linking.",
+      "Tournament-style SQL Selection with Stepwise Reasoning."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.18653/v1/2023.findings-emnlp.48",
+    "title": "ReFSQL: A Retrieval-Augmentation Framework for Text-to-SQL Generation",
+    "document_id": "DOC_ea74e60dcd3aeafc76e5aa5559f4c5b6dbb3b853fac71a614dc82d3cdb5a7e3d",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a retrievalargument framework, namely ReFSQL"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Preliminaries",
+      "Methodology",
+      "Structure-enhanced Retriever",
+      "SQL-Structure-enhanced Question Retriever",
+      "Linking-Structure-based Schema Retriever",
+      "Interaction Graph Construction",
+      "Generator"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.30534/ijatcse/2025/011422025",
+    "title": "A Comparative Study of Attention Mechanisms in Deep Learning Models for Aspect-based Sentiment Analysis of Customer Reviews",
+    "document_id": "DOC_725ec0d7ba27408ee2b496649d7f68a1a2ea9f1681ebaaff372f43b62cb3acc0",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we present a \ncomparative study of four baseline models (Recurrent Neural \nNetwork, Convolutional Neural Network, Recursive Neural \nNetwork, and Memory Network) alongside four attention \nmechanisms (Self, Multihead, Global, and Hierarchical"
+      }
+    ],
+    "organization_headings": [],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.3390/biomedinformatics4020062",
+    "title": "Recent Advances in Large Language Models for Healthcare",
+    "document_id": "DOC_3d09b0773be006b978eeacfda2e9fc44ff9d4b9b8a795f6fdf41770ca9f5f9c2",
+    "primary_type": "survey",
+    "secondary_survey_component": false,
+    "reason": "article_wide_review_purpose",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "sis on their use in medical diagnosis. Section 6\npresents a comprehensive review of medical datasets, segmenting them into three key\ncategories. Section 7 focuses on the major innovation, which is the advent of foundation\nmodels in the AI l"
+      },
+      {
+        "source": "abstract",
+        "quote": "We also present the main architectures"
+      },
+      {
+        "source": "abstract",
+        "quote": "We then examine recent trends"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Brief History of Large Language Models",
+      "Transformers and Their Architecture",
+      "The Attention Mechanism",
+      "•",
+      "Self-Attention",
+      "Multi-Head Attention",
+      "Attention Hyperparameters"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.3390/electronics14010185",
+    "title": "Multi-Label Text Classification Based on Label-Sentence Bi-Attention Fusion Network with Multi-Level Feature Extraction",
+    "document_id": "DOC_c73fef5928761b5da0a49b14506194e083c661cceee10cb49841cb1303e9fe15",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "this paper proposes a Label-Sentence Bi-Attention Fusion Network (LSBAFN) with multi-level feature extraction for mining multi-granularity information and label information in documents"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Multi-Label Text Classification",
+      "Label Representation Learning",
+      "Overview",
+      "Label-Based Multi-Granularity Sentence Representation Learning",
+      "Static Word Embedding:",
+      "Label-Based Sentence Representation",
+      "Label-based Sentence Representation:"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.3390/s24102987",
+    "title": "Discriminating Spectral–Spatial Feature Extraction for Hyperspectral Image Classification: A Review",
+    "document_id": "DOC_ab0ca7966e42ef36d8124affeca96c39785281ea3a945187c58a9210724e1250",
+    "primary_type": "survey",
+    "secondary_survey_component": false,
+    "reason": "article_wide_review_purpose",
+    "evidence": [
+      {
+        "source": "title",
+        "quote": "Discriminating Spectral–Spatial Feature Extraction for Hyperspectral Image Classification: A Review"
+      }
+    ],
+    "organization_headings": [
+      "1. Introduction",
+      "2. HSI Classification Based on Discriminating Spectral–Spatial Features",
+      "2.1. Extraction of Discriminating Spectral Features",
+      "Traditional Feature Descriptors",
+      "Deep Network Architectures",
+      "2.1.2. Spectral Dependency",
+      "2.1.3. Salient Spectral Bands",
+      "Dimensionality Reduction and Band Selection"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2301.07507",
+    "title": "Graphix-T5: Mixing Pre-Trained Transformers with Graph-Aware Layers for Text-to-SQL Parsing",
+    "document_id": "DOC_d41ef23656bb388829ab567ee3bc1b74e75732fda720483d075f23c6406bd084",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a new architecture GRAPHIX-T5, a\nmixed model with the standard pre-trained transformer model\naugmented by some specially-designed graph-aware layers"
+      }
+    ],
+    "organization_headings": [],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2302.05965",
+    "title": "RESDSQL: Decoupling Schema Linking and Skeleton Parsing for Text-to-SQL",
+    "document_id": "DOC_0103be09f523b09c1a76351829f8bf33f9b27e761482e65ca2b6b8fc521f57f4",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This paper proposes a ranking-enhanced encoding and skeleton-aware decoding framework to decouple the schema linking and the skeleton parsing"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Problem Definition",
+      "Methodology",
+      "Model Overview",
+      "Ranking-Enhanced Encoder",
+      "Encoding Module",
+      "Skeleton-Aware Decoder",
+      "SQL Normalization"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2302.08468",
+    "title": "LEVER: Learning to Verify Language-to-Code Generation with Execution",
+    "document_id": "DOC_9f7535fae850deaedbb0215e28f82c66cbca2305c3006ea42f3bdb41a52290ee",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose LEVER, a simple approach to improve language-to-code generation by learning to verify the generated programs with their execution results"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Approach",
+      "Language-to-Code Generation with Code LLMs",
+      "Reranking of Program Candidates",
+      "Verification with Execution.",
+      "Learning the Verifiers",
+      "Datasets",
+      "Code LLMs"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2303.13547",
+    "title": "A comprehensive evaluation of ChatGPT's zero-shot Text-to-SQL capability",
+    "document_id": "DOC_db79ddf4411915f6c129f4a707b8476912c1585734698688584ffdac8f64d11d",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This paper presents the first comprehensive analysis of ChatGPT's Text-to-SQL ability"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Method",
+      "Experiment Setup",
+      "Main Experiment",
+      "Case Study",
+      "Related Work",
+      "Conclusion",
+      "Future work"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2304.11015",
+    "title": "DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction",
+    "document_id": "DOC_ceee8729821dcd776c559baff20f6f1af0e1c0372fef895024b52d9ef76db283",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a novel method based on few-\nshot prompting that decomposes the task of natural lan-\nguage text to SQL (referred to as text-to-SQL) into mul-\ntiple sub-tasks"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Method",
+      "Method Execution accuracy",
+      "Related Work",
+      "Few-shot Error Analysis",
+      "Methodology",
+      "Schema Linking Module",
+      "Classification & Decomposition Module"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.03111",
+    "title": "Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs",
+    "document_id": "DOC_5cdc69d8a7fbd9013efa221aeb9f8f917d43b9790d02a173635455e69403e28c",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we present BIRD, a BIg bench for laRge-scale Database grounded in text-to-SQL tasks, containing 12,751 text-to-SQL pairs and 95 databases with a total size of 33"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "External Knowledge:",
+      "Task Formulation & Annotations",
+      "Annotation Entrance",
+      "Database Source",
+      "Question Annotation",
+      "External Knowledge Evidence.",
+      "SQL Annotation"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.09645",
+    "title": "StructGPT: A General Framework for Large Language Model to Reason over Structured Data",
+    "document_id": "DOC_8a6c0a67fe20ebefb8a25e504cfb6d42436b25f88793fd1e2e07e2d1cb29653b",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we develop an Iterative Reading-then-Reasoning (IRR) framework to solve question answering tasks based on structured data, called StructGPT"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Related Work",
+      "Preliminary",
+      "Overview",
+      "Interfaces for Structured Data",
+      "Interfaces for Table.",
+      "Reading and Reasoning with Interfaces",
+      "Information Linearization."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2305.16265",
+    "title": "UNITE: A Unified Benchmark for Text-to-SQL Evaluation",
+    "document_id": "DOC_fffa418b1ef8d3f1d5dbab42a5a6e2b5744343daf3f712392e5178ae17e1e938",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we introduce a UNIfied benchmark for Text-to-SQL Evaluation (UNITE)"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Selection Criteria",
+      "SEOSS-Queries Tomova et al. (2022) collect",
+      "Formatting",
+      "Statistics and Analysis",
+      "SQL Compositional generalization is critical to text-to-SQL semantic parsing.",
+      "Evaluation Metric",
+      "Experiments"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2307.05074",
+    "title": "Retrieval-augmented GPT-3.5-based Text-to-SQL Framework with Sample-aware Prompting and Dynamic Revision Chain",
+    "document_id": "DOC_5d32961958580666ddc69afb3daf8b0e1ac96b9319aa56d56eb98034a2dd07f4",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a retrieval-augmented prompting method for a LLM-based Text-to-SQL framework, involving sample-aware prompting and a dynamic revision chain"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Encoder-Decoder SQL Generation.",
+      "LLM-based SQL Generation.",
+      "Methodology",
+      "Retrieval Repository",
+      "Question Simplification.",
+      "Question Skeleton Extraction.",
+      "Sample Retrieval."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2308.15363",
+    "title": "Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation",
+    "document_id": "DOC_d11c0b10d6eb706f93ec262b00a27b40d36fb4f9bb3f8a061d574a418fe39887",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose a new integrated solution, named DAIL-SQL, which refreshes the Spider leaderboard with 86"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "PRELIMINARY",
+      "METHODOLOGY",
+      "Question Representation",
+      "Listing 3: Example of OpenAI Demostration Prompt",
+      "In-Context Learning for Text-to-SQL",
+      "Listing 4: Example of Code Representation Prompt",
+      "Listing 5: Example of Alpaca SFT Prompt"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2404.05961",
+    "title": "LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders",
+    "document_id": "DOC_2272c8fb9f485f01e3474904df6ed5a28db7c981fb5dc538a4d06b9b65d532a1",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we introduce LLM2Vec, a sim-\nple unsupervised approach that can transform any decoder-only LLM into\na strong text encoder"
+      }
+    ],
+    "organization_headings": [],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2405.12211",
+    "title": "Slicedit: Zero-Shot Video Editing With Text-to-Image Diffusion Models Using Spatio-Temporal Slices",
+    "document_id": "DOC_30cac3a4a8d40f774aba99797817d8d512fd19d14303593c31ae46f2d4feb109",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We present a zero-shot method for text-based video editing based on a pretrained text-to-image diffusion model"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Related work",
+      "Preliminaries",
+      "Method",
+      "Inflated Denoiser",
+      "Video Editing",
+      "Implementation Details",
+      "Comparisons"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2405.16755",
+    "title": "CHESS: Contextual Harnessing for Efficient SQL Synthesis",
+    "document_id": "DOC_6013e706475b22826b1793e5471fcd5af4c33097f2e885f5e1db38d0300a1a79",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We introduce CHESS, a Large Language Model (LLM) based multi-agent framework for efficient and scalable SQL synthesis, comprising four specialized agents, each targeting one of the aforementioned challenges: the Information Retriever (IR) ext"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "CHESS Framework.",
+      "Complex value filtering",
+      "External knowledge reasoning",
+      "CHESS's Adaptivity for Deployment Constraints.",
+      "State-of-the-Art Privacy-Preserving Performance:",
+      "RELATED WORK",
+      "METHODOLOGY"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2407.14568",
+    "title": "SQLfuse: Enhancing Text-to-SQL Performance through Comprehensive LLM Synergy",
+    "document_id": "DOC_ac62e953663309d15ec2e446434fd774b0ad8ae94350d97f6818ff06fb301a4f",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "this paper introduces SQLfuse, a robust system integrating open-source LLMs with a suite of tools to enhance Text-to-SQL translation's accuracy and usability"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "Schema Mining",
+      "RELATED WORK",
+      "METHODOLOGY",
+      "Schema Mining Module",
+      "Primary Key.",
+      "Foreign Key.",
+      "One-to-Many Relationship."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2502.11022",
+    "title": "MultiTEND: A Multilingual Benchmark for Natural Language to NoSQL Query Translation",
+    "document_id": "DOC_1fa15b8d694b003f7e33a75c2f0224effda3dd7f0b7f519257f65fc84b987444",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This paper introduces MultiTEND, the first and largest multilingual benchmark for natural language to NoSQL query generation, covering six languages: English, German, French, Russian, Japanese and Mandarin Chinese"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Overview",
+      "Dataset Construction Pipeline",
+      "Translation of DB Fields",
+      "Translation of NLQs We have established the following requirements for the translation of the NLQs: (i) Semantic alignment; (ii) Preservation of specific referenced values; (iii) Fluency in language expression.",
+      "Manual Correction",
+      "Correction Criteria",
+      "Statistics of MultiTEND"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2509.05385",
+    "title": "A Lightweight Framework for Trigger-Guided LoRA-Based Self-Adaptation in LLMs",
+    "document_id": "DOC_4486d4fe36370a7f85d3bf13d83ef50687abec7a87e40a168f09f8388b01d228",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we propose that complex reasoning tasks be decomposed into atomic subtasks and introduce SAGE, a trigger-guided dynamic fine-tuning framework that enables adaptive updates during reasoning at inference time"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "Design of SAGE Trigger",
+      "Trigger Buffer",
+      "Lora Store",
+      "Exploitation optimization",
+      "Experiments Experimental Settings",
+      "Module-wise Evaluation of SAGE Evaluation of Trigger Detection Accuracy.",
+      "Clustering Analysis of Triggered Buffer."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2512.22744",
+    "title": "Bridging Global Intent with Local Details: A Hierarchical Representation Approach for Semantic Validation in Text-to-SQL",
+    "document_id": "DOC_c6e956032ef596e6d3bfc9f90764621774b8d3ee97b1d4122b9d506a99ee957c",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we introduce HEROSQL, a hierarchical SQL representation approach that integrates global intent (via Logical Plans, LPs) and local details (via Abstract Syntax Trees, ASTs)"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "SEMANTIC VALIDATION IN TEXT-TO-SQL",
+      "DATA AUGMENTATION FOR TEXT-TO-SQL",
+      "Task Definition 1. (Text-to-SQL Validation)",
+      "METHODOLOGY",
+      "HIERARCHICAL ENCODING AND REPRESENTATION OF SQL QUERIES",
+      "HIERARCHICAL INTERMEDIATE REPRESENTATION CONSTRUCTION",
+      "❶ Global Intent via Logical Plans."
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2601.06932",
+    "title": "Symphonym: Universal Phonetic Embeddings for Cross-Script Toponym Matching via Teacher-Student Distillation",
+    "document_id": "DOC_6ddca386951f1ab859d64fb83fa8d6a6c1c4467f06e08bb5c93fc3b9a5e77af8",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "This paper presents Symphonym, a neural embedding system which maps toponyms from thirty-six writing systems into a unified 128-dimensional phonetic space, enabling direct cross-script similarity comparison without language identification or phoneti"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "A diagnosis of order insensitivity.",
+      "Scope.",
+      "Architecture Overview",
+      "Teacher Network",
+      "Student Network",
+      "Vocabulary generations are not additive.",
+      "Training Curriculum"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48550/arxiv.2606.01246",
+    "title": "SIRIUS-SQL: Anchoring Multi-Candidate Text-to-SQL in Execution Feedback",
+    "document_id": "DOC_abf0f5eb78d7bfe94105e38ccc29fb81c18e130431acdc4a57761cea7842851f",
+    "primary_type": "research",
+    "secondary_survey_component": false,
+    "reason": "author_original_research_claim",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "We present SIRIUS-SQL, which addresses all three weaknesses"
+      }
+    ],
+    "organization_headings": [
+      "Introduction",
+      "L1: Diminishing-return sampling.",
+      "Multi-candidate pipelines and selection.",
+      "Problem Formulation",
+      "System Overview",
+      "Source-Complementary Candidate Construction",
+      "Execution-Grounded Candidate Lifecycle",
+      "Confidence-Gated Hybrid Selection"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  },
+  {
+    "work_id": "doi:10.48786/edbt.2025.16",
+    "title": "Analysis of Text-to-SQL Benchmarks: Limitations, Challenges and Opportunities",
+    "document_id": "DOC_b6514698a01113a2291e2055efcbb2bb831f4f7be44c037545d0c72c9cf4b032",
+    "primary_type": "research",
+    "secondary_survey_component": true,
+    "reason": "primary_original_contribution_with_secondary_review",
+    "evidence": [
+      {
+        "source": "abstract",
+        "quote": "we present a structured survey"
+      },
+      {
+        "source": "abstract",
+        "quote": "we introduce a methodology for text-to-SQL dataset analysis, and we perform an in-depth analysis of several text-to-SQL datasets, providing valuable insights into their capabilities and limitations and how they affect training and evaluation "
+      },
+      {
+        "source": "abstract",
+        "quote": "we introduce a methodology for text-to-SQL dataset analysis, and we perform an in-depth analysis of several text-to-SQL datasets, providing valuable insights into their capabilities and limitations and how they affect training and evaluation of text-to-SQL"
+      }
+    ],
+    "organization_headings": [
+      "INTRODUCTION",
+      "Structure utilization",
+      "TEXT-TO-SQL DATASETS",
+      "Single-domain Datasets",
+      "Cross-domain Datasets",
+      "NLQ-SQL Databases Domains Category",
+      "Single domain",
+      "Cross domain"
+    ],
+    "reference_scope": "non_blinded_agent_documentary_review"
+  }
+]

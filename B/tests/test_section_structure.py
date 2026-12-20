@@ -41,3 +41,10 @@ class GenreTests(unittest.TestCase):
         self.assertGreaterEqual(len(r['evidence']),3)
     def test_no_claim_means_unknown(self):
         self.assertEqual(identify('A generic paper','An ambiguous abstract.',[])['genre_hint'],'unknown')
+
+    def test_secondary_survey_does_not_make_original_analysis_a_review(self):
+        abstract='We introduce a methodology for dataset analysis and perform an in-depth analysis of several datasets.\n\nIn the introduction we present a structured survey of existing datasets.'
+        result=identify('Analysis of Research Datasets',abstract,['Introduction','Systems','Dataset Analysis','Results'])
+        self.assertEqual(result['genre_hint'],'research')
+        self.assertTrue(result['secondary_survey_component'])
+        self.assertIn('primary_original',result['decision_basis'])

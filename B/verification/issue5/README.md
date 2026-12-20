@@ -55,3 +55,14 @@ python -m unittest discover -s B/tests -v
 +
 +最新本地元数据快照为原工作区 B/work/b02_metadata_package02；此前 package01 保留。新快照仅把已核对的30条section_kind标为human_confirmed，不将剩余29条或41篇genre自动标成人工确认。不含私人原始核验JSON；匿名抽检摘要见 adjudication_summary.json。该快照整体仍为partial，独立综述参考集尚未确认。
 +
++
++## 综述主体目的核查完成，提交团队审核
++
++41篇已整理标题、作者摘要/首页及正文组织依据。最终按主体目的区分：3篇综述、38篇研究论文。《Analysis of Text-to-SQL Benchmarks》虽然包含structured survey，但摘要的主体贡献是提出数据集分析方法并实施原创分析，标记为research并保留secondary_survey_component，不将一段综述升级为整篇综述。
++
++逐篇紧凑依据见 primary_genre_reference.json；参考由agent进行非盲文献核查，不冒充独立人工金标。对该参考，旧标题规则TP2/FP0/FN1、上一版“任意综述成分”规则TP3/FP1/FN0、主体目的规则TP3/FP0/FN0，分母均为41。只报告此参考范围内的一致性，不把100%称为独立泛化准确率。普通研究论文依据作者原始贡献声明及组织结构核查，不强迫用情感或用途标签解释类型。
++
++新增混合文章回归后，36项测试通过。最新本地增量包 B/work/b02_metadata_package03；原包和私人人工标注不变，章节裁决后30/30、位置归属30/30保持。所有字段仍为供C参考的先验，不覆盖C的用途和评价判断。
++
++当前状态：ready_for_team_review。已具备代码、运行命令、前后指标、失败历史、逐篇参考和材料回查，可提交草稿PR由组长审核；不是自动关闭Issue。独立人工genre金标未建立这一事实保留，但Issue没有要求用户必须重标全部41篇，不再将其作为额外强加的交付门槛。
++
