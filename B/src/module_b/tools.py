@@ -35,7 +35,7 @@ def execute_tool(request, a_path, package, out, offline=False):
             block = next(b for b in parsed['blocks'] if b['paragraph_id']==context['location']['paragraph_id'])
             blocks = [b for b in parsed['blocks'] if b['section_id']==block['section_id']] if args['scope']=='section' else [block]
             start, end = min(b['start'] for b in blocks), max(b['end'] for b in blocks)
-            if start==context['span_start'] and end==context['span_end']:
+            if not (start <= context['span_start'] and end >= context['span_end']) or (start==context['span_start'] and end==context['span_end']):
                 raise ValueError('no_additional_context')
             c = dict(context, context_id='CTX_'+stable(context['context_id'], args['scope'], start, end), parent_context_id=context['context_id'],
                 context_scope=args['scope'], span_start=start, span_end=end, quote=parsed['text'][start:end], run_id=runid)
@@ -43,8 +43,14 @@ def execute_tool(request, a_path, package, out, offline=False):
             if doc['media_type']=='application/pdf' and not pages:
                 raise ValueError('section_coordinates_missing')
             c['location'] = dict(context['location'], page_start=min(pages) if pages else None, page_end=max(pages) if pages else None)
-            tables['contexts'].append(c)
-            next(s for s in tables['candidate_status'] if s['candidate_id']==c['candidate_id'])['context_ids'].append(c['context_id'])
+            equivalent=next((old for old in tables['contexts'] if
+                old['candidate_id']==c['candidate_id'] and old['document_id']==c['document_id'] and
+                old['span_start']==start and old['span_end']==end and old['context_scope']==c['context_scope']),None)
+            if equivalent:
+                c=equivalent
+            else:
+                tables['contexts'].append(c)
+                next(s for s in tables['candidate_status'] if s['candidate_id']==c['candidate_id'])['context_ids'].append(c['context_id'])
             result.update(status='succeeded', result_refs=dict(document_ids=[doc['document_id']], context_ids=[c['context_id']], identity_evidence_ids=[]))
         elif req['action']=='find_alternate_version':
             a, works = load_a(a_path)
