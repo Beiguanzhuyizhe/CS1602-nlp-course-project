@@ -61,9 +61,16 @@ main { padding: 20px 28px 40px; }
 .stat b { display: block; font-size: 22px; }
 .muted { color: var(--muted); }
 .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr); gap: 16px; }
+.graph-wrap { position: relative; }
 #graph {
-  width: 100%; height: 460px; display: block; background: #e8eef3;
+  width: 100%; height: 680px; display: block; background: #e8eef3;
   border-radius: 16px; touch-action: none; cursor: grab;
+}
+.graph-tip {
+  position: absolute; z-index: 4; max-width: 360px;
+  padding: 8px 10px; border-radius: 10px; pointer-events: none;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: var(--shadow); font-size: 13px; line-height: 1.45;
 }
 :root[data-theme="dark"] #graph { background: #0d1b24; }
 .filters, .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
@@ -98,5 +105,6 @@ td, th { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
   #evidence-body, #occ-switch { display: none !important; }
   body { background: white; color: black; }
   .card { break-inside: auto; box-shadow: none; }
-  #graph { height: 360px; }
+  .graph-tip { display: none !important; }
+  #graph { height: 420px; }
 }

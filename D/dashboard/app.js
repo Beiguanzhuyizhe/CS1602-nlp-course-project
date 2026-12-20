@@ -5,7 +5,8 @@
     data: null, page: "home", pair: null, occ: 0, selected: null,
     paused: matchMedia("(prefers-reduced-motion: reduce)").matches,
     zoom: 1, ox: 0, oy: 0, drag: null, last: null, hover: null, nodes: [], edges: [],
-    filters: {work:"", usage:"", mood:"", impact:""}, readTop: 0
+    filters: {work:"", usage:"", mood:"", impact:""}, readTop: 0,
+    labelGap: 240
   };
 
   const $ = (id) => document.getElementById(id);
@@ -87,20 +88,39 @@
 
   function buildGraph() {
     const rows = uniquePairs(pairs());
-    const nodes = [{id:"scholar", title: state.data.scholar.name, kind:"scholar", x:0, y:0}];
+    const cols = rows.length > 12 ? 3 : Math.max(1, rows.length || 1);
+    const colGap = rows.length > 12 ? 250 : 280;
+    const rowGap = 38;
+    const rowCount = Math.max(1, Math.ceil(rows.length / cols));
+    state.labelGap = colGap;
+    const header = 108;
+    const total = header + (rowCount - 1) * rowGap;
+    const top = -total / 2;
+    const gridTop = top + header;
+    const nodes = [{id:"scholar", title: state.data.scholar.name, kind:"scholar", x:0, y: top + 8}];
     const edges = [];
     state.data.representatives.forEach((work, i) => {
-      nodes.push({id: work.id, title: work.title, kind:"work", x:(i-0.5)*220, y:-80});
+      const x = state.data.representatives.length === 1 ? 0 : (i - (state.data.representatives.length - 1) / 2) * 260;
+      nodes.push({id: work.id, title: work.title, kind:"work", x, y: top + 54});
       edges.push({a:"scholar", b:work.id, dash:true, kind:"authorship"});
     });
     rows.forEach((pair, i) => {
-      const angle = i * 1.7 + 0.8;
-      nodes.push({id: pair.citing_id, title: pair.citing_title, kind: pair.impact === "confirmed" ? "hit" : "cite", x: Math.cos(angle)*180, y: 90 + Math.sin(angle)*40, pair});
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      nodes.push({
+        id: pair.citing_id,
+        title: pair.citing_title,
+        kind: pair.impact === "confirmed" ? "hit" : "cite",
+        x: (col - (cols - 1) / 2) * colGap,
+        y: gridTop + row * rowGap,
+        pair
+      });
       edges.push({a: pair.target_id, b: pair.citing_id, dash:false, kind:"citation"});
     });
-    (state.data.authors || []).forEach((author) => {
-      if (!nodes.some((n) => n.id === author.work)) return;
-      nodes.push({id: author.id, title: author.name, kind:"identity", x: 90, y: 20, author});
+    (state.data.authors || []).forEach((author, i) => {
+      const work = nodes.find((n) => n.id === author.work);
+      if (!work) return;
+      nodes.push({id: author.id, title: author.name, kind:"identity", x: work.x + 78, y: work.y + 8 + i * 18, author});
       edges.push({a: author.work, b: author.id, dash:true, kind:"identity"});
     });
     state.nodes = nodes;
@@ -155,6 +175,14 @@
     return {x: w/2 + state.ox + node.x * state.zoom, y: h/2 + state.oy + node.y * state.zoom};
   }
 
+  function fitLabel(ctx, text, maxWidth) {
+    const value = text || "";
+    if (ctx.measureText(value).width <= maxWidth) return value;
+    let out = value;
+    while (out.length > 1 && ctx.measureText(out + "…").width > maxWidth) out = out.slice(0, -1);
+    return out + "…";
+  }
+
   function draw() {
     const canvas = $("graph");
     if (!canvas || $("page-results").classList.contains("hidden")) return;
@@ -167,6 +195,7 @@
     ctx.fillRect(0,0,w,h);
     const colors = {scholar:"#7c3aed", work:"#0284c7", hit:"#059669", cite:"#64748b", identity:"#d97706"};
     const label = dark ? "#f8fafc" : "#1c2430";
+    const maxWidth = Math.max(0, state.labelGap * state.zoom - 20);
     state.edges.forEach((edge) => {
       const a = state.nodes.find((n) => n.id === edge.a);
       const b = state.nodes.find((n) => n.id === edge.b);
@@ -177,18 +206,21 @@
       ctx.strokeStyle = "#94a3b8"; ctx.stroke();
     });
     ctx.setLineDash([]);
-    state.nodes.forEach((node) => {
+    state.nodes.forEach((node, i) => {
       const p = project(node,w,h);
-      ctx.beginPath(); ctx.arc(p.x, p.y, node === state.selected ? 12 : 8, 0, Math.PI*2);
+      const bob = state.paused || node.kind === "scholar" ? 0 : Math.sin(Date.now()/800 + i) * 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y + bob, node === state.selected ? 12 : 8, 0, Math.PI*2);
       ctx.fillStyle = colors[node.kind] || "#fff"; ctx.fill();
-      ctx.fillStyle = label; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
-      const short = (node.title || "").includes("DimeRec") ? "DimeRec" : (node.kind === "work" ? ((node.title || "").startsWith("RASAT") ? "RASAT" : "Sentence Embedding") : (node.title || "").slice(0, 18));
-      ctx.fillText(short, p.x, p.y - 14);
+      if (maxWidth < 48) return;
+      ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      const text = fitLabel(ctx, node.title, maxWidth);
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = dark ? "rgba(13,27,36,0.88)" : "rgba(255,255,255,0.9)";
+      ctx.fillRect(p.x - tw / 2 - 3, p.y + bob + 10, tw + 6, 16);
+      ctx.fillStyle = label;
+      ctx.fillText(text, p.x, p.y + bob + 22);
     });
-    if (!state.paused) {
-      state.nodes.forEach((node, i) => { if (node.kind !== "scholar") node.y += Math.sin(Date.now()/800 + i) * 0.04; });
-      requestAnimationFrame(draw);
-    }
+    if (!state.paused) requestAnimationFrame(draw);
   }
   function drawSoon() { requestAnimationFrame(draw); }
 
@@ -198,8 +230,58 @@
     const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
     return [...state.nodes].reverse().find((node) => {
       const p = project(node, canvas.clientWidth, canvas.clientHeight);
-      return Math.hypot(p.x - x, p.y - y) < 14;
+      const onNode = Math.hypot(p.x - x, p.y - y) < 16;
+      const onLabel = Math.abs(x - p.x) < Math.min(120, state.labelGap * state.zoom / 2) && y >= p.y + 8 && y <= p.y + 28;
+      return onNode || onLabel;
     });
+  }
+
+  function showTip(node, ev) {
+    const tip = $("graph-tip");
+    if (!node || !node.title) {
+      tip.classList.add("hidden");
+      tip.textContent = "";
+      return;
+    }
+    tip.textContent = node.title;
+    tip.classList.remove("hidden");
+    const wrap = $("graph").parentElement.getBoundingClientRect();
+    const left = Math.max(8, Math.min(ev.clientX - wrap.left + 14, wrap.width - 280));
+    const top = Math.max(8, Math.min(ev.clientY - wrap.top + 14, wrap.height - 56));
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+
+  async function readJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return response.json();
+  }
+
+  function scholarFields(selection) {
+    const spec = (selection && selection.spec) || {};
+    const name = String(spec.scholar_name || "").trim();
+    const english = String(spec.english_name || "").trim();
+    const institution = String(spec.institution || "").trim();
+    let display = "";
+    if (name && english && name !== english) display = name + "（" + english + "）";
+    else display = name || english;
+    return {
+      name: display || "报告未记录学者",
+      institution: institution || "报告未记录机构"
+    };
+  }
+
+  async function loadWorkTitles(claims) {
+    const titles = {};
+    const ids = [...new Set(claims.map((claim) => claim.target).filter(Boolean))];
+    await Promise.all(ids.map(async (id) => {
+      const arxiv = (String(id).match(/arxiv\.([0-9.]+)/i) || [])[1];
+      if (!arxiv) return;
+      const data = await readJson("run/" + arxiv + ".json");
+      if (data && data.title) titles[id] = data.title;
+    }));
+    return titles;
   }
 
   async function loadData() {
@@ -208,7 +290,9 @@
       try {
         const claims = await fetch("run/claims.json").then((r) => { if (!r.ok) throw new Error("no claims"); return r.json(); });
         const summary = await fetch("run/summary.json").then((r) => r.ok ? r.json() : {});
-        state.data = fromRun(claims, summary);
+        const selection = await readJson("run/selection.json");
+        const titles = await loadWorkTitles(claims);
+        state.data = fromRun(claims, summary, selection, titles);
         $("notice").textContent = "已载入本地运行目录。判断来自该次报告，不是占位演示。";
         return;
       } catch (err) {
@@ -219,11 +303,11 @@
     $("notice").textContent = state.data.notice;
   }
 
-  function fromRun(claims, summary) {
+  function fromRun(claims, summary, selection, titles) {
     const groups = new Map();
     claims.forEach((claim) => {
       const key = claim.citing + "×" + claim.target;
-      if (!groups.has(key)) groups.set(key, {citing_id: claim.citing, citing_title: claim.paper, target_id: claim.target, target_title: claim.target, relation:"citation", impact: claim.impact, occurrences: []});
+      if (!groups.has(key)) groups.set(key, {citing_id: claim.citing, citing_title: claim.paper, target_id: claim.target, target_title: titles[claim.target] || claim.target, relation:"citation", impact: claim.impact, occurrences: []});
       groups.get(key).occurrences.push({
         id: claim.evidence_id, section: (claim.location || {}).section, page: (claim.location || {}).page_start,
         usage: claim.labels || [], sentiment: claim.sentiment, impact: claim.impact, scope: claim.scope,
@@ -236,8 +320,8 @@
     return {
       data_kind: "run",
       notice: "本地报告",
-      scholar: {name: "本地报告学者", institution: ""},
-      representatives: [...new Set(pairs.map((p) => p.target_id))].map((id) => ({id, title: id})),
+      scholar: scholarFields(selection),
+      representatives: [...new Set(pairs.map((p) => p.target_id))].map((id) => ({id, title: titles[id] || id})),
       coverage: {
         candidate_papers: summary.candidates || pairs.length,
         located_papers: (summary.coverage || {}).context_ready || 0,
@@ -300,12 +384,14 @@
     canvas.onpointermove = (ev) => {
       state.hover = hit(ev);
       canvas.title = state.hover ? state.hover.title : "";
+      showTip(state.hover, ev);
       if (!state.drag) return;
       const dx = ev.clientX - state.last.clientX, dy = ev.clientY - state.last.clientY;
       if (state.drag === "pan") { state.ox += dx; state.oy += dy; }
       else { state.drag.x += dx / state.zoom; state.drag.y += dy / state.zoom; }
       state.last = ev; if (state.paused) draw();
     };
+    canvas.onpointerleave = () => { state.hover = null; showTip(null); };
     canvas.onpointerup = () => { state.drag = null; };
     canvas.onwheel = (ev) => { ev.preventDefault(); state.zoom = Math.min(2.4, Math.max(0.5, state.zoom * Math.exp(-ev.deltaY * 0.001))); if (state.paused) draw(); };
     window.addEventListener("beforeprint", () => { document.querySelectorAll("details").forEach((d) => d.open = true); draw(); });

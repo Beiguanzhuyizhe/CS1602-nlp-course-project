@@ -75,8 +75,11 @@
       </div>
       <div class="layout">
         <div>
-          <canvas id="graph" aria-label="引用关系图"></canvas>
-          <p class="muted">实线表示引用，虚线表示署名或身份。拖动、滚轮缩放、悬停查看。仅显示当前数据中的节点。</p>
+          <div class="graph-wrap">
+            <canvas id="graph" aria-label="引用关系图"></canvas>
+            <div id="graph-tip" class="graph-tip hidden" role="tooltip"></div>
+          </div>
+          <p class="muted">实线表示引用，虚线表示署名或身份。节点按列分开，标签不叠在一起。拖动、滚轮缩放后仍保持间距，悬停查看完整标题。</p>
           <div class="grid-2">
             <div class="card" id="usage-dist"></div>
             <div class="card" id="mood-dist"></div>

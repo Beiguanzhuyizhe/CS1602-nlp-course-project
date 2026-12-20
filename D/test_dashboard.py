@@ -32,6 +32,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("data-theme", css)
         self.assertIn("uniquePairs", js)
         self.assertIn("method_adoption", js)
+        self.assertNotIn("本地报告学者", js)
+        self.assertIn("报告未记录学者", js)
+        self.assertIn("报告未记录机构", js)
+        self.assertIn("selection.json", js)
+        self.assertIn("graph-tip", html)
+        self.assertIn("graph-tip", js)
 
 
 if __name__ == "__main__":
