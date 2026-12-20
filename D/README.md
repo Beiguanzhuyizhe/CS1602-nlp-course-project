@@ -5,6 +5,7 @@
 新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。
 
 多次引用实验用 `--stage judge --paper-context local` 或 `--stage judge --paper-context model`，详见 [C-02](../C/docs/occurrences.md)。两者均不发布正式统计。
+逐条查看 `cases/*.json` 中的 `actions[].mode`。文档向量索引不可用时，该文档回退到 BM25。只有某条查询向量缺失时，回退标记仅用于当次查询。没有触发检索的位置不计入混合检索命中数。
 
 ## 联调入口
 

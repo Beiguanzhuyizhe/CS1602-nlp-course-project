@@ -5,6 +5,7 @@ import re
 GUIDANCE = ('Judge only the current full context and its marker. Other occurrences are search clues. '
             'Never quote them or copy their uses or sentiment. Count affects priority only. '
             'Titles and sections are priors. Keep combination scores separate from individual methods.')
+IMPLEMENTATION = re.compile(r'\bwe (?:apply|use|follow|implement|adopt|extend|build on)\b', re.I)
 
 
 def _position(ctx, index):
@@ -86,9 +87,8 @@ def annotate(row, packet, aliases):
     """Apply the same conservative attribution check in local and model experiments."""
     row['metadata']['related_occurrences'] = packet
     # Rank sibling passages for inspection, without importing their labels or evidence.
-    implementation = r'\bwe (?:apply|use|follow|implement|adopt|extend|build on)\b'
     row['inspect_related'] = [cid for peer in packet['others']
-                              if re.search(implementation, peer['sentence'], re.I)
+                              if IMPLEMENTATION.search(peer['sentence'])
                               for cid in peer['context_ids']]
     if 'result_comparison' not in row['usage_labels'] or not row.get('source_quotes'):
         return
@@ -114,13 +114,20 @@ def pair_report(rows):
             pairs[row['citing_work_id'], row['target_work_id']].append(row)
     result = []
     for (citing, target), group in pairs.items():
-        uses, moods = defaultdict(list), defaultdict(list)
+        uses, moods, review = defaultdict(list), defaultdict(list), {}
         for row in group:
             cid, = row['context_ids']
             for label in row['usage_labels']:
                 uses[label].append(cid)
             moods[row['sentiment']].append(cid)
+            if len(group) > 1 and row['impact'] == 'unknown':
+                # Route a potential component to review using only the current passage.
+                # An implementation verb alone cannot establish which paper supplied it.
+                shared_use = (row['attribution']['scope'] == 'shared_group'
+                              and any(IMPLEMENTATION.search(q['quote']) for q in row['source_quotes']))
+                review[cid] = 'component_attribution' if shared_use else row['stop_reason']
         result.append(dict(citing_work_id=citing, target_work_id=target, uses=dict(uses),
+                           review_needed=review,
                            sentiments=dict(moods), occurrences=[r['context_ids'][0] for r in group],
                            opposing_evaluations={'positive', 'negative'} <= moods.keys()))
     return result

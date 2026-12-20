@@ -5,41 +5,80 @@
 ## 哪些东西会变化
 
 1. 默认入口保持逐处判断。实验先对 B 的活动语境按引用方和目标方 ID 分组，在同文档按标记绝对位置去除重叠窗口。相同窗口内的不同标记保留。标记在窗口内非唯一时跳过这条提示，保留原有判断。物理页优先取 B 索引内对应标记，次选段落、语境范围，HTML 不填页码。
-2. `--paper-context local` 冻结原模型的输入和输出。根据同篇原句提示优先查看有使用动作的兄弟位置，写入 `inspect_related`。另用当前短引及目标别名检查组合成绩，限定归属范围。两项是可分开理解的处理，组合分数修正不能解释成模型读了摘要后的提升。
+2. `--paper-context local` 不向模型提供同篇提示。根据同篇原句提示优先查看有使用动作的兄弟位置，写入 `inspect_related`。另用当前短引及目标别名检查组合成绩，限定归属范围。两项是可分开理解的处理，组合分数修正不能解释成模型读了摘要后的提升。
 3. `--paper-context model` 在相同处理前将同篇摘要交给逐处判读模型。当前完整语境保留，`metadata.related_occurrences` 含其他位置的短原句、原始 ID、标记偏移、章节、页码及总次数和分布。只对多次引用增加提示。标题和位置仅作先验，次数仅提示查看其他位置。判断仍须在当前语境找到含本处标记的原文。两种配置都没有整篇模型调用。
 4. `paper_experiment.json` 保留每对论文的逐处 ID、各用途和态度索引、相反评价提示和本次调用数。它不产生论文级情感或影响。D 可据此去重展示，并保留逐处入口。实验目录写入 `experimental.json`，不能转为正式报告。
 
-## 重放与核对
+## 2026-12-20 配对实测
 
-从仓库根目录执行。使用缓存副本和新输出目录，复用相同 B、活动集、deepseek-v4-flash 和 BGE-M3。
+本次比较同一模型在逐段输入和同篇摘要输入下的表现。沿用 `phase3-20261214` 的公开 B 包、活动集、贡献档案和向量缓存。仅 11 对论文的 29 处位置在两组重新请求，单次位置 30 处均沿用原响应，4 处冲突均隔离。两组都有本地组合成绩检查。
+
+通过 RethinkLab 请求 `deepseek-v4-flash-0731`，71 个成功回执均返回 `deepseek-v4-flash-ga-260731`。两组首轮除 `related_occurrences` 外的请求内容逐一相同，后续补查和复核随中间结果变化。这里核实的是服务返回名，不推断和旧包未标日期的模型等价。
+
+| 指标 | 逐段组 local | 同篇摘要组 model |
+|---|---:|---:|
+| 逐处判读有本处标记及可回查短引 | 29/29 | 29/29 |
+| 首轮模型 token | 68,660 | 82,435 |
+| 触发补查的位置 / 文档检索次数 | 6 / 12 | 2 / 4 |
+| 其中有 BM25 回退的位置 | 5 | 1 |
+| 首轮 + 补查判读 + 复核（含评价主体复核） | 29 + 6 + 2 | 29 + 2 + 3 |
+| 判读及复核 token | 112,035 | 107,570 |
+| 确认影响 / 未观察到 / 未知 | 1 / 27 / 1 | 1 / 26 / 2 |
+| 有用途标签 / 有态度标签（排除未知） | 29 / 29 | 28 / 28 |
+
+**成本**　共 71 次模型调用，219,605 token。该轮另有一次不含论文的连通性测试，137 token。无新增向量、网页和身份服务调用。首轮增加 13,775 token（20.1%），含补查和复核后合计少 4,465 token（4.0%）。单次实验受补查次数影响，不能当作长期节省比例。用量来自回执，实付金额以平台账单为准。
+
+**检索限制**　未配置新向量服务。两组均优先查 BGE-M3 缓存，未命中时仍由 DeepSeek 判读 BM25 返回的片段。DimeRec 第 6 页两组均命中混合检索，LEVER 第 6 页两组均回退。另有 DimeRec 第 5 页、Discriminating 首处、ChatGPT 第 6 页和 ReFSQL 第 6 页组合表仅在逐段组触发补查并回退。未查的位置不计作向量命中。初版日志会让一次缺失的查询污染后续命中标记，修复后用同批响应离线复跑，除检索方式记录外两组各 63 条逐处记录一致。不能把本次实验记为全量混合检索通过。
+
+### 逐案差异
+
+下表的费用列按“响应次数 / token”记录，包含复核。位置级差异只与本次同版本逐段组比较。用途、情感、影响和归属四项同时相同的有 27/29 处。另有 5 处短引边界变化，以及 1 处采用范围变化。各项可重叠。
+
+| 论文 | 逐段组 | 摘要组 | 逐处核查 |
+|---|---:|---:|---|
+| DimeRec | 5 / 22,412 | 3 / 10,840 | 第 5 页列举备选，均为背景。第 6 页说采用自注意力组件，引用 [18,2] 并列，短引变化。两组均因重复查询停止，单篇归属未知。 |
+| Discriminating Spectral–Spatial | 4 / 11,345 | 3 / 7,361 | HTML 三处均为背景。第一处摘录范围改变，仍可定位到同一标记。 |
+| Text-to-SQL Empowered | 2 / 5,418 | 2 / 5,916 | 第 2 页两组并列引文均为背景，第一处短引变化，两个标记分开。 |
+| LEVER | 3 / 9,506 | 3 / 10,468 | 第 5 页为基线比较。第 6 页仅说将来可能受益，逐段组为其他用途、中性、组级、未观察到影响。摘要组重复查询后弃判，仍有原文，待复核。 |
+| ChatGPT zero-shot evaluation | 3 / 10,022 | 2 / 4,915 | 第 3、6 页分别描述基线与训练要求。两组均为背景，未把提及基线当作采用。 |
+| A robust natural language text-to-SQL | 3 / 7,078 | 5 / 17,227 | 第 4、16 页短引变化。第 5 页对整组方法依赖手工提示的措辞从中性变为负面。第 16 页多基线分数仍属组级。 |
+| UNITE | 2 / 4,709 | 2 / 5,430 | 第 4 页两处均为比较、中性。“further improved”是技术描述还是肯定仍有解释空间，不沿用旧包态度。 |
+| ReFSQL | 7 / 21,237 | 6 / 21,382 | 第 4 页明确沿用序列化格式，两组均确认采用，范围由设计变为组件。第 1、6、8 页三处背景，第 6 页组合表另计。RATSQL 名称与书目需复核。 |
+| Retrieval-augmented GPT-3.5 | 3 / 6,250 | 3 / 7,664 | 第 3、8 页背景，第 9 页 RASAT + PICARD 分数为组合比较。 |
+| MultiTEND | 3 / 7,864 | 3 / 9,710 | 第 13 页三处背景，保留同段不同标记的各自短引。 |
+| SQLfuse | 2 / 6,194 | 2 / 6,657 | 第 2 页同窗口两个标记，分别涉及序列建模和模式关系。均为背景。 |
+
+**改善线索与剩余误差**　A robust 第 5 页的 “still depend on handcrafted prompt engineering” 支持复查群体批评，摘要组保留 `shared_group`，不能据此断言 RASAT 自身依赖手工提示。LEVER 第 6 页出现新的未判定。ReFSQL 第 4 页是两组唯一确认影响的位置，均未把采用结论传给其余四处。DimeRec 第 6 页仍不能从并列来源中锁定组件，需结合目标公式核对。两组短引均可定位，未见跨位置转移采用结论的样例。可定位不等于语义归属正确。没有独立金标，不能计算正式准确率、F1 或误归属率。
+
+**建议**　继续保留逐处判断和复核导航，暂不开启论文级自动汇总。新增 `paper_experiment.json → pairs[].review_needed` 按 ID 标出影响未知的多次位置。DimeRec 第 6 页进入组件归属复核，LEVER 第 6 页在摘要组进入重复查询复核。它只给出复核理由，不修改原始响应或判断。多个用途、多处采用和相反评价保留各自位置。
+
+## 配对复现
+
+从仓库根目录执行。先准备独立缓存副本。已有实测缓存时直接使用它，跳过复制。不要写回原始包。
 
 ```sh
 python D/baseline.py --reference D/runs/phase3/verified
 python -c "import shutil; shutil.copytree('D/runs/phase3/cache', 'D/runs/cache-c02')"
-python -B D/investigate.py D/runs/phase3/b D/runs/c02-local --active D/runs/phase3/active.json --cache D/runs/cache-c02 --mode offline --stage judge --paper-context local
-python C/compare_occurrences.py D/runs/phase3 D/runs/c02-local --cache D/runs/cache-c02
-python -B D/investigate.py D/runs/phase3/b D/runs/c02-model --active D/runs/phase3/active.json --cache D/runs/cache-c02 --mode offline --stage judge --paper-context model
-python C/compare_occurrences.py D/runs/phase3 D/runs/c02-model --control D/runs/c02-local --cache D/runs/cache-c02
 ```
 
-原包仅含逐处模型响应。最后一条会列出 29 条缺失并以非零状态退出，避免把缺缓存算成预测。要隔离提示词本身的作用，需要给允许外发的公开样本补齐新请求。在已获授权并配置密钥与预算的环境，给 model 组另选输出目录，将 `--mode offline` 替换为 `--mode hybrid --enable model vector --limits D/runs/phase3/limits.json`。仅向量和模型需要开启，论文无需重下。授权全文不得外发。比较时以 local 组作对照，保留两组的调用账本。
+要复用本次网关的缓存，需要采用同一服务地址和请求名。在 macOS 或 Linux 设置 `export DEEPSEEK_BASE_URL=https://rethinklab.net/v1`，PowerShell 使用 `$env:DEEPSEEK_BASE_URL="https://rethinklab.net/v1"`。以下命令默认离线，未命中时退出，不会把缺失响应算成预测。
 
-## 逐组结果
+```sh
+python -B C/run_paired.py D/runs/phase3 D/runs/c02-pair --cache D/runs/cache-c02 --model-id deepseek-v4-flash-0731
+python C/compare_occurrences.py D/runs/phase3 D/runs/c02-pair/model --control D/runs/c02-pair/local --cache D/runs/cache-c02
+```
 
-下表对照原逐处版与 local。29/29 处短引均能回到本处，两组用途、情感、影响和短引均无变化，3 处组合成绩的归属由单篇变为组级。没有人工金标，不能据此计算误判率。两组在 11 对上的历史响应合计各 35 个、90203 token，含其他单次关系共各 76 个、207623 token。两次回放的新增远程调用和计费 token 均为零。
+原始离线包不含本次新增回执。要自行联网重做，请确认所用服务允许接收这批公开内容，按 D 的说明设置该平台的 `DEEPSEEK_API_KEY_FILE`，使用全新输出目录并给第一条命令追加 `--enable-model`。该开关可能产生费用。脚本校验公开包和活动集指纹，只对 29 处开放模型请求，累计新增上限为 128 次模型调用、60 万 token，且受原包预算限制。两组共用缓存。仅用已有向量，不重新下载论文。不要向其他服务发送原平台密钥。
 
-| 论文 | 发生位置与本地核查 | 归属变化 | 历史 token |
-|---|---|---|---:|
-| DimeRec | 第 5 页备选，第 6 页并列来源的组件线索。第 5 页有指向第 6 页的复核提示。单用 C-02，第 6 页仍待查 | 无 | 9822 |
-| Discriminating Spectral–Spatial | HTML 三处背景，举例、结构说明和机制描述分别保留 | 无 | 5983 |
-| Text-to-SQL Empowered | 第 2 页两组并列引文，各自保留标记 | 无 | 7582 |
-| LEVER | 第 5 页基线比较，第 6 页并列背景 | 无 | 3947 |
-| ChatGPT zero-shot evaluation | 第 3 页比较，第 6 页说明训练要求 | 无 | 4218 |
-| A robust natural language text-to-SQL | 第 4 页背景，第 5 页组级批评，第 16 页多基线分数范围 | 第 16 页限定组级 | 13913 |
-| UNITE | 第 4 页两处比较，只有明确肯定的那一处为正面 | 无 | 10628 |
-| ReFSQL | 第 1、6、8 页有背景，第 4 页使用序列化格式，第 6 页另有组合表格。基线名称与书目是否一致还需复查 | 第 6 页表格限定组级 | 14509 |
-| Retrieval-augmented GPT-3.5 | 第 3 页介绍，第 8、9 页比较，第 9 页为组合得分 | 第 9 页限定组级 | 6003 |
-| MultiTEND | 第 13 页三处并列引用，同段不同标记保留 | 无 | 7576 |
-| SQLfuse | 第 2 页同窗口两个标记，分开判断 | 无 | 6022 |
+`compare_occurrences.py` 核对两侧短引所在位置、摘要标记绝对偏移、首轮提示差异和配对模型版本。每组保留 `control_costs` 与 `costs`，末行 `paired_before/paired_after` 只算多次位置引用的响应，`before/after` 含冻结单次位置。`control_calls/run_calls` 是本次执行的增量，纯回放应为零。
 
-model 组中 30 个单次关系正常复用旧响应，29 个多次位置无新响应。新增 API 成本为零，暂无新提示词效果与实付成本数据。建议暂时保留逐处标签和人工复核导航，等同模型补跑和独立裁决后，再讨论正式汇总。多处采用、多个用途、前后矛盾不通过多数票折叠。
+## 原始离线包的本地对照
+
+不使用新增模型缓存也可以核验本地归属检查。以下两条命令使用 D 默认服务设置。
+
+```sh
+python -B D/investigate.py D/runs/phase3/b D/runs/c02-local --active D/runs/phase3/active.json --cache D/runs/cache-c02 --mode offline --stage judge --paper-context local
+python C/compare_occurrences.py D/runs/phase3 D/runs/c02-local --cache D/runs/cache-c02
+```
+
+原逐处版与 local 均复用同批历史响应。29 处用途、情感、影响、短引不变，A robust 第 16 页、ReFSQL 第 6 页及 Retrieval-augmented GPT-3.5 第 9 页三处组合成绩从单篇限定为组级。两组各复用 35 个响应、90,203 历史 token，计入单次位置后为 76 个响应、207,623 历史 token。新增 API 调用为零。此处的组级修正来自本地检查，独立于上面的提示词实验。

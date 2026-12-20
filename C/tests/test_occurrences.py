@@ -88,6 +88,18 @@ class Occurrences(TestCase):
                         refs=[dict(marker_start=4, block=block, marker='[1]', pages=[4, 4])])
         self.assertEqual(packets([a, b], index)['a']['current_pages'], [4])
 
+    def test_review_index_preserves_uncertain_component_and_abstention(self):
+        alternative = decision(context('a', 'Other mechanisms include [1].'))
+        component = decision(context('b', 'Following [1,2], we apply attention.'), 'other')
+        component.update(impact='unknown', stop_reason='repeated_query', attribution=dict(scope='shared_group'))
+        unknown = decision(context('c', 'Future work may include [1].'))
+        unknown.update(usage_labels=[], impact='unknown', sentiment='unknown', stop_reason='repeated_query')
+        pair, = pair_report([alternative, component, unknown])
+        self.assertEqual(pair['review_needed'], {'b': 'component_attribution', 'c': 'repeated_query'})
+        self.assertEqual(pair['uses'], {'background': ['a'], 'other': ['b']})
+        self.assertEqual(component['impact'], 'unknown')
+        self.assertEqual(unknown['usage_labels'], [])
+
     def test_model_packet_and_exact_quote_are_separate(self):
         from module_c.inquiry import assess
         a = context('a', 'Related works include [1].')

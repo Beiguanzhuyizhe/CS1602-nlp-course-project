@@ -33,7 +33,7 @@ DimeRec 的第 5 页列举备选方法，第 6 页涉及实际组件。原调查
 
 C 的独立命令依赖 Python 标准库。真实调查还使用 B 的 BM25 关键词检索、NumPy、PyMuPDF 和 D 的模型与网络服务。作者核验尝试 ACL、AAAI、ACM、IEEE 和 CCF 等来源。目录可用性和年度覆盖不一，核对来源时间与论文发表时间后再表述。
 
-[C-02 同篇关联](docs/occurrences.md)离线覆盖 11 组 29 处，3 处组合比较限定为组级。新模型提示词的 29 处响应待补，正式统计未启用。
+[C-02 同篇关联](docs/occurrences.md)已对 11 组 29 处完成两组同版本模型实测，逐段组 37 次、摘要组 34 次，合计 219605 token。两组各 29 处均有可定位短引，影响未知由 1 处变为 2 处。逐段组 5 处、摘要组 1 处检索回退 BM25，保留模型判断。未启用正式汇总。
 
 ## 6. 交接与人工复核
 
@@ -42,4 +42,4 @@ D 读取 `evidence_review_final.json`、`cases/` 与作者核验记录生成报�
 ## 7. 未完成与验收目标
 
 - [#6 贡献归属](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/6) 需提升重要争议的双向复核，确保所有重要结论可回原文。独立集目标为情感准确率 ≥80%、用途 Macro-F1 ≥0.70、正向影响精确率 ≥85%，同时报告召回率、未知率和分母。目前没有独立准确率。
-- [#7 同篇多次引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) 需比较独立判断与同篇位置摘要。当前调度按候选分组，语义仍逐条判断。固定样本 41 组关系中，11 组包含 29 处引用，须逐案核查归属与成本，再决定如何汇总。
+- [#7 同篇多次引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) 已记录逐组差异与成本。完整混合检索需补齐缺失向量。DimeRec 组件来源和 LEVER 未来工作仍需复核，汇总口径待讨论。

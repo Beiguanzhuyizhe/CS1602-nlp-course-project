@@ -98,6 +98,17 @@ class Investigation:
                 self.indexes[k]=idx
             return self.indexes[k]
 
+    def search_index(self,k,question):
+        idx=self.index(k)
+        try:
+            return idx.search(question,3),self.modes.get(k,'hybrid' if self.vector else 'bm25')
+        except Exception as exc:
+            if str(exc)=='cache integrity failure':
+                raise
+            # A missing query vector does not invalidate the document index for later queries.
+            data=self.target_data[k] if k in self.target_data else load(self.package/self.docs[k]['index_path'])
+            return Index(data).search(question,3),'bm25:'+type(exc).__name__
+
     def single(self,ctx):
         cid=ctx['candidate_id']
         title=self.works[ctx['citing_work_id']]['title']
@@ -133,16 +144,9 @@ class Investigation:
                     continue
                 self.seen[unit].add(sig)
                 self.actions[unit]+=1
-                idx=self.index(k)
-                try:
-                    found=idx.search(question,3)
-                except Exception as exc:
-                    if str(exc)=='cache integrity failure':
-                        raise
-                    self.modes[k]='bm25:'+type(exc).__name__
-                    found=Index(self.target_data[k] if k==target else load(self.package/doc['index_path'])).search(question,3)
+                found,mode=self.search_index(k,question)
                 log.append(dict(level=level,id=sig,work=k,query=question,starts=[x['start'] for x in found],
-                                mode=self.modes.get(k,'hybrid' if self.vector else 'bm25')))
+                                mode=mode))
                 for x in found:
                     ident=(ctx['context_id'],k,x['start'])
                     content=key([k,' '.join(x['text'].casefold().split())])
