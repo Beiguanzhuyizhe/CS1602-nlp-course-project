@@ -21,7 +21,7 @@ python D/oneclick.py online-fixed --out D/runs/online60 --cache D/runs/online60_
 
 `check` 检查 Python、A/B/C 依赖、固定输入、凭据文件是否可读、GROBID 是否存活，以及 `D/runs/phase3/b/manifest.json` 是否存在。它只报告密钥文件路径是否配置，不打印密钥内容。凭据示例见 [`.env.example`](.env.example)：把 `DEEPSEEK_API_KEY_FILE` 和 `EMBEDDING_API_KEY_FILE` 设为仓库外密钥文件路径。可选 `--env-file` 只读取路径配置。
 
-失败时查看 `ERROR stage=...`。`cache_miss` 表示缓存缺失，调查会中止，不会把该条写成未知结论。缺少离线包、密钥或 GROBID 时，对应子命令会在真正调查前退出。`replay` 需要组内包；`name` 与 `online-fixed` 需要模型密钥，全新 PDF 解析还需要 GROBID。`cold` 只测固定 60 条候选的公开全文获取，不需要图书馆账号。
+失败时查看 `ERROR stage=...`。`cache_miss` 表示缓存缺失，调查会中止，不会把该条写成未知结论。缺少离线包、密钥或 GROBID 时，对应子命令会在真正调查前退出。`replay` 需要组内包；`name` 与 `online-fixed` 需要模型密钥。`name` 会先按姓名和机构匹配已有学者配置；没有匹配时必须提供 `--homepage`，不能只凭姓名猜测身份。全新 PDF 解析还需要 GROBID，服务不可达时在调查开始前退出。`resume` 会从上次运行目录恢复深度、页面修复、公开来源和学者配置。`cold` 只测固定 60 条候选的公开全文获取，不需要图书馆账号。
 
 ## 调查网站
 
@@ -31,7 +31,7 @@ python D/oneclick.py online-fixed --out D/runs/online60 --cache D/runs/online60_
 python D/serve_dashboard.py --port 8765
 ```
 
-浏览器访问 `http://127.0.0.1:8765/`。页面不引用 CDN。无离线包时使用 `D/dashboard/demo.json` 占位数据，学者、机构、代表作和 DimeRec 题名来自公开 A 交接包，判断与原句不是真实调查结论。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。未合并的 B PR #13、C PR #11/#12 结果未接入。支持深浅色、减少动画、打印和静态导出。
+浏览器访问 `http://127.0.0.1:8765/`。页面不引用 CDN。无离线包时使用 `D/dashboard/demo.json` 占位数据，学者、机构、代表作和 DimeRec 题名来自公开 A 交接包，判断与原句不是真实调查结论。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。真实报告会读取 `rationale`、回查轨迹、表格指标、作者核验和来源链接；论文对影响按各处有效语境汇总，隔离记录单独计数。首页“开始调查”会调用本地 `D/oneclick.py name`。静态导出生成可单独打开的 HTML。未合并的 B PR #13、C PR #11/#12 结果未接入。支持深浅色、减少动画、打印和静态导出。
 
 ## 联调入口
 

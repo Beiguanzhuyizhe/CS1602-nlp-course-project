@@ -12,8 +12,11 @@
   ],
   "coverage": {
     "candidate_papers": 60,
+    "fulltext_papers": 0,
     "located_papers": 0,
     "citation_occurrences": 3,
+    "valid_occurrences": 2,
+    "isolated_occurrences": 1,
     "unique_pairs": 2,
     "public_auto_pairs": 2,
     "authorized_supplement_pairs": 0,

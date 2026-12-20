@@ -10,7 +10,9 @@ from unittest.mock import patch
 from errors import credential_status, explain
 from investigate import Investigation, Limit
 from module_c.inquiry import abstain
+from oneclick import build_parser, resume_command
 from paths import REPO
+from scholar_spec import find_spec, resolve_spec
 
 
 ROOT = Path(__file__).resolve().parent
@@ -104,6 +106,56 @@ class OneclickTests(unittest.TestCase):
         self.assertNotRegex(text, r"sk-[A-Za-z0-9]{8,}")
         self.assertTrue((ROOT / "run.sh").is_file())
         self.assertTrue((ROOT / "run.ps1").is_file())
+
+    def test_name_resolves_known_scholar_without_explicit_spec(self):
+        path = find_spec("林洲汉", "Shanghai Jiao Tong University")
+        self.assertIsNotNone(path)
+        self.assertTrue(path.is_file())
+        resolved = resolve_spec("Zhouhan Lin", "Shanghai Jiao Tong University")
+        self.assertEqual(resolved.resolve(), path.resolve())
+
+    def test_unknown_scholar_needs_homepage(self):
+        with self.assertRaises(ValueError):
+            resolve_spec("另一位学者", "Example University")
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "spec.json"
+            path = resolve_spec("另一位学者", "Example University", homepage="https://example.org/person",
+                                english_name="Other Scholar", dest=dest)
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(data["homepage"], "https://example.org/person")
+            self.assertEqual(data["institution"], "Example University")
+
+    def test_name_without_keys_still_fails_before_grobid(self):
+        env = os.environ.copy()
+        env.pop("DEEPSEEK_API_KEY_FILE", None)
+        env.pop("EMBEDDING_API_KEY_FILE", None)
+        completed = subprocess.run([PYTHON, str(ROOT / "oneclick.py"), "name",
+                                    "--scholar", "另一位学者", "--institution", "Example University",
+                                    "--package", "D/runs/should_not_create_b2",
+                                    "--out", "D/runs/should_not_create_report2"],
+                                   cwd=REPO, capture_output=True, text=True, env=env)
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn("ERROR stage=credentials", completed.stderr)
+
+    def test_resume_restores_depth_repair_and_sources(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "run"
+            root.mkdir()
+            (root / "settings.json").write_text(json.dumps({"depth": 3, "flags": {"use_llm": True, "review": False}}), encoding="utf-8")
+            (root / "execution.json").write_text(json.dumps({"mode": "offline", "depth": 3, "channels": []}), encoding="utf-8")
+            (root / "selection.json").write_text(json.dumps({"spec": {"scholar_name": "林洲汉", "english_name": "Zhouhan Lin", "institution": "Shanghai Jiao Tong University"}}), encoding="utf-8")
+            (root / "public_sources.json").write_text("{}", encoding="utf-8")
+            (root / "page_verified").mkdir()
+            parser = build_parser()
+            args = parser.parse_args(["resume", "--package", "D/runs/phase3/b", "--out", str(root), "--cache", str(root / "cache")])
+            command, mode = resume_command(args)
+            joined = " ".join(command)
+            self.assertEqual(mode, "offline")
+            self.assertIn("--depth 3", joined)
+            self.assertIn("--repair-pages", joined)
+            self.assertIn("public_sources.json", joined)
+            self.assertIn("resume_spec.json", joined)
+            self.assertIn("--review false", joined)
 
 
 if __name__ == "__main__":
