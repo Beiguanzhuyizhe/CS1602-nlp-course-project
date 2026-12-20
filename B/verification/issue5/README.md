@@ -21,3 +21,30 @@ python -m unittest discover -s B/tests -v
 本次完整本地产物：原工作区 B/work/evidence_audit08。含 sections.json、review30.json、genre_review.json、occurrences.json、isolated_occurrences.json、pair_occurrence_counts.json、pair_windows.json 和 human_review.html。这些完整原文与个人核验文件不入Git。
 
 剩余：真人固定抽检30条，位置/归属至少28条正确，章节至少27条正确；逐篇核对41篇综述属性并计算TP/FP/FN。还需核对DimeRec物理5/6页、公式16/17、表格行列回看；已导出DimeRec两页及公式编号候选邻文，并复用已有表格行列解析辅助；仍需真人确认，不能声称公式/表格验收已完成。固定样本章节错误需修正规则，再用新目录重跑，保留旧记录。
+
+## 全文结构修复后的增量交付（B-01保持暂停）
+
+新增 section_structure、genre_evidence、layout_evidence。推断模块不读取人工标注、context ID答案表或作品ID答案表。使用全文标题树、罗马编号、唯一引用短语和原始XML祖先节；区分表格模型编号与结构标题，以及综述中介绍的方法与原创方法章节。
+
+- 固定59条恢复58条分类、1条unknown。对原30条已观察标注，一致数从14提高到25；原始成绩和两份原始标注均保留。此为开发后同样本一致性，不是独立测试准确率。
+- 位置与归属人工30/30；规则定位覆盖41/41个解析成功候选。二者口径分别报告。
+- 导出59次去重结构化引用，逐一校验marker及原句的canonical切片；4条固定冲突语境单列。DimeRec公式16/17未进入有效引用次数。
+- 134页邻页回查、44个表格候选网格（含表头/原始空列）、DimeRec物理5/6页与16/17公式编号邻文已生成。表格数字和公式候选本身不自动归给目标论文。
+- 41篇均整理标题、摘要/首页与组织结构证据，当前37篇研究论文候选、4篇综述候选；其中《Analysis of Text-to-SQL Benchmarks》兼有原创分析，不能只当纯综述。以非盲agent文献核查作对照，旧标题规则TP2/FP0/FN2、新规则TP4/FP0/FN0，分母41。该对照不是独立人工金标精确率，正式genre验收仍待参考集确认。
+- 35项回归通过。表格回归验证表头与数值列对应，保留检测器输出的空列，不压缩到错误列。
+
+本地增量交付目录：原工作区 B/work/b02_delivery_v2。manifest为 B_metadata_overlay，按同hash的phase3原包context_id左连接；原始quote、ID、页码范围和C用途/情感输出不改。它是附加元数据包，不可冒充完整B全文包。个人标注、全文、页面回查大文件均未提交Git。
+
+剩余5条章节分歧已附原PDF标题和定位到本地 B/work/b02_adjudication_v2/human_review_highlighted.html，需按物理章节口径裁决。例如METHOD、METHODOLOGY、EXPERIMENT下的引用，不能只因为描述了既有方法就自动把章节改为background。未擅自覆盖用户标注，issue仍不能宣称达到27/30。
+
+完整可复现命令沿用上述 audit/review/score CLI，新版本输出包含 location_coverage.json、page_layout_backlinks.json、dimerec_pages_5_6.json、isolated_baseline_contexts.json。输出目录必须全新。独立真人综述金标缺失时TP/FP/FN正式项保持null，不伪造“零漏判”。
+
++
++### 可复现增量包导出
++
++```powershell
++python -m module_b.export_metadata --audit <audit目录> --package <phase3目录>/b --out <全新元数据包目录>
++```
++
++会核验上游完整B包、原文不变、逐次引用与原句offset后，导出manifest和context_metadata.jsonl。已在本机 B/work/b02_metadata_package01 跑通。不得把此侧包当作完整全文包；C/D需持有同一hash的phase3/b并按context_id连接。输出仅是章节、类型和位置提示，不能覆盖C的用途或评价结论。
++

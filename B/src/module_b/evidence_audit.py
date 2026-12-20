@@ -7,6 +7,9 @@ from lxml import etree as ET
 import pymupdf
 from .core import read, records, write, norm, text, NS, digest,parse_tei,match_entries
 from .citation_links import conflicts
+from .section_structure import infer,xml_section
+from .genre_evidence import extract_abstract,identify
+from .layout_evidence import inspect_page,sentence
 
 
 RULES=[('intro',r'\b(introduction|overview)\b'),
@@ -80,6 +83,14 @@ def audit(bundle,out):
     ctx={c['context_id']:c for c in records(package,'contexts')}
     docs={d['document_id']:d for d in records(package,'documents')}
     works={w['work_id']:w for w in read(package/'assets/a_handoff.json')['citing_works']}
+    genre_map={}
+    for wid in sorted({d['work_id'] for d in docs.values()}):
+        doc=next(d for d in docs.values() if d['work_id']==wid)
+        abstract,basis=extract_abstract(package,doc)
+        index=read(package/doc['index_path'])
+        headings=[b.get('section') for b in index['blocks'] if b.get('section')]
+        genre_map[wid]=dict(work_id=wid,title=works[wid]['title'],document_id=doc['document_id'],
+            abstract_or_first_pages=abstract,abstract_basis=basis,**identify(works[wid]['title'],abstract,headings))
     rows=read(bundle/'verified/evidence_review_final.json')
     conflict_contexts={cid for r in rows if r['stop_reason']=='link_conflict' for cid in r['context_ids']}
     good=[r for r in rows if r['stop_reason']!='link_conflict']
@@ -89,16 +100,17 @@ def audit(bundle,out):
         heads=hierarchy((package/d['structured_path']).read_bytes(),c['quote'])
         if c['location'].get('section'):
             heads.append(('original_context',c['location']['section']))
-        result=classify(heads)
+        survey=genre_map[c['citing_work_id']]['is_survey_hint'] is True
         if d['media_type']=='application/pdf':
-            candidates=pdf_headings(package/d['file_path'],c['location']['page_start'],c['quote'],works[c['citing_work_id']]['title'])
-            # Keep inferred candidates separate: never silently count as correct.
-            result['pdf_candidates']=candidates
-            major=[h for h in candidates if re.match(r'^(?:\d{1,2}|[A-Z])\.?\s+',h[1]) and classify([h])['section_kind']!='unknown']
-            classified=classify(major or candidates)
-            if classified['section_kind']!='unknown' and (result['section_kind']=='unknown' or major):
-                result.update(classified)
-                result['reason']='pdf_heading_candidate_requires_visual_review;'+result['reason']
+            result=infer(package/d['file_path'],c['quote'],c['callout']['marker'],c['location']['page_start'],c['location']['page_end'],works[c['citing_work_id']]['title'],survey)
+        else:
+            result=xml_section(package/d['file_path'],c['quote'],survey) or classify(heads)
+        if result['section_kind']=='unknown':
+            fallback=classify(heads)
+            if fallback['section_kind']!='unknown':
+                result.update(fallback)
+                if survey and result['section_kind']=='method':result['section_kind']='background'
+                result['reason']='tei_fallback_requires_review;'+result['reason']
         results.append(dict(context_id=c['context_id'],candidate_id=c['candidate_id'],document_id=c['document_id'],
             quote=c['quote'],location=c['location'],original_section_kind=r.get('metadata',{}).get('section_kind','unknown'),
             heading_evidence=heads,**result,human_review_status='pending'))
@@ -112,15 +124,7 @@ def audit(bundle,out):
     write(out/'sections.json',results)
     write(out/'pair_windows.json',[dict(citing_work_id=k[0],target_work_id=k[1],window_count=len(v),
         section_distribution=dict(Counter(x['section_kind'] for x in v)),windows=v) for k,v in grouped.items()])
-    genres=[]
-    for wid in sorted({c['citing_work_id'] for c in ctx.values()}):
-        work=works[wid];documents=[d for d in docs.values() if d['work_id']==wid]
-        body=(package/documents[0]['canonical_text_path']).read_text(encoding='utf-8')
-        title=work['title']
-        hint=bool(re.search(r'\b(survey|review|systematic mapping)\b',title,re.I))
-        genres.append(dict(work_id=wid,title=title,genre_hint='survey' if hint else 'unknown',
-            first_body_excerpt=body[:3500],body_headings=[b.get('section') for b in read(package/documents[0]['index_path'])['blocks'] if b.get('section')][:30],
-            human_review_status='pending',is_survey_gold=None))
+    genres=list(genre_map.values())
     write(out/'genre_review.json',genres)
     a=read(package/'assets/a_handoff.json')
     targets={w['work_id']:w for w in a['representatives']}
@@ -151,12 +155,44 @@ def audit(bundle,out):
                 if conflict_contexts.intersection(row['context_ids']):
                     row['isolation_reasons'].append('fixed_baseline_link_conflict')
                 assert index['text'][start:end]==ref['marker']
-                row['section_metadata']=classify(hierarchy((package/d['structured_path']).read_bytes(),row['paragraph']))
+                row['citation_sentence']=sentence(index['text'],start,end,b['start'],b['end'])
+                if d['media_type']=='application/pdf':
+                    pages=ref['pages'] or b['pages']
+                    row['section_metadata']=infer(package/d['file_path'],row['paragraph'],row['marker'],min(pages) if pages else None,max(pages) if pages else None,works[d['work_id']]['title'],genre_map[d['work_id']]['is_survey_hint'] is True)
+                else:
+                    row['section_metadata']=xml_section(package/d['file_path'],row['paragraph'],genre_map[d['work_id']]['is_survey_hint'] is True) or classify(hierarchy((package/d['structured_path']).read_bytes(),row['paragraph']))
                 row['neighbor_sections']=[x.get('section') for x in index['blocks'] if b['start']-2500<=x['start']<=b['end']+2500 and x.get('section')]
                 if d['media_type']=='application/pdf':
                     with pymupdf.open(package/d['file_path']) as pdf:
                         row['page_backlinks']=[dict(page=p,text=pdf[p-1].get_text(),basis='PDF visual text, separate from canonical offsets') for p in ref['pages'] if 1<=p<=len(pdf)]
                 (isolated if row['isolation_reasons'] else occurrences).append(row)
+    layouts={}
+    for row in occurrences:
+        doc=docs[row['document_id']]
+        if doc['media_type']!='application/pdf':continue
+        anchor=row['section_metadata'].get('anchor') or {}
+        pages=[anchor['page']] if anchor.get('page') else row['physical_pages']
+        row['layout_refs']=[]
+        for page in pages:
+            for n in range(max(1,page-1),min(doc['page_count'],page+1)+1):
+                key=doc['document_id']+':'+str(n)
+                if key not in layouts:layouts[key]=dict(document_id=doc['document_id'],**inspect_page(str(package/doc['file_path']),n))
+                row['layout_refs'].append(key)
+    write(out/'page_layout_backlinks.json',layouts)
+    write(out/'isolated_baseline_contexts.json',[dict(context_id=cid,reason='fixed_baseline_link_conflict') for cid in sorted(conflict_contexts)])
+    dimerec=[]
+    for doc in docs.values():
+        if '3703555' in doc['work_id'] and doc['media_type']=='application/pdf':
+            dimerec.extend(dict(document_id=doc['document_id'],**inspect_page(str(package/doc['file_path']),n)) for n in (5,6))
+    write(out/'dimerec_pages_5_6.json',dimerec)
+    parsed_ids={d['document_id'] for d in docs.values() if d['parse_status']=='parsed'}
+    states=records(package,'candidate_status')
+    denominator=[r for r in states if parsed_ids.intersection(r['document_ids'])]
+    located={r['candidate_id'] for r in occurrences}
+    write(out/'location_coverage.json',dict(parsed_candidates=len(denominator),located_candidates=sum(r['candidate_id'] in located for r in denominator),
+        rate=sum(r['candidate_id'] in located for r in denominator)/len(denominator) if denominator else None,
+        occurrence_count=len(occurrences),isolated_occurrences=len(isolated),isolated_baseline_contexts=len(conflict_contexts),
+        basis='structured_callout_rules_not_human_accuracy'))
     write(out/'occurrences.json',occurrences)
     write(out/'isolated_occurrences.json',isolated)
     occurrence_pairs=defaultdict(list)
