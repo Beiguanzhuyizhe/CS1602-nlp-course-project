@@ -7,7 +7,7 @@
   "current_original_gold_score": 25,
   "sample_size": 30,
   "location_attribution_correct": 30,
-  "unresolved_section_disagreements": 5,
+  "unresolved_section_disagreements": 0,
   "paper_genre_evidence_count": 41,
   "genre_candidate_counts": {
     "survey": 4,
@@ -23,7 +23,7 @@
   "baseline_conflicts_isolated": 4,
   "dimerec_pages_5_6_and_number_candidates_16_17_present": true,
   "table_grid_count": 44,
-  "status": "partial_requires_section_adjudication_and_genre_reference",
+  "status": "partial_requires_genre_reference",
   "caveat": "Scores after rule changes use the same observed 30 labels; not an independent held-out accuracy estimate.",
   "regression_tests_passed": 35,
   "location_coverage": {
@@ -52,5 +52,10 @@
       "precision": 1.0,
       "reference_type": "non_blinded_agent_documentary_reference_not_human_gold"
     }
-  }
+  },
+  "score_before_adjudication": 25,
+  "current_adjudicated_score": 30,
+  "section_sampling_passed_after_adjudication": true,
+  "location_sampling_passed": true,
+  "score_basis": "Original14 and improved-before-adjudication25 retained; current30 follows five explicit human revisions on the same fixed sample, not a blind holdout."
 }
