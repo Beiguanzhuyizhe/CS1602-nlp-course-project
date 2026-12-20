@@ -11,6 +11,7 @@ import time
 from urllib.parse import urljoin, urlsplit
 from datetime import datetime, timezone
 import requests
+from credentials import read_key
 
 
 def digest(data):
@@ -33,11 +34,7 @@ def load(path):
 
 
 def secret(name):
-    text = Path(os.environ[name + '_API_KEY_FILE']).read_text(encoding='utf-8-sig')
-    tokens = re.findall(r'(?<![\w/])[\w-]{24,}', text, re.ASCII)
-    if len(tokens) != 1:
-        raise ValueError('Expected one API key in ' + name + '_API_KEY_FILE')
-    return tokens[0]
+    return read_key(name)
 
 
 class Limit(Exception):

@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from pathlib import Path
 
@@ -6,22 +7,24 @@ from dashboard_map import map_run, pair_impact, table_view
 
 ROOT = Path(__file__).resolve().parent
 DASH = ROOT / "dashboard"
-REPLAY = ROOT / "runs" / "replay"
+REPLAY = Path(os.environ["DASHBOARD_TEST_RUN"]) if "DASHBOARD_TEST_RUN" in os.environ else ROOT / "runs" / "replay"
 
 
 class DashboardTests(unittest.TestCase):
-    def test_demo_is_placeholder_and_public_titles(self):
+    def test_public_sample_has_grounded_citations(self):
         data = json.loads((DASH / "demo.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["data_kind"], "placeholder")
-        self.assertIn("占位", data["notice"])
+        self.assertEqual(data["data_kind"], "sample")
+        self.assertIn("公开引用案例", data["notice"])
         titles = [row["title"] for row in data["representatives"]]
         self.assertIn("A Structured Self-attentive Sentence Embedding", titles)
         self.assertIn("RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL", titles)
         dimerec = next(pair for pair in data["pairs"] if "DimeRec" in pair["citing_title"])
         self.assertEqual(len(dimerec["occurrences"]), 2)
-        self.assertEqual(data["coverage"]["unique_pairs"], 2)
+        self.assertEqual(data["coverage"]["unique_pairs"], 1)
         self.assertEqual(data["coverage"]["authorized_supplement_pairs"], 0)
-        self.assertEqual(data["coverage"]["isolated_occurrences"], 1)
+        self.assertEqual(data["coverage"]["isolated_occurrences"], 0)
+        self.assertEqual(dimerec["citing_paper"]["authors"][0], "Wuchao Li")
+        self.assertTrue(all(row["source"].endswith("2408.12153v1") for row in dimerec["occurrences"]))
 
     def test_pages_and_offline_assets(self):
         html = (DASH / "index.html").read_text(encoding="utf-8")

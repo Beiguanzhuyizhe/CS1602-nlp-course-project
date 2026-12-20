@@ -6,42 +6,54 @@
     paused: matchMedia("(prefers-reduced-motion: reduce)").matches,
     zoom: 1, ox: 0, oy: 0, drag: null, last: null, hover: null, nodes: [], edges: [],
     filters: {work:"", usage:"", mood:"", impact:"", isolated:false}, readTop: 0,
-    labelGap: 240, poll: null
+    labelGap: 240, poll: null, graphVisible: true, ripples: []
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[ch]));
+  const pages = ["home", "setup", "progress", "results", "evidence", "export"];
+  const outcomes = {confirmed:"正向影响", not_observed:"未体现", unknown:"未知"};
+  const selectedUsage = (item) => (item.usage || []).map((label) => USAGE[label] || label).join("、") || "用途未知";
+  const venue = (item) => item.authorized ? "授权补充" : "公开自动";
+  const pageLabel = (item) => item.page ?
+    "第 " + item.page + (item.page_end && item.page_end !== item.page ? "–" + item.page_end : "") + " 页" :
+    "页码未知";
   const show = (page) => {
     state.page = page;
-    ["home","progress","results","evidence"].forEach((name) => {
+    pages.forEach((name) => {
       $("page-" + name).classList.toggle("hidden", name !== page);
-      document.querySelector(`[data-page="${name}"]`).setAttribute("aria-current", name === page ? "page" : "false");
+      document.querySelector(`[data-page="${name}"]`)?.setAttribute("aria-current", name === page ? "page" : "false");
     });
+    if (!state.paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const section = $("page-" + page);
+      section.getAnimations().forEach(animation => animation.cancel());
+      section.animate([{opacity: .72, transform:"translateY(6px)"}, {opacity:1,transform:"translateY(0)"}], {duration: 210, easing:"ease-out"});
+    }
+    if (page === "setup") $("setup-scholar").textContent = [$("scholar").value, $("institution").value].filter(Boolean).join(" · ");
+    if (page === "export") updateExport();
     if (page === "results") {
       drawSoon();
       window.scrollTo(0, state.readTop);
-    }
+    } else { window.scrollTo(0, 0); }
     if (location.hash !== "#" + page) history.pushState(null, "", "#" + page);
   };
 
   function visibleOccurrences(pair) {
-    const rows = pair.occurrences || [];
-    return state.filters.isolated ? rows : rows.filter((item) => !item.isolated);
+    return (pair.occurrences || []).filter((item) =>
+      (state.filters.isolated || !item.isolated) &&
+      (!state.filters.source || venue(item) === (state.filters.source === "public" ? "公开自动" : "授权补充")) &&
+      (!state.filters.usage || (item.usage || []).includes(state.filters.usage)) &&
+      (!state.filters.mood || item.sentiment === state.filters.mood) &&
+      (!state.filters.impact || item.impact === state.filters.impact)
+    );
   }
 
   function pairs() {
-    const rows = state.data.pairs || [];
-    return rows.filter((pair) => {
-      if (state.filters.work && pair.target_id !== state.filters.work) return false;
-      const occ = visibleOccurrences(pair);
-      if (!occ.length) return false;
-      if (state.filters.usage && !occ.some((item) => (item.usage || []).includes(state.filters.usage))) return false;
-      if (state.filters.mood && !occ.some((item) => item.sentiment === state.filters.mood)) return false;
-      if (state.filters.impact && pair.impact !== state.filters.impact && !occ.some((item) => item.impact === state.filters.impact)) return false;
-      return true;
-    });
+    return (state.data.pairs || []).filter((pair) =>
+      (!state.filters.work || pair.target_id === state.filters.work) && visibleOccurrences(pair).length
+    );
   }
 
   function uniquePairs(rows) {
@@ -57,88 +69,130 @@
   function renderHome() {
     $("scholar").value = state.data.scholar.name.replace(/（.*）$/, "") || state.data.scholar.name;
     $("institution").value = state.data.scholar.institution;
+    $("browse-demo").textContent = state.data.data_kind === "sample" ? "浏览公开案例 ↗" : "查看调查报告 ↗";
   }
 
   function renderProgress() {
     const p = state.data.progress || {};
     $("progress-meta").textContent = state.data.scholar.name + " · " + state.data.scholar.institution;
     $("progress-stage").textContent = p.stage || "";
+    $("progress-title").textContent = p.status === "running" ? "正在沿着引用，寻找证据。" : p.status === "failed" ? "调查暂未完成" : "调查过程";
+    $("progress-bar").value = p.percent || 0;
     $("progress-percent").textContent = (p.percent || 0) + "%";
-    $("progress-paper").textContent = p.current_paper || "";
+    $("progress-paper").textContent = p.current_paper || (p.status === "idle" ? "选择学者并开始调查" : "");
     const statusLabel = {done:"已完成", running:"进行中", pending:"等待中"};
-    $("stages").innerHTML = (p.stages || []).map((s) => `<div class="stage"><span>${esc(s.label)}</span><span class="chip">${statusLabel[s.status] || esc(s.status)}</span></div>`).join("");
-    $("failures").innerHTML = (p.failures || []).map((f) => `<p class="fail">${esc(f.paper)}<br>${esc(f.reason)} ${f.retryable ? "<button data-retry='1'>重试</button>" : ""}</p>`).join("") || "<p>当前没有失败项。</p>";
+    $("stages").innerHTML = (p.stages || []).map((s) => `<div class="stage" data-state="${esc(s.status)}"><span>${esc(s.label)}</span><span class="chip">${statusLabel[s.status] || esc(s.status)}</span></div>`).join("");
+    $("attention").classList.toggle("hidden", !(p.failures || []).length);
+    $("failures").innerHTML = (p.failures || []).map((f) => `<p class="fail">${esc(f.paper)}<br>${esc(f.reason)} ${f.retryable ? "<button data-retry='1'>重试</button>" : ""}</p>`).join("");
   }
 
   function renderStats() {
     const c = state.data.coverage || {};
+    $("results-scholar").textContent = state.data.scholar.name;
+    $("results-meta").textContent = state.data.scholar.institution + " · " + state.data.representatives.length + " 篇代表作";
+    const current = uniquePairs(pairs());
+    const occurrences = current.flatMap(visibleOccurrences);
     const items = [
       ["候选论文", c.candidate_papers],
-      ["获得全文", c.fulltext_papers == null ? "—" : c.fulltext_papers],
       ["完成定位", c.located_papers],
-      ["引用处 / 有效 / 隔离", (c.citation_occurrences || 0) + " / " + (c.valid_occurrences == null ? "—" : c.valid_occurrences) + " / " + (c.isolated_occurrences == null ? "—" : c.isolated_occurrences)],
-      ["去重论文对", c.unique_pairs],
-      ["公开自动 / 授权补充", (c.public_auto_pairs || 0) + " / " + (c.authorized_supplement_pairs || 0)]
+      ["有效引用语境", c.valid_occurrences],
+      ["隔离记录", c.isolated_occurrences],
+      ["当前筛选 · 引用处 / 论文对", occurrences.length + " / " + current.length]
     ];
-    $("stats").innerHTML = items.map(([k,v]) => `<div class="card stat"><span class="muted">${k}</span><b>${v}</b></div>`).join("");
-    $("stats").innerHTML += `<div class="card stat"><span class="muted">公开自动身份 / 人工辅助身份</span><b>${c.public_auto_identities || 0} / ${c.human_assisted_identities || 0}</b></div>`;
-    $("funnel").textContent = "覆盖漏斗：候选 " + (c.candidate_papers || 0) + " → 全文 " + (c.fulltext_papers == null ? "未记录" : c.fulltext_papers) + " → 定位 " + (c.located_papers || 0) + " → 有效语境 " + (c.valid_occurrences == null ? "未记录" : c.valid_occurrences) + "。隔离记录单独计数，不进入有效分布。";
+    $("stats").innerHTML = items.map(([k,v]) => '<div class="stat"><span class="muted small">' + k + '</span><b>' + esc(v ?? "—") + '</b></div>').join("");
+    $("funnel").textContent = "已取得全文 " + (c.fulltext_papers ?? "—") +
+      " 篇 · 公开自动 / 授权补充论文对 " + (c.public_auto_pairs ?? 0) + " / " + (c.authorized_supplement_pairs ?? 0) +
+      " · 自动 / 人工辅助身份 " + (c.public_auto_identities ?? 0) + " / " + (c.human_assisted_identities ?? 0);
+  }
+
+  function setListMode(enabled) {
+    $("paper-list").classList.toggle("hidden", !enabled);
+    $("graph-layout").classList.toggle("hidden", enabled);
+    $("toggle-list").setAttribute("aria-pressed", String(enabled));
+    $("toggle-list").textContent = enabled ? "返回图谱 ↗" : "查看论文列表 ↗";
+    if (!enabled) drawSoon();
+  }
+
+  function openEvidence(pair, index, fromSidebar = false) {
+    state.readTop = window.scrollY;
+    state.pair = pair;
+    state.occ = index;
+    state.evidenceFromSidebar = fromSidebar;
+    renderEvidence();
+    show("evidence");
+  }
+
+  function renderList() {
+    const rows = uniquePairs(pairs());
+    $("paper-list").innerHTML = rows.length ? '<table><thead><tr><th scope="col">引用论文 × 代表作</th><th scope="col">引用处</th><th scope="col">用途</th><th scope="col">情感</th><th scope="col">影响</th><th scope="col">操作</th></tr></thead><tbody>' +
+      rows.map((pair, i) => {
+        const occ = visibleOccurrences(pair);
+        const labels = (fn) => occ.map(fn).join(" / ");
+        return '<tr><td><b>' + esc(pair.citing_title) + '</b><br><span class="muted small">→ ' + esc(pair.target_title) + '</span></td><td>' + occ.length +
+          '</td><td>' + esc(labels(selectedUsage)) + '</td><td>' + esc(labels(item => MOOD[item.sentiment] || "未知")) +
+          '</td><td>' + esc(labels(item => item.isolated ? "隔离" : outcomes[item.impact] || "未知")) +
+          '</td><td><button class="text-button" data-row="' + i + '">查看证据 ↗</button></td></tr>';
+      }).join("") + '</tbody></table>' : '<p class="muted">当前筛选下没有论文对。</p>';
   }
 
   function renderDist() {
-    const occ = pairs().flatMap((pair) => visibleOccurrences(pair));
-    const usage = {};
-    const mood = {};
-    occ.forEach((item) => {
-      (item.usage || ["other"]).forEach((u) => usage[u] = (usage[u] || 0) + 1);
+    const occ = uniquePairs(pairs()).flatMap(visibleOccurrences);
+    const valid = occ.filter(item => !item.isolated);
+    const usage = {}, mood = {};
+    valid.forEach((item) => {
+      (item.usage || []).forEach((u) => usage[u] = (usage[u] || 0) + 1);
       mood[item.sentiment] = (mood[item.sentiment] || 0) + 1;
     });
-    $("usage-dist").innerHTML = "<b>用途分布 · 按引用处</b>" + Object.entries(USAGE).map(([k,v]) => `<p>${v} ${usage[k] || 0}</p>`).join("");
-    $("mood-dist").innerHTML = "<b>情感分布 · 按引用处</b>" + Object.entries(MOOD).map(([k,v]) => `<p>${v} ${mood[k] || 0}</p>`).join("");
-    $("filter-count").textContent = "筛选后论文对 " + uniquePairs(pairs()).length + "，引用处 " + occ.length + "。默认不含隔离记录。计数来自当前页面数据，不是未合并分支的结果。";
+    const distribution = (title, labels, counts) => "<b>" + title + "</b>" +
+      Object.entries(labels).map(([key, label]) => '<div class="distribution"><span>' + label +
+        '</span><progress aria-label="' + label + '" value="' + (counts[key] || 0) + '" max="' + (valid.length || 1) +
+        '"></progress><span>' + (counts[key] || 0) + '</span></div>').join("");
+    $("usage-dist").innerHTML = distribution("用途分布 · 可多标签", USAGE, usage);
+    $("mood-dist").innerHTML = distribution("情感分布 · 按有效引用处", MOOD, mood);
+    $("filter-count").textContent = "当前筛选：" + uniquePairs(pairs()).length + " 组论文对 · " +
+      valid.length + " 处有效语境 · " + (occ.length - valid.length) + " 处隔离记录";
   }
 
   function buildGraph() {
     const rows = uniquePairs(pairs());
-    const cols = rows.length > 12 ? 3 : Math.max(1, rows.length || 1);
-    const colGap = rows.length > 12 ? 250 : 280;
-    const rowGap = 38;
-    const rowCount = Math.max(1, Math.ceil(rows.length / cols));
-    state.labelGap = colGap;
-    const header = 108;
-    const total = header + (rowCount - 1) * rowGap;
-    const top = -total / 2;
-    const gridTop = top + header;
-    const nodes = [{id:"scholar", title: state.data.scholar.name, kind:"scholar", x:0, y: top + 8}];
+    const works = state.data.representatives;
+    const nodes = [{id:"scholar", title:state.data.scholar.name, kind:"scholar", x:-385, y:0}];
     const edges = [];
-    state.data.representatives.forEach((work, i) => {
-      const x = state.data.representatives.length === 1 ? 0 : (i - (state.data.representatives.length - 1) / 2) * 260;
-      nodes.push({id: work.id, title: work.title, kind:"work", x, y: top + 54});
-      edges.push({a:"scholar", b:work.id, dash:true, kind:"authorship"});
-    });
-    rows.forEach((pair, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      nodes.push({
-        id: pair.citing_id,
-        title: pair.citing_title,
-        kind: pair.impact === "confirmed" ? "hit" : "cite",
-        x: (col - (cols - 1) / 2) * colGap,
-        y: gridTop + row * rowGap,
-        pair
+    const columns = rows.length > 14 ? 3 : rows.length > 5 ? 2 : 1;
+    const byWork = works.map(work => rows.filter(pair => pair.target_id === work.id));
+    const bandHeights = byWork.map(group => Math.max(100, Math.ceil(group.length / columns) * 54));
+    let bandTop = -bandHeights.reduce((sum, height) => sum + height, 0) / 2;
+    state.labelGap = columns === 3 ? 158 : 190;
+    works.forEach((work, index) => {
+      const height = bandHeights[index];
+      const middle = bandTop + height / 2;
+      nodes.push({id:work.id, title:work.title, kind:"work", x:-170, y:middle});
+      edges.push({a:"scholar", b:work.id, kind:"authorship"});
+      const group = byWork[index];
+      group.forEach((pair, i) => {
+        const id = "pair:" + pair.citing_id + "×" + pair.target_id;
+        const column = i % columns;
+        const row = Math.floor(i / columns);
+        const nRows = Math.ceil(group.length / columns);
+        nodes.push({id, title:pair.citing_title, kind:pair.impact === "confirmed" ? "hit" : "cite",
+          x: columns === 1 ? 225 : 10 + 175 * column,
+          y: middle + (row - (nRows - 1) / 2) * 54, pair});
+        edges.push({a:work.id, b:id, kind:"citation"});
       });
-      edges.push({a: pair.target_id, b: pair.citing_id, dash:false, kind:"citation"});
+      bandTop += height;
     });
     (state.data.authors || []).forEach((author, i) => {
-      const work = nodes.find((n) => n.id === author.work);
+      const work = nodes.find(node => node.pair?.citing_id === author.work);
       if (!work) return;
-      nodes.push({id: author.id, title: author.name, kind:"identity", x: work.x + 78, y: work.y + 8 + i * 18, author});
-      edges.push({a: author.work, b: author.id, dash:true, kind:"identity"});
+      const id = "identity:" + i;
+      nodes.push({id, title:author.name, kind:"identity", x:work.x + 64, y:work.y + 19 + i * 5, author});
+      edges.push({a:work.id, b:id, kind:"identity"});
     });
     state.nodes = nodes;
     state.edges = edges;
-    const stillVisible = state.selected && nodes.some((n) => n.id === state.selected.id);
-    if (!stillVisible) state.selected = nodes.find((n) => (n.title || "").includes("DimeRec")) || nodes.find((n) => n.kind === "cite" || n.kind === "hit") || null;
+    state.nodeIndex = new Map(nodes.map(node => [node.id, node]));
+    state.selected = nodes.find(node => node.id === state.selected?.id) ||
+      nodes.find(node => (node.title || "").includes("DimeRec")) || nodes.find(node => node.pair) || null;
     renderSidebar();
   }
 
@@ -156,44 +210,103 @@
     }
     const pair = node.pair;
     const occ = visibleOccurrences(pair);
-    box.innerHTML = `<h2>${esc(pair.citing_title)}</h2><p>对应代表作：${esc(pair.target_title)}</p><p>去重后一组关系，引用处 ${occ.length}，论文对影响 ${esc(pair.impact)}</p>` +
-      occ.map((item, i) => `<p><button data-occ="${i}">位置 ${i+1} · 第 ${item.page || "?"} 页</button> ${ (item.usage||[]).map((u)=>USAGE[u]||u).join("、") } · ${MOOD[item.sentiment]||item.sentiment}${item.isolated ? " · 已隔离" : ""}</p>`).join("") +
-      `<p><button id="open-evidence">打开证据详情</button> <button id="open-drawer">展开抽屉</button></p>`;
+    box.innerHTML = '<p class="muted small">选中的论文</p><h2>' + esc(pair.citing_title) +
+      '</h2><span class="chip">' + occ.length + ' 处语境 · 1 组引用关系</span><p class="muted small">引用代表作</p><p>' +
+      esc(pair.target_title) + '</p>' + occ.map((item, i) =>
+        '<div class="occurrence-row"><button data-occ="' + i + '">' + esc(pageLabel(item)) +
+        ' ↗</button>' + esc(selectedUsage(item) + " · " + (MOOD[item.sentiment] || "未知")) +
+        (item.isolated ? ' · 已隔离' : '') + '</div>').join("") +
+      '<p><button class="primary" id="open-evidence">核对原文证据 ↗</button> <button id="open-drawer">快速查看</button></p>';
   }
 
   function tableHtml(table) {
-    if (!table || !table.rows) return "<p class='muted'>本处没有表格摘录。</p>";
-    return `<table>${table.rows.map((row) => "<tr>" + row.map((cell) => `<td>${esc(cell)}</td>`).join("") + "</tr>").join("")}</table>`;
+    if (!table?.rows?.length) return "";
+    const [header, ...rows] = table.rows;
+    return '<div class="table-scroll"><table><caption>' + esc(table.caption || '原文表格') + '</caption><thead><tr>' + header.map(cell => '<th scope="col">' + esc(cell) + '</th>').join("") +
+      '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map(cell => '<td>' + esc(cell) + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
   }
 
-  function evidenceHtml(pair, index) {
-    const occ = visibleOccurrences(pair)[index] || pair.occurrences[index];
+  function link(url, label) {
+    return /^https?:\/\//i.test(url || "") ?
+      '<a href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(label) + '</a>' : esc(label);
+  }
+
+  function paperCitation(paper, fallback) {
+    const entry = paper || {};
+    const authors = entry.authors || [];
+    const byline = authors.length > 3 ? authors[0] + " 等" : authors.join("、");
+    const label = [byline, entry.year, entry.title || fallback].filter(Boolean).join(" · ");
+    return link(entry.url, label);
+  }
+
+  function renderReferences() {
+    const refs = new Map();
+    for (const work of state.data.representatives) refs.set(work.id, [work.paper, work.title]);
+    for (const pair of uniquePairs(pairs())) {
+      refs.set(pair.target_id, [pair.target_paper, pair.target_title]);
+      if (visibleOccurrences(pair).some(item => !item.authorized)) refs.set(pair.citing_id, [pair.citing_paper, pair.citing_title]);
+    }
+    $("references").innerHTML = [...refs.values()].map(([paper,title]) => "<li>" + paperCitation(paper,title) + "</li>").join("");
+  }
+
+  function evidenceHtml(pair, occ) {
     if (!occ) return "<p>没有可展示的证据。</p>";
-    const review = (occ.review || []).map((r) => `<p>第 ${esc(r.round)} 轮 · ${esc(r.action)} · 停止 ${esc(r.stop)}</p>`).join("") || "<p>无回查记录。</p>";
-    const source = occ.source ? `<p>来源：<a href="${esc(occ.source)}" target="_blank" rel="noreferrer">${esc(occ.source)}</a>${occ.page ? " · 第 " + esc(occ.page) + " 页" : ""}</p>` : "";
-    return `<p>${esc(pair.citing_title)} → ${esc(pair.target_title)}</p>
-      <p>章节 ${esc(occ.section || "未知")} · 页码 ${esc(occ.page || "未知")}${occ.page_end && occ.page_end !== occ.page ? "–" + esc(occ.page_end) : ""} · 段落 ${esc(occ.paragraph_id || "未记录")} · ${occ.scope === "shared_group" ? "组级评价" : "单篇"} ${occ.isolated ? "· 已隔离" : ""}</p>
-      ${source}
-      <blockquote><mark>${esc(occ.quote)}</mark></blockquote>
-      <h3>表格</h3>${tableHtml(occ.table)}
-      <h3>判断依据</h3><p>${esc(occ.rationale)}</p><p>${esc(occ.limitations || "")}</p>
-      <h3>未知原因</h3><p>${esc(occ.unknown_reason || "无")}</p>
-      <h3>回查记录</h3>${review}`;
+    const review = (occ.review || []).map(r => '<li>' + esc(r.action) + '</li>').join("");
+    const sourcePage = occ.source_page ?? occ.page;
+    const url = occ.source || "";
+    const pdfLink = /(?:\.pdf(?:$|[?#])|\/pdf\/)/i.test(url) && !url.includes("#") && Number.isInteger(sourcePage) ?
+      url + "#page=" + sourcePage : url;
+    const source = /^https?:\/\//i.test(url) ? link(pdfLink, "核对原文 ↗") : "";
+    const references = '<div class="source-citations"><p>引用论文<br>' + paperCitation(pair.citing_paper, pair.citing_title) + '</p>' +
+      '<p>被引代表作<br>' + paperCitation(pair.target_paper, pair.target_title) + '</p></div>';
+    return '<div class="evidence-content"><article class="document"><div class="row muted small"><span>' +
+      esc(venue(occ)) + '</span><span>页码 ' + esc(occ.page ?? "未知") +
+      (occ.page_end && occ.page_end !== occ.page ? '–' + esc(occ.page_end) : '') + '</span></div><h2>' +
+      esc(pair.citing_title) + '</h2><p class="muted">' + esc(occ.section || "章节未知") +
+      '</p>' +
+      (occ.quote ? '<blockquote><mark>' + esc(occ.quote) + '</mark></blockquote>' : '<p>此处没有保存原句。</p>') +
+      tableHtml(occ.table) + (source ? "<p>" + source + "</p>" : "") + references + '</article><aside><h2>判断依据</h2><span class="chip">' +
+      esc(selectedUsage(occ)) + ' · ' + esc(MOOD[occ.sentiment] || "未知") + '</span>' +
+      (occ.rationale ? '<div class="reason"><p>' + esc(occ.rationale) + '</p></div>' : '') +
+      '<div class="reason"><h3>影响 · ' + esc(outcomes[occ.impact] || "未知") + '</h3></div>' +
+      (review ? '<details class="reason"><summary>回查记录</summary><ol>' + review + '</ol></details>' : '') +
+      (occ.scope === "shared_group" || occ.isolated ?
+        '<div class="reason"><h3>证据范围</h3><p>' + (occ.isolated ? "引用归属待核" : "并列引用") + '</p></div>' : '') +
+      '</aside></div>';
+  }
+
+  function evidenceOccurrences(pair) {
+    if (!state.evidenceFromSidebar) return pair.occurrences.filter(item => state.filters.isolated || !item.isolated || pair.occurrences.every(row => row.isolated));
+    return visibleOccurrences(pair);
   }
 
   function renderEvidence() {
-    const pair = state.pair || uniquePairs(state.data.pairs).find((item) => item.citing_title.includes("DimeRec"));
-    if (!pair) { $("evidence-body").textContent = "没有可展示的证据。"; return; }
+    const pair = state.pair || uniquePairs(pairs()).find(item => item.citing_title.includes("DimeRec")) || pairs()[0];
+    if (!pair) {
+      $("occ-switch").textContent = "";
+      $("evidence-meta").textContent = "";
+      $("evidence-body").textContent = "没有可展示的证据。";
+      return;
+    }
     state.pair = pair;
-    const occ = visibleOccurrences(pair);
-    $("occ-switch").innerHTML = occ.map((item, i) => `<button data-switch="${i}">引用位置 ${i+1} · 第 ${item.page || "?"} 页</button>`).join("");
-    $("evidence-body").innerHTML = evidenceHtml(pair, state.occ);
-    $("print-evidence").innerHTML = `<h2>全部引用位置</h2>${occ.map((_, i) => evidenceHtml(pair, i)).join("<hr>")}`;
-    $("drawer-body").innerHTML = "<h2>证据抽屉</h2>" + evidenceHtml(pair, state.occ);
+    const occ = evidenceOccurrences(pair);
+    state.occ = Math.max(0, Math.min(state.occ, occ.length - 1));
+    $("evidence-meta").textContent = pair.citing_title + " → " + pair.target_title + " · " + occ.length + " 处引用";
+    $("occ-switch").innerHTML = occ.map((item, i) => '<button data-switch="' + i + '" aria-pressed="' +
+      (i === state.occ) + '"><span>' + esc(pageLabel(item)) + '</span>' + esc(selectedUsage(item)) + '</button>').join("");
+    $("evidence-body").innerHTML = evidenceHtml(pair, occ[state.occ]);
+    $("print-evidence").innerHTML = '<h2>全部引用位置</h2>' + occ.map(item => evidenceHtml(pair,item)).join("<hr>");
+    $("drawer-body").innerHTML = evidenceHtml(pair, occ[state.occ]);
+  }
+
+  function baseScale(w, h) {
+    const height = 100 + 2 * Math.max(0, ...state.nodes.map(node => Math.abs(node.y)));
+    return Math.min(w / 1030, h / height, 1.12);
   }
 
   function project(node, w, h) {
-    return {x: w/2 + state.ox + node.x * state.zoom, y: h/2 + state.oy + node.y * state.zoom};
+    const scale = baseScale(w, h) * state.zoom;
+    return {x: w * .53 + state.ox + node.x * scale, y: h/2 + state.oy + node.y * scale};
   }
 
   function fitLabel(ctx, text, maxWidth) {
@@ -205,45 +318,87 @@
   }
 
   function draw() {
+    state.frame = 0;
     const canvas = $("graph");
-    if (!canvas || $("page-results").classList.contains("hidden")) return;
+    if (!canvas.clientWidth || state.page !== "results") return;
     const ctx = canvas.getContext("2d");
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = w * 2; canvas.height = h * 2;
-    ctx.setTransform(2,0,0,2,0,0);
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    ctx.fillStyle = dark ? "#0d1b24" : "#e8eef3";
-    ctx.fillRect(0,0,w,h);
-    const colors = {scholar:"#7c3aed", work:"#0284c7", hit:"#059669", cite:"#64748b", identity:"#d97706"};
-    const label = dark ? "#f8fafc" : "#1c2430";
-    const maxWidth = Math.max(0, state.labelGap * state.zoom - 20);
-    state.edges.forEach((edge) => {
-      const a = state.nodes.find((n) => n.id === edge.a);
-      const b = state.nodes.find((n) => n.id === edge.b);
-      if (!a || !b) return;
-      const pa = project(a,w,h), pb = project(b,w,h);
-      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
-      ctx.setLineDash(edge.dash ? [5,4] : []);
-      ctx.strokeStyle = "#94a3b8"; ctx.stroke();
-    });
+    const dpi = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpi) || canvas.height !== Math.round(h * dpi)) {
+      canvas.width = Math.round(w * dpi); canvas.height = Math.round(h * dpi);
+    }
+    ctx.setTransform(dpi,0,0,dpi,0,0);
+    ctx.clearRect(0,0,w,h);
+    const theme = getComputedStyle(document.documentElement);
+    const color = name => theme.getPropertyValue(name).trim();
+    const gradient = ctx.createRadialGradient(w*.52,h*.47,10,w*.52,h*.47,w*.54);
+    gradient.addColorStop(0,color("--soft")); gradient.addColorStop(1,color("--panel"));
+    ctx.fillStyle = gradient; ctx.fillRect(0,0,w,h);
+    const now = performance.now();
+    const time = state.paused ? 0 : now / 1100;
+    state.ripples = state.paused ? [] : state.ripples.filter(ripple => now - ripple.time < 850);
+    for (const ripple of state.ripples) {
+      const progress = (now - ripple.time) / 850;
+      const radius = 10 + 105 * (1 - Math.pow(1 - progress, 2));
+      ctx.save();
+      ctx.strokeStyle = color("--accent");
+      ctx.setLineDash([1, 4]);
+      ctx.globalAlpha = .42 * Math.pow(1 - progress, 1.4);
+      ctx.beginPath();
+      ctx.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const projected = new Map(state.nodes.map((node, i) => {
+      const point = project(node,w,h);
+      if (!state.paused && node.pair && state.drag !== node) point.y += Math.sin(time + i) * 2;
+      return [node.id,point];
+    }));
+    const focus = state.hover || state.selected;
+    const active = new Set(focus ? [focus.id] : []);
+    for (const edge of state.edges) {
+      const a = projected.get(edge.a), b = projected.get(edge.b);
+      const related = focus && (edge.a === focus.id || edge.b === focus.id);
+      if (related) { active.add(edge.a); active.add(edge.b); }
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      const bend = (b.x - a.x) * .47;
+      ctx.bezierCurveTo(a.x+bend,a.y,b.x-bend,b.y,b.x,b.y);
+      ctx.setLineDash(edge.kind === "citation" ? [] : edge.kind === "identity" ? [2,3] : [6,5]);
+      ctx.strokeStyle = related ? color("--accent") : color("--line");
+      ctx.lineWidth = related ? 1.45 : 1;
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
-    state.nodes.forEach((node, i) => {
-      const p = project(node,w,h);
-      const bob = state.paused || node.kind === "scholar" ? 0 : Math.sin(Date.now()/800 + i) * 2;
-      ctx.beginPath(); ctx.arc(p.x, p.y + bob, node === state.selected ? 12 : 8, 0, Math.PI*2);
-      ctx.fillStyle = colors[node.kind] || "#fff"; ctx.fill();
-      if (maxWidth < 48) return;
-      ctx.font = "12px sans-serif"; ctx.textAlign = "center";
-      const text = fitLabel(ctx, node.title, maxWidth);
+    const many = state.nodes.length > 18;
+    const maxWidth = Math.min(185, state.labelGap * baseScale(w,h) * state.zoom - 8);
+    for (const node of state.nodes) {
+      const p = projected.get(node.id);
+      const selected = node === state.selected;
+      const major = node.kind === "scholar" || node.kind === "work";
+      const radius = selected ? 12 : major ? 9 : node.kind === "identity" ? 5 : 4;
+      if (selected) {
+        ctx.beginPath(); ctx.arc(p.x,p.y,19,0,Math.PI*2);
+        ctx.fillStyle=color("--soft"); ctx.fill(); ctx.strokeStyle=color("--line"); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,radius,0,Math.PI*2);
+      ctx.fillStyle = selected ? color("--soft") : major ? color("--panel") : color("--accent");
+      ctx.fill(); ctx.strokeStyle=color("--accent"); ctx.lineWidth=selected ? 2 : 1; ctx.stroke();
+      if (maxWidth < 44 || (many && !major && !active.has(node.id) && state.zoom < 1.35)) continue;
+      ctx.font = (selected ? "600 " : "") + "12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      const text = fitLabel(ctx,node.title,maxWidth);
       const tw = ctx.measureText(text).width;
-      ctx.fillStyle = dark ? "rgba(13,27,36,0.88)" : "rgba(255,255,255,0.9)";
-      ctx.fillRect(p.x - tw / 2 - 3, p.y + bob + 10, tw + 6, 16);
-      ctx.fillStyle = label;
-      ctx.fillText(text, p.x, p.y + bob + 22);
-    });
-    if (!state.paused) requestAnimationFrame(draw);
+      ctx.fillStyle = color("--panel");
+      ctx.fillRect(p.x - tw/2 - 4,p.y + radius + 4,tw + 8,16);
+      ctx.fillStyle = color("--ink"); ctx.fillText(text,p.x,p.y + radius + 16);
+    }
+    if (!state.paused && state.graphVisible && !document.hidden) drawSoon();
   }
-  function drawSoon() { requestAnimationFrame(draw); }
+
+  function drawSoon() {
+    if (!state.frame) state.frame = requestAnimationFrame(draw);
+  }
 
   function hit(ev) {
     const canvas = $("graph");
@@ -252,7 +407,7 @@
     return [...state.nodes].reverse().find((node) => {
       const p = project(node, canvas.clientWidth, canvas.clientHeight);
       const onNode = Math.hypot(p.x - x, p.y - y) < 16;
-      const onLabel = Math.abs(x - p.x) < Math.min(120, state.labelGap * state.zoom / 2) && y >= p.y + 8 && y <= p.y + 28;
+      const onLabel = Math.abs(x - p.x) < Math.min(94, state.labelGap * baseScale(canvas.clientWidth, canvas.clientHeight) * state.zoom / 2) && y >= p.y + 8 && y <= p.y + 32;
       return onNode || onLabel;
     });
   }
@@ -337,16 +492,17 @@
   async function loadData() {
     if (window.DASHBOARD_DATA) {
       state.data = window.DASHBOARD_DATA;
-      $("notice").textContent = state.data.notice || "已载入导出报告。";
+      $("notice").textContent = state.data.notice || "离线调查报告";
       return;
     }
     const params = new URLSearchParams(location.search);
+    let reportUnavailable = false;
     if (params.get("run") === "1") {
       try {
         const mapped = await readJson("run/dashboard.json");
         if (mapped && mapped.pairs) {
           state.data = mapped;
-          $("notice").textContent = "已载入本地运行目录。判断来自该次报告，不是占位演示。";
+          $("notice").textContent = "调查报告";
           return;
         }
         const claims = await fetch("run/claims.json").then((r) => { if (!r.ok) throw new Error("no claims"); return r.json(); });
@@ -358,18 +514,19 @@
         const people = await readJson("run/people.json") || [];
         const supplemental = await readJson("run/supplemental_identities.json") || [];
         state.data = fromRun(claims, summary, selection, titles, cases, people, supplemental);
-        $("notice").textContent = "已载入本地运行目录。判断来自该次报告，不是占位演示。";
+        $("notice").textContent = "调查报告";
         return;
       } catch (err) {
-        $("notice").textContent = "本地运行目录不可用，已回退到占位演示。";
+        reportUnavailable = true;
       }
     }
     state.data = await fetch("demo.json").then((r) => r.json());
-    $("notice").textContent = state.data.notice;
+    $("notice").textContent = reportUnavailable ? "报告暂不可用 · 正在浏览公开案例" : state.data.notice;
   }
 
   function fromRun(claims, summary, selection, titles, cases, people, supplemental) {
     const groups = new Map();
+    const reviewLabels = {search:"查阅补充文献", review:"复核引用语境", speaker_check:"核对评价对象", repair:"校准原文位置"};
     claims.forEach((claim) => {
       const key = claim.citing + "×" + claim.target;
       const caseRow = cases[claim.evidence_id] || {};
@@ -381,9 +538,10 @@
         page_end: (claim.location || {}).page_end, paragraph_id: (claim.location || {}).paragraph_id,
         usage: claim.labels || [], sentiment: claim.sentiment, impact: claim.impact, scope: claim.scope,
         quote: ((claim.quotes || [])[0] || {}).quote || "", source: claim.source || "",
+        authorized: Boolean(claim.authorized || /^(local:|file:)/i.test(claim.source || "") || (claim.source || "").includes("authorized")),
         rationale: caseRow.rationale || claim.rationale || claim.reason || "", limitations: claim.limitations || "",
         table: tableView(claim.table_rows || []), isolated,
-        review: reviewSource.map((step, i) => ({round: i+1, action: typeof step === "string" ? step : (step.query || step.action || step.mode || ""), stop: claim.stop})),
+        review: reviewSource.map(step => reviewLabels[typeof step === "string" ? step : step.action]).filter(Boolean).map(action => ({action})),
         unknown_reason: claim.impact === "unknown" ? (claim.limitations || "影响未知") : ""
       });
     });
@@ -395,7 +553,7 @@
     (supplemental || []).forEach((record) => {
       if (record.status === "corroborated") {
         const entry = record.entry || {};
-        authors.push({id: entry.author_id, name: entry.name_local, work: entry.work, kind: "identity", detail: "辅助核验 · " + (entry.title || "")});
+        authors.push({id: entry.author_id, name: entry.name_local, work: entry.work, kind: "identity", human_assisted:true, detail: "辅助核验 · " + (entry.title || "")});
       }
     });
     const valid = summary.valid == null ? claims.filter((claim) => claim.stop !== "link_conflict").length : summary.valid;
@@ -427,29 +585,42 @@
 
   function applyJob(job) {
     state.data.progress = {
+      status: job.status,
       stage: job.stage || job.status,
       percent: job.percent || 0,
       current_paper: job.current_paper || job.scholar || "",
       stages: job.stages || [],
       failures: job.failures || (job.error ? [{paper: job.scholar, reason: job.error, retryable: true}] : [])
     };
-    if (job.scholar) state.data.scholar = {name: job.scholar, institution: job.institution || state.data.scholar.institution};
     renderProgress();
+    if (job.scholar) $("progress-meta").textContent = job.scholar + " · " + (job.institution || "");
   }
 
   async function pollJob() {
-    const job = await readJson("/api/status");
-    if (!job) return;
+    if (location.protocol === "file:" || window.DASHBOARD_DATA) return;
+    let job;
+    try { job = await readJson("/api/status"); }
+    catch (_) { $("notice").textContent = "连接已断开 · 正在尝试重新连接"; return; }
+    if (!job || job.status === "idle") return;
+    if (job.status === "running" && !state.poll) state.poll = setInterval(pollJob, 1500);
     applyJob(job);
     if (job.status === "done") {
       clearInterval(state.poll);
       state.poll = null;
-      const mapped = await readJson("run/dashboard.json");
+      const mapped = await readJson("run/dashboard.json").catch(() => null);
       if (mapped) {
         state.data = mapped;
-        $("notice").textContent = "已载入本次真实调查结果。";
+        state.pair = null;
+        state.selected = null;
+        state.occ = 0;
+        state.filters = {work:"", usage:"", mood:"", impact:"", isolated:false, source:""};
+        for (const key of ["work", "usage", "mood", "impact", "source"]) $("filter-" + key).value = "";
+        $("filter-isolated").checked = false;
+        $("notice").textContent = "调查报告 · 已完成";
         renderHome(); renderProgress(); refreshResults(); renderEvidence();
         show("results");
+      } else {
+        $("notice").textContent = "调查已完成，暂时无法读取结果。请刷新页面后重试。";
       }
     }
     if (job.status === "failed") {
@@ -459,74 +630,144 @@
   }
 
   async function startInvestigation() {
+    if (!window.prepareOnlineInvestigation || !await window.prepareOnlineInvestigation()) return;
     const payload = {
       scholar: $("scholar").value.trim(),
       institution: $("institution").value.trim(),
       homepage: ($("homepage") && $("homepage").value.trim()) || ""
     };
-    show("progress");
     try {
       const response = await fetch("/api/investigate", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
       const job = await response.json();
       if (!response.ok) {
-        applyJob({status: "failed", stage: "未能启动", percent: 0, scholar: payload.scholar, institution: payload.institution, error: job.error || "调查服务不可用", failures: [{paper: payload.scholar, reason: job.error || "请通过 python D/serve_dashboard.py 打开网站。在线调查还需要密钥和 GROBID。", retryable: true}]});
+        window.showConnectionSetup(job.error || "调查服务不可用，请检查配置。");
         return;
       }
+      show("progress");
       applyJob(job);
       if (state.poll) clearInterval(state.poll);
       state.poll = setInterval(pollJob, 1500);
     } catch (err) {
-      applyJob({status: "failed", stage: "未能启动", percent: 0, error: String(err), failures: [{paper: payload.scholar, reason: "当前页面没有连上调查服务。请用 python D/serve_dashboard.py 打开。", retryable: true}]});
+      window.showConnectionSetup("连接本机调查服务失败，请检查服务后重试。");
     }
   }
 
+  function download(content, type, name) {
+    const url = URL.createObjectURL(new Blob([content], {type}));
+    const link = document.createElement("a");
+    link.href = url; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function publicReport() {
+    const source = state.data;
+    const pairs = (source.pairs || []).map(pair => ({
+      ...pair, occurrences: pair.occurrences.filter(item => !item.authorized).map(item => {
+        const {limitations, unknown_reason, quote_check, context_id, sha256, stop, section_kind, paragraph_id, ...display} = item;
+        return display;
+      })
+    })).filter(pair => pair.occurrences.length).map(pair => ({...pair, impact:pairImpact(pair.occurrences)}));
+    const occ = pairs.flatMap(pair => pair.occurrences);
+    return {...source, notice:source.data_kind === "sample" ? source.notice : "离线调查报告", pairs, authors:(source.authors || []).filter(author => !author.human_assisted),
+      progress:{stage:"离线报告", percent:100, stages:[], failures:[]},
+      coverage:{...source.coverage, unique_pairs:pairs.length, public_auto_pairs:pairs.length,
+        authorized_supplement_pairs:0, human_assisted_identities:0,
+        citation_occurrences:occ.length, valid_occurrences:occ.filter(item => !item.isolated).length,
+        isolated_occurrences:occ.filter(item => item.isolated).length}};
+  }
+
+  function updateExport() {
+    $("export-manifest").disabled = !state.data.reproduction;
+    $("export").disabled = Boolean(window.DASHBOARD_DATA);
+    $("export-message").textContent = state.data.reproduction ? "" : "此报告暂无运行清单。";
+  }
+
   async function exportStandalone() {
-    const css = await fetch("styles.css").then((r) => r.ok ? r.text() : "");
-    const script = window.DASHBOARD_DATA ? "" : await fetch("app.js").then((r) => r.ok ? r.text() : "");
-    const inlineScript = script || Array.from(document.scripts).map((node) => node.textContent).filter((text) => text.includes("DASHBOARD_DATA") || text.includes("loadData")).join("\n");
-    const data = JSON.stringify(state.data).replace(/</g, "\\u003c");
-    const endScript = "</scr" + "ipt>";
-    const body = document.body.outerHTML.replace(/<script src="app.js"><\/script>/, "<script>window.DASHBOARD_DATA=" + data + ";" + endScript + "<script>" + inlineScript + endScript);
-    const page = "<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>学者引用调查</title><style>" + css + "</style></head>" + body;
-    const blob = new Blob([page], {type:"text/html"});
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dashboard-export.html"; a.click();
+    const assets = ["styles.css", "app.js", "index.html"];
+    const [css, script, template] = await Promise.all(assets.map(url => fetch(url).then(response => {
+      if (!response.ok) throw new Error("asset unavailable");
+      return response.text();
+    })));
+    const data = JSON.stringify(publicReport()).replace(/</g,"\\u003c");
+    const doc = new DOMParser().parseFromString(template,"text/html");
+    doc.querySelectorAll("[data-open-setup],#connection-panel").forEach(node => node.remove());
+    const setup = doc.querySelector("#page-setup");
+    setup.hidden = true;
+    setup.innerHTML = '<span id="setup-scholar"></span><input id="homepage" type="hidden"><button id="start" disabled hidden>离线报告</button>';
+    const offlineNotice = "此报告可离线查阅。";
+    doc.querySelector("#notice").textContent = offlineNotice;
+    const sheet = doc.createElement("style");
+    sheet.textContent = css;
+    doc.querySelector("link[rel=stylesheet]").replaceWith(sheet);
+    doc.querySelectorAll("script").forEach(node => node.remove());
+    const inline = doc.createElement("script");
+    inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + script;
+    doc.body.append(inline);
+    download("<!doctype html>\n" + doc.documentElement.outerHTML,"text/html","dashboard-export.html");
   }
 
   function bind() {
-    document.querySelectorAll("[data-page]").forEach((btn) => btn.onclick = () => show(btn.dataset.page));
+    document.querySelectorAll("[data-page]").forEach(btn => btn.onclick = () => show(btn.dataset.page));
+    document.querySelectorAll("[data-goto]").forEach(btn => btn.onclick = () => show(btn.dataset.goto));
+    window.openConnectionPage = () => show("setup");
+    $("browse-demo").onclick = () => show("results");
     $("start").onclick = () => startInvestigation();
-    $("open-progress").onclick = () => show("progress");
     $("theme").onclick = () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      drawSoon();
     };
-    $("motion").onclick = () => {
+    function toggleMotion() {
       state.paused = !state.paused;
-      document.documentElement.setAttribute("data-motion", state.paused ? "reduce" : "full");
-      if (!state.paused) drawSoon();
-    };
-    $("pause").onclick = () => {
-      state.paused = !state.paused;
+      document.documentElement.dataset.motion = state.paused ? "reduce" : "full";
       $("pause").textContent = state.paused ? "继续" : "暂停";
-      $("pause").setAttribute("aria-pressed", state.paused ? "true" : "false");
-      if (!state.paused) drawSoon();
+      $("pause").setAttribute("aria-pressed", String(state.paused));
+      $("motion").setAttribute("aria-pressed", String(state.paused));
+      drawSoon();
+    }
+    $("motion").onclick = $("pause").onclick = toggleMotion;
+    function zoomBy(factor) {
+      state.zoom = Math.min(3, Math.max(.5, state.zoom * factor));
+      drawSoon();
+    }
+    $("zoom-in").onclick = () => zoomBy(1.22);
+    $("zoom-out").onclick = () => zoomBy(1/1.22);
+    $("reset").onclick = () => { state.zoom = 1; state.ox = 0; state.oy = 0; buildGraph(); drawSoon(); };
+    $("toggle-list").onclick = () => setListMode($("paper-list").classList.contains("hidden"));
+    $("export").onclick = () => exportStandalone().catch(() => { $("export-message").textContent = "无法读取导出模板，请重新打开本机页面再试。"; });
+    $("export-manifest").onclick = () => {
+      if (state.data.reproduction) download(JSON.stringify(state.data.reproduction,null,2),"application/json","investigation-manifest.json");
     };
-    $("reset").onclick = () => { state.zoom = 1; state.ox = 0; state.oy = 0; state.filters = {work:"", usage:"", mood:"", impact:"", isolated:false}; ["filter-work","filter-usage","filter-mood","filter-impact"].forEach((id) => $(id).value = ""); $("filter-isolated").checked = false; refreshResults(); };
-    $("export").onclick = () => exportStandalone();
-    ["filter-work","filter-usage","filter-mood","filter-impact"].forEach((id) => $(id).onchange = () => {
-      state.filters = {work: $("filter-work").value, usage: $("filter-usage").value, mood: $("filter-mood").value, impact: $("filter-impact").value, isolated: $("filter-isolated").checked};
-      refreshResults();
+    $("print-report").onclick = () => {
+      const report = publicReport();
+      $("print-report-content").innerHTML = '<h2>' + esc(report.scholar.name) + '</h2>' +
+        report.pairs.map(pair => '<h2>' + esc(pair.citing_title) + '</h2>' +
+          pair.occurrences.map(item => evidenceHtml(pair,item)).join("")).join("");
+      window.print();
+    };
+    ["work","usage","mood","impact","isolated","source"].forEach(key => {
+      const field = $("filter-" + key);
+      field.onchange = () => {
+        state.filters[key] = field.type === "checkbox" ? field.checked : field.value;
+        refreshResults();
+      };
     });
-    $("filter-isolated").onchange = () => {
-      state.filters.isolated = $("filter-isolated").checked;
-      refreshResults();
+    $("paper-list").onclick = (ev) => {
+      const target = ev.target.closest("[data-row]");
+      if (target) openEvidence(uniquePairs(pairs())[Number(target.dataset.row)],0,true);
     };
     $("sidebar").onclick = (ev) => {
-      if (ev.target.dataset.occ) { state.occ = Number(ev.target.dataset.occ); state.pair = state.selected.pair; renderEvidence(); show("evidence"); }
-      if (ev.target.id === "open-evidence") { state.pair = state.selected.pair; state.occ = 0; renderEvidence(); show("evidence"); }
-      if (ev.target.id === "open-drawer") { state.pair = state.selected.pair; renderEvidence(); $("drawer").classList.remove("hidden"); }
+      if (ev.target.dataset.occ) openEvidence(state.selected.pair,Number(ev.target.dataset.occ),true);
+      if (ev.target.id === "open-evidence") openEvidence(state.selected.pair,0,true);
+      if (ev.target.id === "open-drawer") {
+        state.pair = state.selected.pair; state.occ = 0; state.evidenceFromSidebar = true;
+        renderEvidence(); $("drawer").classList.remove("hidden");
+      }
     };
-    $("occ-switch").onclick = (ev) => { if (ev.target.dataset.switch) { state.occ = Number(ev.target.dataset.switch); renderEvidence(); } };
+    $("occ-switch").onclick = (ev) => {
+      const target = ev.target.closest("[data-switch]");
+      if (target) { state.occ = Number(target.dataset.switch); renderEvidence(); }
+    };
     $("back-graph").onclick = () => show("results");
     $("close-drawer").onclick = () => $("drawer").classList.add("hidden");
     $("failures").onclick = async (ev) => {
@@ -535,6 +776,7 @@
       try {
         const response = await fetch("/api/retry", {method: "POST"});
         const job = await response.json();
+        if (!response.ok) { window.showConnectionSetup?.(job.error || "请检查连接后重试。"); return; }
         applyJob(job);
         if (state.poll) clearInterval(state.poll);
         state.poll = setInterval(pollJob, 1500);
@@ -544,37 +786,77 @@
     };
     window.addEventListener("hashchange", () => {
       const page = (location.hash || "#home").slice(1);
-      if (["home","progress","results","evidence"].includes(page) && page !== state.page) show(page);
+      if (pages.includes(page) && page !== state.page) show(page);
     });
     const canvas = $("graph");
-    canvas.onpointerdown = (ev) => { state.drag = hit(ev) || "pan"; state.last = ev; canvas.setPointerCapture(ev.pointerId); if (state.drag !== "pan") { state.selected = state.drag; renderSidebar(); } };
+    canvas.onpointerdown = (ev) => { state.drag = hit(ev) || "pan"; state.last = ev; canvas.setPointerCapture(ev.pointerId); if (state.drag !== "pan") { state.selected = state.drag; renderSidebar(); } drawSoon(); };
     canvas.onpointermove = (ev) => {
-      state.hover = hit(ev);
+      const node = hit(ev);
+      if (node && node !== state.hover && !state.drag && !state.paused && ev.pointerType === "mouse") {
+        const now = performance.now();
+        if (!state.lastRipple || now - state.lastRipple > 120) {
+          const point = project(node,canvas.clientWidth,canvas.clientHeight);
+          state.ripples.push({...point,time:now});
+          state.lastRipple = now;
+        }
+      }
+      state.hover = node;
       canvas.title = state.hover ? state.hover.title : "";
       showTip(state.hover, ev);
-      if (!state.drag) return;
+      if (!state.drag) { drawSoon(); return; }
       const dx = ev.clientX - state.last.clientX, dy = ev.clientY - state.last.clientY;
       if (state.drag === "pan") { state.ox += dx; state.oy += dy; }
-      else { state.drag.x += dx / state.zoom; state.drag.y += dy / state.zoom; }
+      else { const scale = baseScale(canvas.clientWidth, canvas.clientHeight) * state.zoom; state.drag.x += dx / scale; state.drag.y += dy / scale; }
       state.last = ev; if (state.paused) draw();
     };
-    canvas.onpointerleave = () => { state.hover = null; showTip(null); };
-    canvas.onpointerup = () => { state.drag = null; };
-    canvas.onwheel = (ev) => { ev.preventDefault(); state.zoom = Math.min(2.4, Math.max(0.5, state.zoom * Math.exp(-ev.deltaY * 0.001))); if (state.paused) draw(); };
+    canvas.onpointerleave = () => { state.hover = null; showTip(null); drawSoon(); };
+    canvas.onpointerup = canvas.onpointercancel = () => { state.drag = null; };
+    canvas.onwheel = (ev) => { ev.preventDefault(); zoomBy(Math.exp(-ev.deltaY * 0.001)); };
+    window.addEventListener("resize", drawSoon);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) drawSoon(); });
+    const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    motionPreference.addEventListener("change", event => {
+      if (event.matches !== state.paused) toggleMotion();
+    });
+    const canvasVisibility = new IntersectionObserver(([entry]) => {
+      state.graphVisible = entry.isIntersecting;
+      if (state.graphVisible) drawSoon();
+    });
+    canvasVisibility.observe(canvas);
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal.unobserve(entry.target);
+        if (!state.paused && !motionPreference.matches) entry.target.animate(
+          [{opacity:.55,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],
+          {duration:350,easing:"cubic-bezier(.22,.61,.36,1)"}
+        );
+      }
+    }, {threshold:.15});
+    document.querySelectorAll(".home-bottom > div, .distribution-panel, .reference-list").forEach(node => reveal.observe(node));
     window.addEventListener("beforeprint", () => { document.querySelectorAll("details").forEach((d) => d.open = true); draw(); });
   }
 
   function refreshResults() {
     const select = $("filter-work");
-    if (select.options.length === 1) state.data.representatives.forEach((work) => select.add(new Option(work.title, work.id)));
-    renderStats(); renderDist(); buildGraph(); drawSoon();
+    const works = state.data.representatives;
+    const current = [...select.options].slice(1).map(option => option.value);
+    if (current.length !== works.length || works.some((work, i) => work.id !== current[i])) {
+      while (select.options.length > 1) select.remove(1);
+      works.forEach(work => select.add(new Option(work.title, work.id)));
+      select.value = state.filters.work || "";
+    }
+    renderStats(); renderDist(); renderList(); renderReferences(); buildGraph(); drawSoon();
   }
 
   loadData().then(() => {
     renderHome(); renderProgress(); refreshResults(); renderEvidence(); bind();
     $("pause").textContent = state.paused ? "继续" : "暂停";
+    $("pause").setAttribute("aria-pressed", String(state.paused));
+    $("motion").setAttribute("aria-pressed", String(state.paused));
     const initial = (location.hash || "#home").slice(1);
-    show(["home","progress","results","evidence"].includes(initial) ? initial : "home");
+    show(pages.includes(initial) ? initial : "home");
     if (state.paused) document.documentElement.setAttribute("data-motion", "reduce");
+    pollJob();
   });
 })();

@@ -4,6 +4,7 @@ import os
 import sys
 
 from paths import REPO, rel
+from credentials import read_key
 
 
 HINTS = {
@@ -20,7 +21,16 @@ HINTS = {
 
 def credential_status(name):
     env_name = name + "_API_KEY_FILE"
+    direct = os.environ.get(name + "_API_KEY", "").strip()
     raw = os.environ.get(env_name, "").strip()
+    if direct:
+        try:
+            read_key(name)
+            readable = True
+        except ValueError:
+            readable = False
+        return dict(name=name + "_API_KEY", configured=True, exists=True, readable=readable,
+                    hint="已配置会话凭据" if readable else "会话凭据格式无效。")
     if not raw:
         return dict(name=env_name, configured=False, exists=False, readable=False,
                     hint="未设置。复制 D/.env.example，把值写成仓库外密钥文件路径。")
@@ -29,11 +39,11 @@ def credential_status(name):
     readable = False
     if exists:
         try:
-            path.read_text(encoding="utf-8-sig")
+            read_key(name)
             readable = True
-        except OSError:
+        except (OSError, ValueError):
             readable = False
-    hint = "已配置路径" if exists and readable else "路径已设置，但文件不存在或不可读。"
+    hint = "已配置路径（格式已检查，在线认证需单独验证）" if exists and readable else "路径已设置，但文件不存在、不可读或密钥格式无效。"
     return dict(name=env_name, configured=True, exists=exists, readable=readable,
                 path=rel(path) if path.is_absolute() and str(path).startswith(str(REPO)) else path.name,
                 hint=hint)

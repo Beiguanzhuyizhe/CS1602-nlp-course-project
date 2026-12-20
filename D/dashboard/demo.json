@@ -1,48 +1,74 @@
 {
-  "data_kind": "placeholder",
-  "notice": "占位演示。学者、机构、代表作和 DimeRec 题名来自仓库公开 A 交接包。用途、情感、影响、原句和页码不是本次真实调查结论，也不能写成 main 已完成的 63 条回放。",
+  "data_kind": "sample",
+  "notice": "林洲汉 · 公开引用案例",
   "scholar": {
     "name": "林洲汉",
     "english_name": "Zhouhan Lin",
     "institution": "Shanghai Jiao Tong University"
   },
   "representatives": [
-    {"id": "doi:10.48550/arxiv.1703.03130", "title": "A Structured Self-attentive Sentence Embedding", "year": 2017},
-    {"id": "doi:10.48550/arxiv.2205.06983", "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL", "year": 2022}
+    {
+      "id": "doi:10.48550/arxiv.1703.03130",
+      "title": "A Structured Self-attentive Sentence Embedding",
+      "year": 2017,
+      "paper": {
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "authors": [
+          "Zhouhan Lin",
+          "Minwei Feng",
+          "Cicero Nogueira dos Santos",
+          "Mo Yu",
+          "Bing Xiang",
+          "Bowen Zhou",
+          "Yoshua Bengio"
+        ],
+        "url": "https://arxiv.org/abs/1703.03130"
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2205.06983",
+      "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+      "year": 2022,
+      "paper": {
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "authors": [
+          "Jiexing Qi",
+          "Jingyao Tang",
+          "Ziwei He",
+          "Xiangpeng Wan",
+          "Yu Cheng",
+          "Chenghu Zhou",
+          "Xinbing Wang",
+          "Quanshi Zhang",
+          "Zhouhan Lin"
+        ],
+        "url": "https://aclanthology.org/2022.emnlp-main.211/"
+      }
+    }
   ],
   "coverage": {
-    "candidate_papers": 60,
-    "fulltext_papers": 0,
-    "located_papers": 0,
-    "citation_occurrences": 3,
+    "candidate_papers": 1,
+    "fulltext_papers": 1,
+    "located_papers": 1,
+    "citation_occurrences": 2,
     "valid_occurrences": 2,
-    "isolated_occurrences": 1,
-    "unique_pairs": 2,
-    "public_auto_pairs": 2,
+    "isolated_occurrences": 0,
+    "unique_pairs": 1,
+    "public_auto_pairs": 1,
     "authorized_supplement_pairs": 0,
     "human_assisted_identities": 0,
     "public_auto_identities": 0
   },
   "progress": {
-    "stage": "全文获取",
-    "percent": 35,
-    "current_paper": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
-    "stages": [
-      {"id": "identity", "label": "学者确认", "status": "done"},
-      {"id": "select", "label": "代表作筛选", "status": "done"},
-      {"id": "fulltext", "label": "全文获取", "status": "running"},
-      {"id": "locate", "label": "引用定位", "status": "pending"},
-      {"id": "judge", "label": "语境判断", "status": "pending"},
-      {"id": "people", "label": "身份核验", "status": "pending"},
-      {"id": "report", "label": "报告导出", "status": "pending"}
-    ],
-    "failures": [
-      {"paper": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models", "reason": "占位：公开全文尚未在本环境取得。真实失败原因需离线包或在线运行。", "retryable": true}
-    ]
+    "status": "idle",
+    "stage": "待开始",
+    "percent": 0,
+    "stages": [],
+    "failures": []
   },
-  "authors": [
-    {"id": "author-demo", "name": "公开示例作者", "work": "doi:10.1145/3701551.3703555", "kind": "identity", "detail": "占位身份节点，用于区分署名与引用。非正式核验结果。"}
-  ],
+  "authors": [],
   "pairs": [
     {
       "citing_id": "doi:10.1145/3701551.3703555",
@@ -50,65 +76,74 @@
       "target_id": "doi:10.48550/arxiv.1703.03130",
       "target_title": "A Structured Self-attentive Sentence Embedding",
       "relation": "citation",
-      "impact": "unknown",
+      "impact": "confirmed",
       "occurrences": [
         {
-          "id": "DIMEREC-OCC-1",
-          "section": "占位章节",
-          "page": 5,
-          "usage": ["background"],
+          "source": "https://arxiv.org/pdf/2408.12153v1",
           "sentiment": "neutral",
+          "page": 5,
+          "id": "dimerec-1",
+          "section": "DimeRec Architecture",
+          "page_end": 5,
+          "usage": [
+            "background"
+          ],
           "impact": "not_observed",
           "scope": "single",
-          "quote": "占位原句：此处仅演示第 5 页引用位置，非正式原文。",
-          "rationale": "占位判断：第 5 页仅作背景列举。真实结论需离线包。",
-          "limitations": "未合并的 B/C 分支结果未接入。",
-          "table": null,
-          "review": [{"round": 1, "action": "占位回查", "stop": "repeated_query"}],
-          "unknown_reason": "影响未知：占位数据没有完成真实补查。"
+          "quote": "powerful dynamic routing [22] or self-attentive [18] mechanisms",
+          "rationale": "作者列举引导提取模块可选用的机制，其中包括文献 [18] 的自注意力。"
         },
         {
-          "id": "DIMEREC-OCC-2",
-          "section": "占位章节",
-          "page": 6,
-          "usage": ["method_adoption"],
+          "source": "https://arxiv.org/pdf/2408.12153v1",
           "sentiment": "neutral",
-          "impact": "unknown",
-          "scope": "single",
-          "quote": "占位原句：此处仅演示第 6 页第二处引用，非正式原文。",
-          "rationale": "占位判断：同篇第二处单独列出，关系仍按论文对计一次。",
-          "limitations": "方法与资源若同时出现，关系仍只计一次。",
-          "table": {"caption": "占位表格", "rows": [["项目", "数值"], ["示例指标", "—"]]},
-          "review": [{"round": 1, "action": "占位回查", "stop": "no_new_material"}],
-          "unknown_reason": "影响未知：等待真实原文与独立判断。"
-        }
-      ]
-    },
-    {
-      "citing_id": "conflict-demo",
-      "citing_title": "占位冲突论文",
-      "target_id": "doi:10.48550/arxiv.2205.06983",
-      "target_title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
-      "relation": "citation",
-      "impact": "unknown",
-      "occurrences": [
-        {
-          "id": "CONFLICT-OCC-1",
-          "section": "公式附近",
-          "page": 4,
-          "usage": [],
-          "sentiment": "unknown",
-          "impact": "unknown",
+          "page": 5,
+          "id": "dimerec-2",
+          "section": "Guidance Extraction Module",
+          "page_end": 6,
+          "source_page": 6,
+          "usage": [
+            "method_adoption"
+          ],
+          "impact": "confirmed",
           "scope": "shared_group",
-          "quote": "占位原句：并列引用冲突，保留隔离，不覆盖语境标签。",
-          "rationale": "组级评价只适用于原文指向的群体。",
-          "limitations": "冲突并列保留。",
-          "table": null,
-          "review": [],
-          "unknown_reason": "归属冲突，隔离后不计入有效结论。",
-          "isolated": true
+          "quote": "we apply the self-attentive mechanism to our guidance extraction module.",
+          "rationale": "作者在引导提取模块中采用了自注意力，并列引用文献 [18] 和 [2]。式 (16) 与式 (17) 给出注意力权重和加权汇总。"
         }
-      ]
+      ],
+      "citing_paper": {
+        "title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+        "authors": [
+          "Wuchao Li",
+          "Rui Huang",
+          "Haijun Zhao",
+          "Chi Liu",
+          "Kai Zheng",
+          "Qi Liu",
+          "Na Mou",
+          "Guorui Zhou",
+          "Defu Lian",
+          "Yang Song",
+          "Wentian Bao",
+          "Enyun Yu",
+          "Wenwu Ou"
+        ],
+        "year": 2024,
+        "url": "https://arxiv.org/abs/2408.12153v1"
+      },
+      "target_paper": {
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "authors": [
+          "Zhouhan Lin",
+          "Minwei Feng",
+          "Cicero Nogueira dos Santos",
+          "Mo Yu",
+          "Bing Xiang",
+          "Bowen Zhou",
+          "Yoshua Bengio"
+        ],
+        "url": "https://arxiv.org/abs/1703.03130"
+      }
     }
   ]
 }
