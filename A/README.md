@@ -31,6 +31,10 @@ python A/scripts/verify_replay.py A/runs/lin_zhouhan_final A/work/discovery01 --
 
 ## 发起新的在线发现
 
+`fix/d-online-investigation` 增加有限的在线来源恢复。自动模式在 S2 引文获取失败时，按 DOI 和题名核对 OpenAlex 的同一目标论文，再切换到它的引文列表；候选保留实际数据源及目标 ID。切换后使用同一来源的作者 ID 排除自引。显式选择 `s2` 时继续使用指定来源。
+
+OpenAlex 游标分页返回 401 且没有配置密钥时，最多切换一次为普通页码分页，适用扫描范围为前 10,000 条。每次分页继续受输入中的 `max_citing_scan`、`max_requests`、`max_seconds` 限制。分页类型写入覆盖记录，成功切换的来源错误标注 `resolved_by`。离线可重放已保存的普通分页响应。接口规则见 [OpenAlex 分页说明](https://help.openalex.org/api/paging/)。
+
 ```powershell
 python -m discovery.cli run --spec A/configs/lin_zhouhan.json --out A/work/discovery02 --cache A/cache/snapshot02 --env-file A/.env
 ```

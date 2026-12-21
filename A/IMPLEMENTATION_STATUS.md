@@ -1,5 +1,11 @@
 # A · 实现与验收状态
 
+## 2026-12-21 在线恢复修复
+
+修复分支 `fix/d-online-investigation` 新增 OpenAlex 游标 401 到普通分页的单次恢复，普通分页限制在前 10,000 条并继续受扫描量、请求数和时间预算控制。自动模式在 S2 引文列表失败时，可按目标 DOI、题名核对后转到 OpenAlex，并使用对应来源的作者 ID 处理自引。成功切换的失败记录保留 `resolved_by`，完整结果可以记为完成。
+
+`python -m unittest discover -s A/tests -v` 共 23 项通过。新增四项回归覆盖在线和离线分页、最大深度和认证错误、成功来源切换状态、跨来源引文与自引排除。真实网页新建调查复测中，S2 返回 429 后已通过 OpenAlex 普通分页取得 60 篇候选，A 以 12 次网络请求、22.47 秒完成。后续全文和模型结果由 D 继续验收。
+
 对应 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214) 的运行代码。主干接入点是[来源补全快照](runs/lin_zhouhan_sources_20261210/handoff.json)。下方将发现、补地址、实际获取和人工评测分开记录。
 
 ## 1. 已完成
