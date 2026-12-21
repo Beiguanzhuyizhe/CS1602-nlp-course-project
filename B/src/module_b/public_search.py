@@ -5,7 +5,7 @@ from difflib import SequenceMatcher
 from urllib.parse import quote,urlencode
 
 
-def extra_versions(work,fetch):
+def extra_versions(work,fetch,*,providers=None):
     def matches(work,title,authors,year):
         normalize=lambda s:re.sub('[^a-z0-9]','',s.lower())
         names={a['name'].lower().split()[-1] for a in work.get('authors',[]) if a.get('name')}
@@ -20,6 +20,8 @@ def extra_versions(work,fetch):
         sources.append(('hal_doi','https://api.archives-ouvertes.fr/search/?'+urlencode(dict(q='doiId_s:"'+doi+'"',fl='title_s,authFullName_s,producedDateY_i,doiId_s,fileMain_s,uri_s',rows=5,wt='json'))))
     sources.append(('openalex_search','https://api.openalex.org/works?'+urlencode(dict(search=title,per_page=5))))
     for provider,url in sources:
+        if providers is not None and provider not in providers:
+            continue
         item=dict(provider=provider,url=url,action='additional_public_metadata');trace.append(item)
         try:
             row,raw=fetch(url);item.update(status=row['status'],final_url=row['url'],source=row['id'])
@@ -41,5 +43,7 @@ def extra_versions(work,fetch):
                         links.setdefault(link,provider+':title_author_year');accepted+=1
             item['matched_links']=accepted
         except Exception as exc:
+            if type(exc).__name__ in ('BudgetExceeded', 'Limit') or str(exc)=='cache integrity failure':
+                raise
             item['error']=type(exc).__name__
     return links,trace

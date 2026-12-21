@@ -1,8 +1,18 @@
 # A · 确认学者、筛代表作、找后续引用
 
+## 第四阶段 · 选样与身份核验
+
+[林洲汉配置](configs/lin_zhouhan.json)固定截止日 2026-12-06，每篇代表作最多扫描 300 条、选 30 条。`candidate_strategy=influence` 先排除自引、重复和不符条件的记录，最多给一半名额分配具有学术荣誉线索的署名。优先匹配姓名及机构，较弱的姓名线索最多占 5 个名额。其余按高被引、近期和相关性补齐。未配置策略的历史输入保留原有分层抽样。
+
+[线索目录](src/discovery/honours.csv)含 458 条带出处的公开记录。线索只影响顺序。正式核验另查论文署名、稳定身份、机构、荣誉来源和时间，按人及论文去重。合著不等于个人表态，当前头衔与发表前已获头衔分列。
+
+同一 482 条记录中 472 条可选，两种策略各选 60 篇，重合 29 篇。共用两次调查可用的核验证据，核实的不同学者从 6 人增至 14 人，涉及论文从 7 篇增至 15 篇。可用 `python A/evaluation/compare_selection.py <原分层运行目录> <优先选样运行目录>` 复核同池对照。详见[冻结验收数据](verification/phase4.json)。
+
+下列固定清单用于保持第三阶段可复现。新调查请从 [D 姓名入口](../D/README.md)运行。
+
 A 从学者主页和文献数据库筛出代表作，再列出可能引用它们的论文。B 根据这张清单找全文、定位原句，C 判断作者怎样使用和评价原作，D 生成调查报告。
 
-**接入 B 请使用[补全来源后的 handoff.json](runs/lin_zhouhan_sources_20261210/handoff.json)**。文件已随 Git 提供，含 2 篇代表作、60 条候选关系、作品标识和来源，52 篇有全文地址线索。文件里没有论文全文。名称带 `final` 的目录保存的是补全前的发现记录。
+**复测第三阶段固定清单时使用[补全来源后的 handoff.json](runs/lin_zhouhan_sources_20261210/handoff.json)**。文件已随 Git 提供，含 2 篇代表作、60 条候选关系、作品标识和来源，52 篇有全文地址线索。文件里没有论文全文。名称带 `final` 的目录保存的是补全前的发现记录。
 
 [验收状态](IMPLEMENTATION_STATUS.md) · [字段与交接](docs/HANDOFF.md) · [来源补全](docs/FULLTEXT_ENRICHMENT.md) · [依赖与调研依据](docs/REFERENCES.md)
 
@@ -145,7 +155,7 @@ python -m discovery.cli run --spec A/configs/lin_zhouhan.json --out A/work/disco
 ```
 
 - `run` 可选用 [A/.env.example](.env.example) 中的 `OPENALEX_API_KEY`、`S2_API_KEY`。在本机创建 `A/.env` 或设置环境变量。没有文件也可运行，匿名接口可能限流。模型密钥由 D 单独配置。
-- `provider=auto` 在有 OpenAlex 密钥时优先用 OpenAlex，否则优先用 Semantic Scholar。切换来源会改变检索结果。`--cache` 指向新目录才是全新采集，使用旧目录会复用响应。
+- `provider=auto` 在影响力优先模式先查询 OpenAlex，必要时切至 Semantic Scholar。旧策略在未配 OpenAlex 密钥时优先后者。切换来源会改变候选池。D 姓名入口可复用通过完整性校验、配置相符的近期公开元数据，需强制重取时指定 `--fresh-discovery`。
 - 退出码 2 表明任务部分完成或失败。先看输出下的 `raw/coverage.json` 和 `raw/trace.jsonl`。成功表示达到配置目标，分页是否到底另看 `complete`。
 - [吴小宝配置](configs/wu_xiaobao.json)可用于另一位学者，尚未完成与林洲汉案例同等范围的验收。完整在线总装还需要 B 的解析服务和 D 的模型配置。
 
@@ -175,7 +185,7 @@ flowchart TD
     P -->|通过| D[保存全文并重新定位引用]
 ```
 
-所有回边共用原计数器，不重置预算。地址及附件去重，历史版本按版本号保留差异；已有全文但未找到引用时优先找历史版本。默认按 OpenAlex DOI、S2、Crossref DOI、OpenAlex 题名、Crossref 相关版本、arXiv、OpenAIRE 逐源查询，发现地址后立即校验。`providers` 可用于单源查找，原 `discover(work, fetch)` 保持兼容。
+所有回边共用原计数器，不重置预算。地址及附件去重，历史版本按版本号保留差异；已有全文但未找到引用时优先找历史版本。默认按 OpenAlex DOI、S2、Crossref DOI、OpenAlex 题名、Crossref 相关版本、arXiv、OpenAIRE 逐源查询，发现地址后立即校验。`providers` 可用于单源查找，原 `discover(work, fetch)` 保持兼容。D 正式流程还通过 B 的补充接口按需查询 S2 DOI、HAL DOI 和 OpenAlex。
 
 `trace` 记录动作、转移和失败类别；`stop_reason` 为 `verified_fulltext`、`step_limit`、`document_limit`、`time_limit`、`global_budget` 或 `sources_exhausted`。拒绝访问、临时错误、身份冲突和缓存缺失是逐步诊断，不等于最终停止原因。总装调用点为 `Investigation.recover → discovery.recovery.recover → module_b.alternates.inspect_version`。
 
@@ -183,7 +193,7 @@ flowchart TD
 
 1. 由主页、机构和作者 ID 等交叉确认身份。同名或只有相似题名时保留歧义。
 2. 从发表池选取主页可佐证、符合年份和主题范围的作品。先选范围内高被引作品，再选近期且主题不同的高被引作品。
-3. 本例每篇至多扫描 300 条后续引用。按时间、共享作者 ID 和强标识去重等规则筛选，从已取回的池中每篇选 30 条，包含高被引、近期和固定种子抽样各 10 条。记录同名作者、时间不确定和版本冲突。
+3. 历史分层方案每篇至多扫描 300 条后续引用。按时间、共享作者 ID 和强标识去重等规则筛选，从已取回的池中每篇选 30 条，包含高被引、近期和固定种子抽样各 10 条。记录同名作者、时间不确定和版本冲突。
 4. `fulltext.py` 用 DOI 和题名补地址。`versions.py` 参与公开替代版本查找。`contributions.py` 为总装提供代表作贡献与原文对照能力。贡献证据和 B 的引用语境要一起交给 C，不能仅凭相似主题推断采用。
 
 固定输入与新实验分开保存。开发输出放 `A/work/`，不得提交密钥、回放目录、个人标注或授权材料。

@@ -1,6 +1,12 @@
 # A/B/C/D 接口与兼容约定
 
-## 当前主干的实际接线
+## 第四阶段运行约定
+
+- `D/oneclick.py name` 默认启用原页核查与证据策略 v7，固定历史回放沿用原参数。`selection.json` 记录选样来源与策略。A 的 `candidate_strategy=influence` 以署名线索优先排列，正式身份以 `people.json` 为准。B 的补充来源与正文校验接入 A 有限补查，D 在 `recovery/` 记录转移和停止原因。
+- `summary.json` 中 `raw_contexts` 为去重前记录，`contexts` 包含冲突隔离，`valid` 排除隔离。展示有效语境使用 `valid_impact` 与 `valid_sentiment`。`independent_pairs` 为确认影响的论文对数。一篇中的多处引用分开判，组级评价保留范围，组件采用需具体证据，方法与资源独立取证。
+- `verified_citing_authors` 和 `verified_citing_works` 分别按人、论文统计。`awarded_before_publication` 单列发表前已获荣誉人数。`replay-run` 以完整原运行重算，`comparison.json` 保存核对结果。
+
+## 第三阶段固定包接线
 
 [总装入口](D/investigate.py)在同一 Python 环境直接调用 A/B/C。下表说明第三阶段运行时使用的文件与校验边界。原 v1 数据结构仍供独立 CLI 和旧快照使用，后文中旧版 C 判断包与 D 设计字段不作为第三阶段输出清单。
 

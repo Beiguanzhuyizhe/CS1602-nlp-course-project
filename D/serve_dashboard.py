@@ -60,30 +60,65 @@ def infer_progress(out):
     paper = ""
     percent = 5
     failures = []
+    stages[0]["status"] = "running"
+    if (out / "discovery" / "raw" / "handoff.json").is_file():
+        stages[0]["status"] = "done"
+        stages[1]["status"] = "running"
+        current = "代表作筛选"
+        percent = 15
+    if (out / "enriched" / "handoff.json").is_file():
+        stages[1]["status"] = "done"
+        stages[2]["status"] = "running"
+        current = "全文获取"
+        percent = 25
     if (out / "selection.json").is_file():
         stages[0]["status"] = "done"
         stages[1]["status"] = "done"
-        current = "代表作筛选"
-        percent = 25
+        stages[2]["status"] = "running"
+        current = "全文获取"
+        percent = 36
         spec = json.loads((out / "selection.json").read_text(encoding="utf-8")).get("spec") or {}
         paper = spec.get("scholar_name") or ""
-    if (out / "b_final_verified_path.json").is_file() or (out / "page_verified").exists():
+    if (out / "recovery").is_dir():
+        completed = len(list((out / "recovery").glob("*.json")))
+        stages[2]["status"] = "running"
+        current = "全文补查"
+        paper = f"已核查 {completed} 条待补记录"
+        percent = min(48, 36+completed)
+    if (out / "page_verified").exists():
+        stages[2]["status"] = "done"
+        stages[3]["status"] = "running"
+        current = "引用定位"
+        percent = 49
+    if (out / "b_final_verified_path.json").is_file():
         stages[2]["status"] = "done"
         stages[3]["status"] = "done"
-        current = "引用定位"
+        stages[4]["status"] = "running"
+        current = "语境判断"
         percent = 50
+        paper = "正在提取章节和引用线索"
     cases = list((out / "cases").glob("*.json")) if (out / "cases").is_dir() else []
     if cases:
         stages[4]["status"] = "running"
         current = "语境判断"
-        percent = min(85, 50 + len(cases))
-        paper = f"已处理 {len(cases)} 处引用"
+        active = out / "resume_active.json"
+        total = len(json.loads(active.read_bytes())) if active.is_file() else 0
+        percent = min(85, 50 + (35*len(cases)//total if total else len(cases)))
+        paper = f"已处理 {len(cases)} / {total} 处引用" if total else f"已处理 {len(cases)} 处引用"
+    if (out / "evidence_review_final.json").is_file():
+        stages[4]["status"] = "done"
+        stages[5]["status"] = "running"
+        current = "身份核验"
+        paper = "核对署名和获评时间"
+        percent = 88
     if (out / "people.json").is_file():
         stages[4]["status"] = "done"
         stages[5]["status"] = "done"
-        current = "身份核验"
-        percent = 90
-    if (out / "summary.json").is_file() and (out / "claims.json").is_file():
+        stages[6]["status"] = "running"
+        current = "报告导出"
+        paper = "核对引文与原文位置"
+        percent = 94
+    if all((out / name).is_file() for name in ("summary.json", "claims.json", "report.html")):
         for row in stages:
             row["status"] = "done"
         current = "报告导出"
@@ -121,7 +156,7 @@ def run_job(command, out, scholar, institution, env=None):
                     continue
             code = process.returncode
         progress = infer_progress(out)
-        if code == 0 and (Path(out) / "claims.json").is_file():
+        if code == 0 and (Path(out) / "claims.json").is_file() and not (Path(out) / "incomplete_cases.json").is_file():
             Handler.run_dir = Path(out).resolve()
             update_job(status="done", percent=100, stage="报告导出", current_paper="已完成", error="",
                        stages=progress["stages"], failures=progress["failures"])
@@ -135,6 +170,8 @@ def run_job(command, out, scholar, institution, env=None):
             "offline-pack": "缺少调查所需的离线材料。",
             "resume": "上次调查无法继续，请重新开始。",
         }.get(stage, "调查中断，请重试。若问题持续，请联系项目维护者。")
+        if (Path(out) / "incomplete_cases.json").is_file():
+            message = "部分模型或检索请求未完成。检查服务连接后重试，已完成的判断将保留。"
         update_job(status="failed", stage="调查中断", percent=progress["percent"],
                    current_paper=progress["current_paper"], error=message, stages=progress["stages"],
                    failures=[{"paper": scholar, "reason": message, "retryable": True}, *progress["failures"]])
@@ -261,6 +298,8 @@ class Handler(SimpleHTTPRequestHandler):
         command = [PYTHON, "-B", str(ROOT / "oneclick.py"), "name",
                    "--scholar", scholar, "--institution", institution,
                    "--package", str(package), "--out", str(out)]
+        if payload.get("fresh_discovery") is True:
+            command.append("--fresh-discovery")
         if homepage:
             command.extend(["--homepage", homepage])
         if payload.get("english_name"):
@@ -278,6 +317,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             # Retain only non-secret fields for retries.
             Handler.last_request = dict(scholar=scholar, institution=institution, homepage=homepage,
+                                        fresh_discovery=payload.get("fresh_discovery") is True,
                                         english_name=str(payload.get("english_name") or ""))
             Handler.last_out, Handler.last_package = out, package
             JOB.update(status="running", stage="排队", percent=1, scholar=scholar, institution=institution,

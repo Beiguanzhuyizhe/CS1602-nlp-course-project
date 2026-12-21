@@ -70,6 +70,8 @@
           <button data-verify="EMBEDDING">验证 Embedding 连接</button>
           <p id="embedding-status" role="status" aria-live="polite">尚未检查</p>
         </div>
+          <label class="muted small"><input id="fresh-discovery" type="checkbox"> 重新检索候选清单</label>
+          <p class="muted small">同一调查条件下可复用 24 小时内的公开文献数据。勾选后重新联网获取清单。</p>
           <p id="connection-summary" role="status" aria-live="polite">正在检查本机运行准备。</p>
           <div class="row"><button class="text-button" data-goto="results">查看调查结果 ↗</button><button class="primary" id="start" disabled>开始在线调查 ↗</button></div>
         </div>
@@ -106,6 +108,7 @@
       </div>
       <div class="stats" id="stats"></div>
       <p class="muted" id="funnel"></p>
+      <p id="origin" class="muted small"></p>
       <div class="filters">
         <select id="filter-work" aria-label="代表作"><option value="">全部代表作</option></select>
         <select id="filter-usage" aria-label="用途">
@@ -115,12 +118,14 @@
           <option value="method_adoption">方法采用</option>
           <option value="method_extension">方法扩展</option>
           <option value="resource_reuse">资源复用</option>
+          <option value="other">其他</option>
         </select>
         <select id="filter-mood" aria-label="情感">
           <option value="">全部情感</option>
           <option value="neutral">中性</option>
           <option value="positive">正面</option>
           <option value="negative">负面</option>
+          <option value="mixed">混合</option>
           <option value="unknown">未知</option>
         </select>
         <select id="filter-impact" aria-label="影响">
@@ -128,6 +133,11 @@
           <option value="confirmed">正向影响</option>
           <option value="not_observed">未体现</option>
           <option value="unknown">未知</option>
+        </select>
+        <select id="filter-identity" aria-label="引用作者">
+          <option value="">全部署名</option>
+          <option value="verified">已核实头衔</option>
+          <option value="before_publication">发文前已获评</option>
         </select>
         <label class="muted"><input id="filter-isolated" type="checkbox"> 显示隔离记录</label>
         <select id="filter-source" aria-label="证据来源"><option value="">全部来源</option><option value="public">公开自动</option><option value="authorized">授权补充</option></select>

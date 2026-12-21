@@ -107,7 +107,10 @@ h1{font-size:40px;letter-spacing:-1px}header{color:#087368;letter-spacing:3px}se
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:11px;border-bottom:1px solid #e8edf3}th{color:#53718a}progress{accent-color:#079687;width:85px}summary{cursor:pointer;font-weight:600}a{color:teal}tr:hover{background:#edf8f6}</style>
 <header>CS1602　 /　 PAIRED EXPERIMENTS</header><h1>引用判断 · 消融实验</h1>''']
     html.append(f"<p>固定 {len(rows)} 段，隔离 {len(rows)-n} 处引用冲突。下表使用同一批 {n} 段。模型判断数量与原文定位成功率均不能代表语义准确率。</p>")
-    html.append('<section>配置从 E1 起逐项增加能力。E0 规则 · E1 单段模型 · E2 机械校验 · E3 贡献匹配 · E4 BM25 · E5 混合检索 · E6 二次复核。<br>旧标注仅作开发集，按未变的语境 ID 比较情感。未做双人裁决的指标留空。原文定位列统计已判情感且有可定位引文的段数。</section>')
+    if any(j['flags'].get('evidence_policy') for j in manifest['jobs'].values()):
+        html.append('<section>本轮使用正文结构、同篇引用、双向混合检索及按需复核。旧标注仅作开发集对照。模型回执和新增调用分别列出。</section>')
+    else:
+        html.append('<section>配置从 E1 起逐项增加能力。E0 规则 · E1 单段模型 · E2 机械校验 · E3 贡献匹配 · E4 BM25 · E5 混合检索 · E6 二次复核。<br>旧标注仅作开发集，按未变的语境 ID 比较情感。未做双人裁决的指标留空。原文定位列统计已判情感且有可定位引文的段数。</section>')
     for title,data,cols in [
         ('判断变化',table[:7],dict(group='组别',intent='用途',positive='正面',neutral='中性',negative='负面',mixed='混合',unknown='未知',confirmed='正向影响',uncertain='影响未知',anchored='原文定位',dev_match='开发集一致',dev_n='样本')),
         ('回查深度',depths,dict(depth='上限',rounds='总轮数',mean='全体均值',trigger_mean='触发均值',median='中位',maximum='最大',actions='检索动作',confirmed='正向影响',uncertain='影响未知',unique_model_tokens='模型 Token')),

@@ -11,6 +11,7 @@ import shutil
 
 REPO=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(REPO/x/'src') for x in 'ABC']
+from paths import portable_path
 from services import Services,save,load,key,digest,Limit
 from discovery.contributions import profile,rank
 from discovery.versions import attachments
@@ -21,6 +22,27 @@ from module_b.core import load_a,records
 from module_b.retrieval import Index,pdf_index,genre,section_kind,page_evidence
 from module_c.inquiry import assess,abstain
 from module_c.scholar import audit,directories,byline,first_page
+
+
+FINAL_STOPS = frozenset(('resolved', 'link_conflict', 'depth_limit', 'repeated_query', 'no_new_material'))
+
+
+def needs_retry(row):
+    return (row['stop_reason'] not in FINAL_STOPS
+            or 'technical_failure' in (row.get('dimension_status') or {}).values()
+            or any(step.get('action') == 'review_error' for step in row.get('trace', [])))
+
+
+def require_completed_cases(root, rows):
+    issues = [{'context_ids':row['context_ids'], 'stop':row['stop_reason'],
+               'technical': [s.get('reason') for s in row.get('trace', []) if s.get('action','').endswith('_error')]}
+              for row in rows if needs_retry(row)]
+    path = root / 'incomplete_cases.json'
+    if issues:
+        save(path, issues)
+        raise RuntimeError('Incomplete model or retrieval step. Resume from the case checkpoint.')
+    if path.is_file():
+        path.unlink()
 
 
 FLAGS=('use_llm','validation','contribution_matching','retrieval','embedding','review')
@@ -92,7 +114,8 @@ class Investigation:
                 try:
                     idx=Index(data,self.s.embed if self.vector else None)
                 except Exception as exc:
-                    if str(exc)=='cache integrity failure':
+                    if (getattr(self,'flags',{}).get('policy_version',0)>=5 or str(exc)=='cache integrity failure'
+                            or (getattr(self,'flags',{}).get('evidence_policy') and isinstance(exc,LookupError))):
                         raise
                     self.modes[k]='bm25:'+type(exc).__name__
                     idx=Index(data)
@@ -104,7 +127,8 @@ class Investigation:
         try:
             return idx.search(question,3),self.modes.get(k,'hybrid' if self.vector else 'bm25')
         except Exception as exc:
-            if str(exc)=='cache integrity failure':
+            if (getattr(self,'flags',{}).get('policy_version',0)>=5 or str(exc)=='cache integrity failure'
+                    or (getattr(self,'flags',{}).get('evidence_policy') and isinstance(exc,LookupError))):
                 raise
             # A missing query vector does not invalidate the document index for later queries.
             data=self.target_data[k] if k in self.target_data else load(self.package/self.docs[k]['index_path'])
@@ -119,10 +143,20 @@ class Investigation:
         path=self.root/'cases'/(ctx['context_id']+'.json')
         if getattr(self,'resume',False) and path.exists():
             prior=load(path)
-            if prior['stop_reason'] in ('resolved','rules','link_conflict','repeated_query','depth_limit','no_new_material'):
+            if self.flags.get('evidence_policy') and (
+                    prior.get('context_ids')!=[ctx['context_id']] or prior.get('candidate_id')!=cid
+                    or prior.get('document_ids')!=[ctx['document_id']]
+                    or prior.get('input_sha256')!=key(ctx)):
+                raise ValueError('Incompatible case checkpoint')
+            if (prior['stop_reason'] in FINAL_STOPS or prior['stop_reason']=='rules') and (
+                    not self.flags.get('evidence_policy') or not needs_retry(prior)):
                 return prior
         meta=dict(section=ctx['location']['section'],section_kind=section_kind(ctx['location']['section']),
                   genre=genre(title),citing_title=title)
+        if self.flags.get('structure'):
+            meta.update(self.reading_hints.get(ctx['context_id'],{}))
+        if self.flags.get('evidence_policy'):
+            meta['evidence_policy']=True
         if 'formula is' in ctx['quote'].lower() and doc['media_type']=='application/pdf':
             meta['pdf']=page_evidence(self.package/doc['file_path'],ctx['location']['page_start'],'The formula is')
         if doc['media_type']=='application/pdf':
@@ -164,12 +198,18 @@ class Investigation:
                 pages={n:pdf[n-1].get_text() for n in range(loc['page_start'],loc['page_end']+1)
                        if 1<=n<=len(pdf)}
             return pages,self.target_data[target]['text']
+        def table_support(phrase):
+            from module_b.table_support import lookup
+            if doc['media_type']=='application/pdf':
+                return lookup(self.package/doc['file_path'],ctx,profile['title'],phrase)
         focused=self.flags.get('focused_review',False)
         try:
             result=assess(ctx,profile,meta,self.s.ask,search,self.depth if self.flags['retrieval'] else 0,
                           use_llm=self.flags['use_llm'],validation=self.flags['validation'],
                           matching=self.flags['contribution_matching'],review=self.flags['review'],
-                          focused=focused,sources=sources)
+                          focused=focused,sources=sources,shared_review=self.flags.get('policy_version',0)>=6,
+                          check_subject=self.flags.get('policy_version',0)>=7,
+                          table_support=table_support if self.flags.get('policy_version',0)>=5 else None)
         except Limit as e:
             result=dict(abstain('调查工具未完成'),stop_reason='budget')
         except LookupError:
@@ -185,6 +225,8 @@ class Investigation:
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
                       target_work_id=target,citing_work_id=ctx['citing_work_id'],evidence_id='E_'+key(ctx['context_id'])[:16],
                       metadata=meta,actions=log)
+        if self.flags.get('evidence_policy'):
+            result['input_sha256']=key(ctx)
         if packet:
             from module_c.occurrences import annotate
             annotate(result,packet,profile.get('aliases',[]))
@@ -194,6 +236,9 @@ class Investigation:
 
     def judge(self,contexts):
         from module_c.occurrences import packets, pair_report
+        if self.flags.get('structure'):
+            from module_b.reading import hints
+            self.reading_hints=hints(self.package,self.docs,self.works,contexts)
         experiment=self.flags.get('paper_context')
         self.packets=packets(contexts,lambda k: load(self.package/self.docs[k]['index_path'])) if experiment else {}
         jobs=defaultdict(list)
@@ -207,10 +252,12 @@ class Investigation:
             save(self.root/'paper_experiment.json',dict(mode=experiment,run_calls=self.s.run_calls,
                  model=os.getenv('DEEPSEEK_MODEL','deepseek-v4-flash'),pairs=pair_report(results)))
         save(self.root/'evidence_review_final.json',results)
-        save(self.root/'b_final_verified_path.json',dict(path=os.path.relpath(self.package,REPO).replace('\\','/')))
+        save(self.root/'b_final_verified_path.json',dict(path=portable_path(self.package,REPO)))
         return results
 
     def recover(self):
+        from module_b.public_search import extra_versions
+        extra = dict.fromkeys(('s2_doi','hal_doi','openalex_search'), extra_versions)
         def retry(x):
             out=self.root/'recovery'/(x['candidate_id']+'.json')
             if self.pdf_dir:
@@ -240,7 +287,7 @@ class Investigation:
             work=self.works[x['citing_work_id']]
             t=recover_fulltext(work,self.s.fetch,
                 lambda raw,source:inspect_version(work,raw,source,attachments),
-                excluded=excluded,hints=hints,initial_failure=x['status'])
+                excluded=excluded,hints=hints,initial_failure=x['status'],extra_sources=extra)
             save(out,t)
             return t['status']
         with ThreadPoolExecutor(1 if self.pdf_dir else 4) as pool:
@@ -250,18 +297,85 @@ class Investigation:
     def identities(self,results,required):
         lists=directories(self.s.fetch)
         save(self.root/'lists.json',lists)
+        spec_path=self.root/'selection.json'
+        spec=load(spec_path)['spec'] if spec_path.exists() else {}
         priority={e['citing_work_id'] for e in results if e['impact']=='confirmed'}
         def check(doc):
             w=self.works[doc['work_id']]
             page=first_page(doc,self.package)
-            if w['work_id'] in priority or any(a.get('author_id') in required or byline(a['name'],page) for a in w['authors']):
-                return audit(w,doc,page,lists,self.s.fetch,required,count=None if w['work_id'] in priority else 3)
-            return []
+            live=[]
+            full_audit = spec.get('candidate_strategy') == 'influence'
+            if full_audit or w['work_id'] in priority or any(a.get('author_id') in required or byline(a['name'],page) for a in w['authors']):
+                live=audit(w,doc,page,lists,self.s.fetch,required,
+                           count=None if full_audit or w['work_id'] in priority else 3)
+            if full_audit:
+                from discovery.honor_check import check_catalog, date_bylines, merge_checks
+                local=check_catalog(w,doc,page,spec['as_of'])
+                return merge_checks(date_bylines(live,spec['as_of']),local)
+            return live
         with ThreadPoolExecutor(3) as pool:
             people=sum(pool.map(check,self.docs.values()),[])
         people=list({(p['work'],p['id'] or p['name']):p for p in sorted(people,key=lambda p:p['status']=='verified')}.values())
+        if spec.get('candidate_strategy')=='influence':
+            from discovery.honor_check import person_key
+            for person in people:
+                person['identity_key']=person_key(person)
         save(self.root/'people.json',people)
         return people
+
+
+def snapshot(package, root):
+    # Resume from the same B outputs only, including the same set of active occurrences.
+    inputs={'package':package/'manifest.json', 'handoff':package/'assets/a_handoff.json',
+            'active':root/'resume_active.json', 'documents':package/'raw/documents.jsonl',
+            'contexts':package/'raw/contexts.jsonl', 'status':package/'raw/candidate_status.jsonl'}
+    return {k:digest(path.read_bytes()) for k,path in inputs.items()}
+
+
+def save_checkpoint(package, root, contexts, evidence_policy):
+    save(root/'resume_active.json',[dict(context_ids=[c['context_id']]) for c in contexts])
+    if evidence_policy:
+        save(root/'verified_input.json',snapshot(package,root))
+    # Write the pointer last. Its existence signals a complete checkpoint.
+    save(root/'b_final_verified_path.json',dict(path=portable_path(package,REPO)))
+
+
+def repair_destination(root):
+    # Incomplete page packages remain available for diagnosis; never write over them.
+    for i in range(1,101):
+        dst = root/("page_verified" if i == 1 else f"page_verified-{i}")
+        if not dst.exists():
+            return dst
+    raise ValueError('Too many interrupted page repairs')
+
+
+def restore_page_checkpoint(package, root):
+    # An older run may have finished B but stopped before its first model response.
+    from module_b.validation import validate
+    from module_b.reading import unique_occurrences
+    fixed = root/'page_verified'
+    if not (fixed/'manifest.json').is_file() or not (fixed/'verification/page_links.json').is_file():
+        augmented = root/'augmented_b'
+        if not (augmented/'manifest.json').is_file():
+            return False
+        # Repair of an already validated supplement must not re-download its documents.
+        errors = validate(package/'assets/a_handoff.json',augmented)
+        if errors:
+            raise ValueError('Cannot resume invalid supplemented documents: '+errors[0])
+        from module_b.page_links import repair
+        fixed = repair_destination(root)
+        repair(augmented,fixed)
+    errors = validate(package/'assets/a_handoff.json', fixed)
+    if errors:
+        raise ValueError('Cannot resume from an invalid page package: ' + errors[0])
+    docs = {d['document_id']:d for d in records(fixed,'documents')}
+    contexts, duplicates = unique_occurrences(fixed, docs, select(fixed))
+    aliases = root/'duplicate_occurrences.json'
+    if aliases.exists() and load(aliases) != duplicates:
+        raise ValueError('Duplicate occurrence records changed')
+    save(aliases, duplicates)
+    save_checkpoint(fixed, root, contexts, True)
+    return True
 
 
 def app_key(args):
@@ -279,11 +393,16 @@ def main():
     ap.add_argument('--institution')
     ap.add_argument('--resume',action='store_true')
     ap.add_argument('--discovery-cache',type=Path)
+    ap.add_argument('--fresh-discovery',action='store_true',help='Skip recent public metadata from other investigations')
     ap.add_argument('--b-config',type=Path,default=REPO/'B/configs/recovery.json')
     ap.add_argument('--corroboration',type=Path,help='Supplemental reviewed identity sources, saved separately')
     ap.add_argument('--public-sources',type=Path,help='Reviewed public URLs, keyed by the citing work ID')
     ap.add_argument('--pdf-dir',type=Path,help='Authorized PDF files named by candidate ID, local use only')
     ap.add_argument('--paper-context',choices=['local','model'],help='Experiment on related occurrences, judge only')
+    ap.add_argument('--evidence-policy',action='store_true',
+                    help='Apply B structure and C attribution, including other citations and a single disputed review.')
+    ap.add_argument('--policy-version',type=int,choices=(4,5,6,7),
+                    help='4 replays older evidence reviews. 5 checks table citations. 6 checks shared sources. 7 checks evaluation subjects and adoption together.')
     ap.add_argument('--requested',type=Path,help='JSON array of author identifiers')
     ap.add_argument('--active',type=Path)
     ap.add_argument('--mode',choices=['online','hybrid','offline'],default='offline')
@@ -304,6 +423,13 @@ def main():
                 for urls in public_sources.values())):
         ap.error('Invalid public source list')
     flags={f:getattr(args,f) for f in FLAGS}
+    if args.evidence_policy:
+        if args.policy_version is None and args.resume and (args.root/'settings.json').is_file():
+            args.policy_version=load(args.root/'settings.json')['flags'].get('policy_version')
+        if args.paper_context or not all(flags[k] for k in ('use_llm','validation','contribution_matching','review')):
+            ap.error('--evidence-policy requires model, validation, profiles, review and no experimental context mode')
+        flags.update(evidence_policy=True,structure=True,paper_context='model',policy_version=args.policy_version or 7)
+        args.focused_review=True
     if args.focused_review:
         if not all(flags[k] for k in ('use_llm','validation','contribution_matching')):
             ap.error('--focused-review requires model, validation and profiles')
@@ -346,13 +472,22 @@ def main():
         if (root/'settings.json').exists() and (not args.resume or load(root/'settings.json')['id']!=signature):
             ap.error('Choose a fresh root or resume the same experiment')
         save(root/'settings.json',dict(id=signature,flags=flags,depth=args.depth))
-    s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
+    limits=dict(model=320,vector=450,identity=240,tokens=4000000) if args.evidence_policy else {}
+    if args.limits:
+        limits.update(load(args.limits))
+    s=Services(args.cache or root/'cache',channels,limits)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     if args.public_sources:
         app.hints={wid:urls for wid,urls in public_sources.items() if wid in app.works}
         save(root/'public_sources.json',public_sources)
+    if (args.resume and args.stage=='all' and args.evidence_policy and args.repair_pages
+            and args.active is None and not (root/'b_final_verified_path.json').exists()):
+        restore_page_checkpoint(args.package, root)
     if args.resume and args.stage=='all' and (root/'b_final_verified_path.json').exists():
         args.package=REPO/load(root/'b_final_verified_path.json')['path']
+        verified=root/'verified_input.json'
+        if flags.get('evidence_policy') and verified.exists() and load(verified)!=snapshot(args.package,root):
+            ap.error('Verified input changed since the previous run')
         app=Investigation(args.package,root,s,not args.bm25,args.depth)
         args.active=root/'resume_active.json'
     if args.stage in ('recover','all') and not (args.resume and (root/'b_final_verified_path.json').exists()):
@@ -367,7 +502,7 @@ def main():
             contexts.extend(extra)
             if args.repair_pages:
                 from module_b.page_links import repair
-                fixed=root/'page_verified'
+                fixed=repair_destination(root)
                 changes=repair(package,fixed)
                 obsolete={i for change in changes for i in change['old']}
                 new={i for change in changes for i in change['new']}
@@ -376,10 +511,17 @@ def main():
                 package=fixed
             if package!=args.package:
                 app=Investigation(package,root,s,not args.bm25,args.depth)
+        if args.evidence_policy:
+            from module_b.reading import unique_occurrences
+            contexts,duplicates=unique_occurrences(app.package,app.docs,contexts)
+            if duplicates or not (root/'duplicate_occurrences.json').exists():
+                save(root/'duplicate_occurrences.json',duplicates)
         app.flags=flags
         app.resume=args.resume
         if args.paper_context or not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
             save(root/'experimental.json',flags)
+        # A completed page repair is a durable boundary even if profile extraction fails.
+        save_checkpoint(app.package, root, contexts, args.evidence_policy)
         if flags['use_llm'] and flags['contribution_matching']:
             app.init()
         else:
@@ -391,13 +533,18 @@ def main():
         if args.spec and flags['use_llm'] and flags['contribution_matching']:
             from entry import independent_pool
             save(root/'independent_pool.json',independent_pool(root/'discovery/raw',app.profiles))
-        save(root/'resume_active.json',[dict(context_ids=[c['context_id']]) for c in contexts])
-        save(root/'b_final_verified_path.json',dict(path=os.path.relpath(app.package,REPO).replace(os.sep,'/')))
         rows=app.judge(contexts)
+        if flags.get('evidence_policy'):
+            require_completed_cases(root,rows)
         if args.stage=='judge':
             return
     else:
         rows=load(root/'evidence_review_final.json')
+        settings=load(root/'settings.json') if (root/'settings.json').is_file() else {}
+        if settings.get('flags',{}).get('evidence_policy'):
+            require_completed_cases(root,rows)
+            if args.stage=='identity' and (settings['flags']!=flags or settings['depth']!=args.depth):
+                ap.error('Identity stage requires the same review options and depth as the judgment stage')
     if not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')) and args.stage=='all':
         save(root/'experimental.json',flags)
         return
@@ -411,7 +558,7 @@ def main():
         save(root/'supplemental_identities.json',additions)
     if args.stage!='report':
         save(root/'execution.json',dict(flags=flags,run_calls=s.run_calls,mode=args.mode,channels=channels,limits=s.limits,depth=args.depth,
-             vector=not args.bm25,cache=os.path.relpath(s.root,root),package_hash=digest((app.package/'manifest.json').read_bytes())))
+             vector=not args.bm25,cache=portable_path(s.root,root),package_hash=digest((app.package/'manifest.json').read_bytes())))
     if args.stage=='report' and (root/'execution.json').exists():
         app.execution_calls=load(root/'execution.json').get('run_calls',s.run_calls)
     from report import export

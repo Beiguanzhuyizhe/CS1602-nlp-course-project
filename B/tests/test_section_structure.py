@@ -20,6 +20,16 @@ class StructureTests(unittest.TestCase):
     def test_review_architecture_vs_original_method(self):
         self.assertEqual(kind('Transformers and Their Architecture',True),'background')
         self.assertEqual(kind('Transformers and Their Architecture',False),'method')
+    def test_experiment_and_architecture_labels_follow_ancestry(self):
+        self.assertEqual(kind('3 Setup and pilot studies'), 'experiment')
+        self.assertEqual(kind('4.2 Projection Fusion'), 'method')
+        self.assertEqual(kind('4.2 Interaction Layer', True), 'background')
+        self.assertEqual(kind('4 Applications', True), 'background')
+        self.assertEqual(kind('4 Applications'), 'unknown')
+        self.assertEqual(resolve_path([heading('Related work',prefix='2'),
+                                       heading('Chart row',prefix='𝟏𝟏'),
+                                       heading('GRU',2,'2.2')])[0], 'background')
+
     def test_roman_regular_font_heading(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'paper.pdf';d=pymupdf.open();page=d.new_page()
@@ -39,6 +49,18 @@ class GenreTests(unittest.TestCase):
         r=identify('Recent Advances in Healthcare',abstract,['Architectures','Transformers','Challenges'])
         self.assertEqual(r['genre_hint'],'survey')
         self.assertGreaterEqual(len(r['evidence']),3)
+    def test_survey_subtitle_requires_scholarly_scope(self):
+        self.assertEqual(identify('Tools: survey, trends and outlook',
+                                  'A survey of recent work on tasks.', [])['genre_hint'], 'survey')
+        self.assertNotEqual(identify('Tools: survey, trends and outlook',
+                                     'We conduct a survey of 300 library visitors.', [])['genre_hint'], 'survey')
+
+    def test_questionnaire_and_survey_of_technical_papers(self):
+        result=identify("A survey of software developers", "We conduct a survey among 1,234 developers.", [])
+        self.assertEqual(result["genre_hint"],"research")
+        result=identify("A survey of methods for users", "We present a survey of 120 papers.", [])
+        self.assertEqual(result["genre_hint"],"survey")
+
     def test_no_claim_means_unknown(self):
         self.assertEqual(identify('A generic paper','An ambiguous abstract.',[])['genre_hint'],'unknown')
 

@@ -51,7 +51,7 @@ def _failure(error):
 
 
 class _Recovery:
-    def __init__(self, work, fetch, inspect, policy, hints, excluded, initial_failure):
+    def __init__(self, work, fetch, inspect, policy, hints, excluded, initial_failure, extra_sources):
         self.work, self.fetch, self.inspect, self.policy = work, fetch, inspect, policy
         self.started = time.monotonic()
         self.steps = self.document_requests = 0
@@ -60,8 +60,11 @@ class _Recovery:
         self.stop_reason = None
         self.failure = initial_failure
         self.cache_miss = self.duplicate = False
+        self.extra_sources = dict(extra_sources or {})
         self.metadata = deque(('openalex', 's2', 'crossref', 'title', 'related', 'arxiv', 'openaire'))
-        arxiv = work.get('external_ids', {}).get('arxiv') or work.get('external_ids', {}).get('doi', '').removeprefix('10.48550/arxiv.')
+        self.metadata.extend(self.extra_sources)
+        ids = work.get('external_ids') or {}
+        arxiv = ids.get('arxiv') or (ids.get('doi') or '').removeprefix('10.48550/arxiv.')
         self.history = bool(re.fullmatch(r'\d{4}\.\d{4,5}(?:v\d+)?', arxiv))
         for url in hints:
             self.enqueue(url, 'reviewed_public_source')
@@ -116,7 +119,10 @@ class _Recovery:
             entry['next_state'] = 'inspect_metadata'
             return source, body
 
-        links, metadata = discover(self.work, metadata_fetch, providers=providers, include_history=not providers)
+        if providers and providers[0] in self.extra_sources:
+            links, metadata = self.extra_sources[providers[0]](self.work, metadata_fetch, providers=providers)
+        else:
+            links, metadata = discover(self.work, metadata_fetch, providers=providers, include_history=not providers)
         self.trace.extend(dict(item, action='metadata_result', state='inspect_metadata',
                                next_state='fetch_document' if links else 'discover_versions') for item in metadata)
         for url, reason in links.items():
@@ -175,10 +181,12 @@ class _Recovery:
                         return self.finish('parsed', index=result['index'], source=source)
                     failure = _failure(result.get('error', 'unsupported_document'))
                     entry.update(kind=result.get('kind'), error=result.get('error'), failure=failure)
+                    before = len(self.queue)
                     if failure != 'identity_mismatch':
                         for link in reversed(result.get('links', [])[:4]):
                             self.enqueue(link, 'repository_attachment', priority=True)
-                    entry['next_state'] = 'follow_attachment' if self.queue else 'discover_versions'
+                    entry['next_state'] = ('follow_attachment' if len(self.queue)>before else
+                                           'next_source' if self.queue else 'discover_versions')
                     continue
             except BudgetExceeded:
                 break
@@ -197,6 +205,6 @@ class _Recovery:
         return self.finish(status)
 
 
-def recover(work, fetch, inspect, *, hints=(), excluded=(), initial_failure='fulltext_missing', policy=None):
+def recover(work, fetch, inspect, *, hints=(), excluded=(), initial_failure='fulltext_missing', policy=None, extra_sources=None):
     """Return the existing B result shape plus state transitions and shared action counters."""
-    return _Recovery(work, fetch, inspect, policy or RecoveryPolicy(), hints, excluded, initial_failure).run()
+    return _Recovery(work, fetch, inspect, policy or RecoveryPolicy(), hints, excluded, initial_failure, extra_sources).run()

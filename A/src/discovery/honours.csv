@@ -1,0 +1,459 @@
+organization,year,name,affiliation
+AAAI,2026,Alan Fern,Oregon State University
+AAAI,2026,Bo An,Nanyang Technological University
+AAAI,2026,Elias Bareinboim,Columbia University
+AAAI,2026,Francesca Toni,Imperial College London
+AAAI,2026,Ingmar Weber,Saarland University
+AAAI,2026,Irwin King,The Chinese University of Hong Kong
+AAAI,2026,Nathan Sturtevant,University of Alberta
+AAAI,2026,Qi Tian,Guangming Laboratory
+AAAI,2026,Roman Barták,Charles University
+AAAI,2026,Sanmay Das,Virginia Tech
+AAAI,2026,Tanya Berger-Wolf,The Ohio State University
+AAAI,2026,Yan Liu,University of Southern California
+AAAI,2025,Balaraman Ravindran,Indian Institute of Technology Madras
+AAAI,2025,Emilio Ferrara,University of Southern California
+AAAI,2025,Emma Brunskill,Stanford University
+AAAI,2025,Ernest Davis,New York University
+AAAI,2025,Gal Kaminka,Bar Ilan University
+AAAI,2025,Hui Xiong,Hong Kong University of Science and Technology (Guangzhou)
+AAAI,2025,J. Christopher Beck,University of Toronto
+AAAI,2025,Karen Myers,SRI International
+AAAI,2025,Kate Larson,University of Waterloo
+AAAI,2025,Maria-Florina (Nina) Balcan,Carnegie Mellon University
+AAAI,2025,Ming-Hsuan Yang,"University of California at Merced, Google DeepMind"
+AAAI,2025,Mohit Bansal,University of North Carolina at Chapel Hill
+AAAI,2025,Roberto Navigli,Sapienza University of Rome
+AAAI,2025,Sriraam Natarajan,University of Texas at Dallas
+AAAI,2025,Yixin Chen,Washington University
+AAAI,2025,Yun Raymond Fu,Northeastern University
+AAAI,2024,Anima Anandkumar,Caltech and NVIDIA
+AAAI,2024,Ariel Felner,Ben-Gurion University of the Negev
+AAAI,2024,Ariel Procaccia,Harvard University
+AAAI,2024,Brian Scassellati,Yale University
+AAAI,2024,Claire Cardie,Cornell University
+AAAI,2024,Cristina Conati,University of British Columbia
+AAAI,2024,Jennifer Dy,Northeastern University
+AAAI,2024,Jun Zhu,Tsinghua University
+AAAI,2024,Kilian Weinberger,Cornell University
+AAAI,2024,Kristian Kersting,TU Darmstadt
+AAAI,2024,Mausam,Indian Institute of Technology
+AAAI,2024,Nitesh Chawla,University of Notre Dame
+AAAI,2023,Ana Paiva,University of Lisbon
+AAAI,2023,Csaba Szepesvàri,University of Alberta
+AAAI,2023,Deborah McGuinness,Rensselaer Polytechnic Institute
+AAAI,2023,Jie Tang,Tsinghua University
+AAAI,2023,Kiri Wagstaff,Jet Propulsion Laboratory
+AAAI,2023,Kristian Hammond,Northwestern University
+AAAI,2023,Matthias Scheutz,Tufts University
+AAAI,2023,Risto Miikkulainen,"University of Texas, Austin"
+AAAI,2023,Ronald Parr,Duke University
+AAAI,2023,Vipin Kumar,University of Minnesota
+AAAI,2023,Xuelong Li,Northwestern Polytechnical University
+AAAI,2022,Barry O’Sullivan,"School of Computer Science & IT, University College Cork, Ireland"
+AAAI,2022,Cynthia Rudin,"Duke University, US"
+AAAI,2022,David Silver,"DeepMind, UK"
+AAAI,2022,Innderjit Dhillon,"University of Texas at Austin, US"
+AAAI,2022,Kristina Lerman,"University of Southern California, US"
+AAAI,2022,Lynne E. Parker,"University of Tennessee, US"
+AAAI,2022,Mary-Anne Williams,University of New South Wales and Stanford University
+AAAI,2022,Pascale Fung,"The Hong Kong University of Science & Technology, Hong Kong"
+AAAI,2022,Peter Wurman,"Sony Corporation, US"
+AAAI,2022,Shuicheng Yan,"Sea Ltd., Singapore"
+AAAI,2021,Antonio Torralba,"Massachusetts Institute of Technology, USA"
+AAAI,2021,Ashok Goel,"Georgia Institute of Technology, USA"
+AAAI,2021,Ayanna Howard,"The Ohio State University, USA"
+AAAI,2021,Hiroaki Kitano,"Sony Corporation, Sony Computer Science Laboratories, Inc., Sony AI Inc. and Okinawa Institute of Science and Technology Graduate School, Japan"
+AAAI,2021,Holly Yanco,"University of Massachusetts Lowell, USA"
+AAAI,2021,Jörg Hoffmann,"Saarland University, Germany"
+AAAI,2021,Malte Helmert,"University of Basel, Switzerland"
+AAAI,2021,Michael Bowling,"University of Alberta and DeepMind, Canada"
+AAAI,2021,Odest Chadwicke Jenkins,"University of Michigan, USA"
+AAAI,2020,Cynthia Breazeal,"MIT Media Lab, USA"
+AAAI,2020,Dragomir Radev,"Yale University, USA"
+AAAI,2020,Martha Palmer,"University of Colorado Boulder, USA"
+AAAI,2020,Natasha Noy,"Google, USA"
+AAAI,2020,Radhika Nagpal,"Harvard University, USA"
+AAAI,2020,Sylvie Thiébaux,"The Australian National University, Australia"
+AAAI,2020,Thomas Schiex,"Institut National de Recherche pour l’Agriculture, l’Alimentation et l’Environnement, France"
+AAAI,2020,William T. Freeman,"Massachusetts Institute of Technology and Google Research, USA"
+AAAI,2020,Yann LeCun,"New York University, USA"
+AAAI,2020,Yoshua Bengio,"Université de Montréal, Canada"
+AAAI,2019,Charles Isbell,"Georgia Institute of Technology, USA"
+AAAI,2019,Huan Liu,"Arizona State University, USA"
+AAAI,2019,Jiebo Luo,"University of Rochester, USA"
+AAAI,2019,Kristen Grauman,"University of Texas at Austin and Facebook AI Research, USA"
+AAAI,2019,Luc De Raedt,"Katholieke Universiteit Leuven, Belgium"
+AAAI,2019,Peter Stuckey,"Monash University, Australia"
+AAAI,2019,Vincent Conitzer,"Duke University, USA"
+AAAI,2018,Amit Sheth,"Kno.e.sis, Wright State University, USA"
+AAAI,2018,Dinesh Manocha,"University of Maryland at College Park, USA"
+AAAI,2018,Gaurav S. Sukhatme,"University of Southern California, USA"
+AAAI,2018,Joelle Pineau,"McGill University, Canada"
+AAAI,2018,Kevin Leyton-Brown,"University of British Columbia, Canada"
+AAAI,2018,Marie desJardins,"University of Maryland, Baltimore County, USA"
+AAAI,2018,Nancy M. Amato,"Texas A&M University, USA"
+AAAI,2018,Regina Barzilay,"Massachusetts Institute of Technology, USA"
+AAAI,2017,Dale Eric Schuurmans,"University of Alberta, Canada"
+AAAI,2017,Eduard H. Hovy,"Carnegie Mellon University, USA"
+AAAI,2017,Fangzhen Lin,"Hong Kong University of Science and Technology, Hong Kong"
+AAAI,2017,Maurizio Lenzerini,"Università degli Studi di Roma “La Sapienza,” Italy"
+AAAI,2017,Munindar P. Singh,"North Carolina State University, USA"
+AAAI,2017,Ronen I. Brafman,"Ben-Gurion University, Israel"
+AAAI,2017,Tommi S. Jaakkola,"Massachusetts Institute of Technology, USA"
+AAAI,2016,Bing Liu,University of Illinois at Chicago (UIC)
+AAAI,2016,Daniel D. Lee,University of Pennsylvania
+AAAI,2016,Eric Poe Xing,Carnegie Mellon University
+AAAI,2016,Giuseppe De Giacomo,University of Rome La Sapienza
+AAAI,2016,Maja J. Matarić,University of Southern California
+AAAI,2016,Zhi-Hua Zhou,Nanjing University
+AAAI,2015,Adele E. Howe,(deceased)
+AAAI,2015,Holger H. Hoos,University of British Columbia
+AAAI,2015,Marco Dorigo,Université Libre de Bruxelles
+AAAI,2015,Rama Chellappa,University of Maryland
+AAAI,2015,Thorsten Joachims,Cornell University
+AAAI,2014,Carla E. Brodley,Northeastern University
+AAAI,2014,Chih-Jen Lin,National Taiwan University
+AAAI,2014,David C. Parkes,Harvard University
+AAAI,2014,James C. Lester,North Carolina State University
+AAAI,2014,Jonathan Gratch,USC Institute for Creative Technologies
+AAAI,2014,Kevin Knight,"Information Sciences Institute, University of Southern California"
+AAAI,2014,Mark Maybury,MITRE Corporation
+AAAI,2014,Michael N. Huhns,University of South Carolina
+AAAI,2014,Sridhar Mahadevan,University of Massachusetts Amherst
+AAAI,2013,Bonnie Dorr,"“Institute for Human and Machine Cognition, Emerita at University of Maryland"
+AAAI,2013,Gerald J. Tesauro,IBM TJ Watson Research Center
+AAAI,2013,Lillian Lee,Cornell University
+AAAI,2013,Lise Getoor,University of Maryland
+AAAI,2013,Miroslaw Truszczynski,University of Kentucky
+AAAI,2013,Qiang Yang,Hong Kong University of Science and Technology
+AAAI,2013,Sven Koenig,University of Southern California
+AAAI,2013,Tim Finin,"University of Maryland, Baltimore County"
+AAAI,2012,Boi V. Faltings,Swiss Federal Institute of Technology (EPFL)
+AAAI,2012,Francesca Rossi,Università degli Studi di Padova
+AAAI,2012,Murray S. Campbell,IBM T.J. Watson Research Center
+AAAI,2012,Peter H. Stone,The University of Texas at Austin
+AAAI,2012,Yolanda Gil,USC/Information Sciences Institute
+AAAI,2011,Dieter Fox,University of Washington
+AAAI,2011,Makoto Yokoo,Kyushu University
+AAAI,2011,Robert C. Holte,University of Alberta
+AAAI,2011,Satinder Singh Baveja,University of Michigan
+AAAI,2011,Sheila A. McIlraith,University of Toronto
+AAAI,2011,Shlomo Zilberstein,University of Massachusetts Amherst
+AAAI,2010,Bernhard Nebel,Albert-Ludwigs-Universitaet Freiburg
+AAAI,2010,Christopher D. Manning,Stanford University
+AAAI,2010,Michael L. Littman,Rutgers University
+AAAI,2010,Moshe Tennenholtz,Technion – Israel Institute of Technology
+AAAI,2010,Nicholas R. Jennings,University of Southampton
+AAAI,2010,Padhraic Smyth,"University of California, Irvine"
+AAAI,2010,Pedro Domingos,University of Washington
+AAAI,2010,Yoram Singer,Google
+AAAI,2009,Andrew K. McCallum,"University of Massachusetts, Amherst"
+AAAI,2009,Dan Roth,University of Illinois at Urbana/Champaign
+AAAI,2009,Daniela Rus,MIT Computer Science and Artificial Intelligence Laboratory (CSAIL)
+AAAI,2009,Jeffrey S. Rosenschein,The Hebrew University of Jerusalem
+AAAI,2009,Pascal R. Van Hentenryck,Brown University
+AAAI,2009,Robert E. Schapire,Princeton University
+AAAI,2009,Venkatramanan Siva Subrahmanian,"University of Maryland, College Park"
+AAAI,2009,Wolfram Burgard,Albert-Ludwigs-Universität Freiburg
+AAAI,2008,Brian C. Williams,Massachusetts Institute of Technology
+AAAI,2008,Lydia E. Kavraki,Rice University
+AAAI,2008,Maria L. Gini,University of Minnesota
+AAAI,2008,Michael John Wooldridge,University of Liverpool
+AAAI,2008,Peter van Beek,University of Waterloo
+AAAI,2008,Toby Walsh,University of New South Wales
+AAAI,2008,Tuomas W. Sandholm,Carnegie Mellon University
+AAAI,2008,Yoav S. Freund,"University of California, San Diego"
+AAAI,2007,Adnan Y. Darwiche,"University of California, Los Angeles"
+AAAI,2007,Carla P. Gomes,Cornell University
+AAAI,2007,Hector A Geffner,ICREA and Universitat Pompeu Fabra
+AAAI,2007,Milind Tambe,University of Southern California
+AAAI,2007,Pierre F. Baldi,"University of California, Irvine"
+AAAI,2007,Russell Greiner,University of Alberta
+AAAI,2007,Stephen F. Smith,Carnegie Mellon University
+AAAI,2006,Anthony G. Cohn,University of Leeds
+AAAI,2006,Craig Boutilier,University of Toronto
+AAAI,2006,Fahiem Bacchus,University of Toronto
+AAAI,2006,Gregory F. Cooper,University of Pittsburgh
+AAAI,2006,Jude W. Shavlik,University of Wisconsin
+AAAI,2006,Oliviero Stock,ITC-IRST
+AAAI,2006,Sebastian Thrun,Stanford University
+AAAI,2005,Andrew W. Moore,Carnegie Mellon University
+AAAI,2005,David E. Smith,NASA Ames Research Center
+AAAI,2005,Raymond J. Mooney,University of Texas at Austin
+AAAI,2005,Usama M. Fayyad,"Yahoo, Inc."
+AAAI,2004,Craig A. Knoblock,University of Southern California
+AAAI,2004,Daphne Koller,Stanford University
+AAAI,2004,Gérard G. Medioni,University of Southern California
+AAAI,2004,Moshe Y. Vardi,Rice University
+AAAI,2004,Stuart M. Shieber,Harvard University
+AAAI,2004,Subbarao Kambhampati,Arizona State University
+AAAI,2003,Manuela Veloso,Carnegie Mellon University
+AAAI,2003,Michael Kearns,University of Pennsylvania
+AAAI,2003,Michael Pazzani,"University of California, Irvine"
+AAAI,2003,Oren Etzioni,University of Washington
+AAAI,2003,Pradeep Khosla,Carnegie Mellon University
+AAAI,2003,Reid Simmons,Carnegie Mellon University
+AAAI,2003,Scott E. Fahlman,Carnegie Mellon University and IBM Research
+AAAI,2002,Eric Horvitz,Microsoft Research
+AAAI,2002,"Henry E. Kyburg, Jr.",University of Rochester and Institute for Human and Machine Cognition
+AAAI,2002,Katia P. Sycara,Carnegie Mellon University
+AAAI,2002,Kevin D. Ashley,University of Pittsburgh
+AAAI,2002,Michael Gelfond,Texas Tech University
+AAAI,2002,Michael I. Jordan,"University of California, Berkeley"
+AAAI,2002,Sarit Kraus,Bar-Ilan University and University of Maryland
+AAAI,2002,Stephen H. Muggleton,"Imperial College of Science, Technology and Medicine"
+AAAI,2001,David Heckerman,Microsoft Research
+AAAI,2001,Edmund H. Durfee,University of Michigan
+AAAI,2001,Michael Wellman,University of Michigan
+AAAI,2001,Peter Norvig,"Google, Inc."
+AAAI,2001,Reid G. Smith,Schlumberger Limited
+AAAI,2001,Richard S. Sutton,AT&T Research
+AAAI,2000,Bart Selman,Cornell University
+AAAI,2000,David Poole,University of British Columbia
+AAAI,2000,Jonathan Schaeffer,University of Alberta
+AAAI,2000,Kenneth Ford,Institute for Human & Machine Cognition
+AAAI,2000,Leslie Pack Kaelbling,Massachusetts Institute of Technology
+AAAI,2000,W. Eric L. Grimson,Massachusetts Institute of Technology
+AAAI,1999,Daniel S. Weld,University of Washington
+AAAI,1999,Harry G. Barrow,Schlumberger Cambridge Research
+AAAI,1999,James A. Hendler,University of Maryland and DARPA/ISO
+AAAI,1998,David E. Wilkins,SRI International
+AAAI,1998,George A. Bekey,University of Southern California
+AAAI,1998,Yoav Shoham,Stanford University
+AAAI,1997,David Allen McAllester,AT&T Laboratories-Research
+AAAI,1997,Henry A. Kautz,University of Washington
+AAAI,1997,Pat Langley,Daimler-Benz Research and Technology Center and Institute for the Study of Learning and Expertise
+AAAI,1997,Robert M. MacGregor,USC/Information Sciences Institute
+AAAI,1997,Stuart Russell,University of California at Berkeley
+AAAI,1996,Beverly P. Woolf,University of Massachusetts
+AAAI,1996,Charles E. Thorpe,Carnegie Mellon University
+AAAI,1996,Dana S. Nau,University of Maryland
+AAAI,1996,Martha E. Pollack,University of Pittsburgh
+AAAI,1996,Piero P. Bonissone,General Electric Corporation
+AAAI,1995,Douglas R. Smith,Kestrel Institute
+AAAI,1995,Eugene C. Freuder,University of New Hampshire
+AAAI,1995,John E. Laird,University of Michigan
+AAAI,1995,Kurt Konolige,SRI International
+AAAI,1995,Luigia Carlucci Aiello,Universitá di Roma
+AAAI,1995,Matthew L. Ginsberg,University of Oregon
+AAAI,1995,Michael P. Georgeff,Australian Artificial Intelligence Institute
+AAAI,1994,Alan W. Biermann,Duke University
+AAAI,1994,Daniel C. Dennett,Tufts University
+AAAI,1994,Jim Howe,University of Edinburgh
+AAAI,1994,John S. Gero,University of Sydney
+AAAI,1994,Julia B. Hirschberg,ATandT Bell Laboratories
+AAAI,1994,Paul S. Rosenbloom,University of Southern California
+AAAI,1994,Rina Dechter,"University of California, Irvine"
+AAAI,1994,Stuart C. Shapiro,State University of New York at Buffalo
+AAAI,1994,Thomas Glen Dietterich,Oregon State University
+AAAI,1994,Thomas L. Dean,Brown University
+AAAI,1994,Thomas O. Binford,Stanford University
+AAAI,1993,Austin Tate,University of Edinburgh
+AAAI,1993,Christopher K. Riesbeck,Northwestern University
+AAAI,1993,Cordell C. Green,Kestrel Institute
+AAAI,1993,David Haussler,"University of California, Santa Cruz"
+AAAI,1993,Donald W. Loveland,Duke University
+AAAI,1993,Ellen Hildreth,Wellesley College
+AAAI,1993,Jean-Claude Latombe,Stanford University
+AAAI,1993,John F. Sowa,State University of New York at Binghamton
+AAAI,1993,John Mylopoulos,University of Toronto
+AAAI,1993,Joseph Y. Halpern,International Business Machines
+AAAI,1993,Judith B. Bachant,Digital Equipment Corporation
+AAAI,1993,Lenhart K. Schubert,University of Rochester
+AAAI,1993,Margaret A. Boden,University of Sussex
+AAAI,1993,Mark J. Steedman,University of Pennsylvania
+AAAI,1993,Paul R. Cohen,University of Massachusetts
+AAAI,1993,Peter Friedland,NASA Ames Research Center
+AAAI,1993,Ramesh Jain,University of California San Diego
+AAAI,1993,Ramesh Patil,University of Southern California Information Sciences Institute
+AAAI,1993,Richmond H. Thomason,University of Pittsburgh
+AAAI,1993,Robert Balzer,University of Southern California Information Sciences Institute
+AAAI,1993,Sholom M. Weiss,Rutgers University
+AAAI,1993,William L. Whittaker,Carnegie Mellon University
+AAAI,1993,Wolfgang Wahlster,German Research Center for AI (DFKI)
+AAAI,1992,Benjamin J. Kuipers,University of Texas at Austin
+AAAI,1992,Frederick Hayes-Roth,Cimflex Teknowledge Corporation
+AAAI,1992,Gerald Francis DeJong III,University of Illinois
+AAAI,1992,Glenn R. Shafer,Rutgers University
+AAAI,1992,Howard E. Shrobe,Massachusetts Institute of Technology
+AAAI,1992,Janet L. Kolodner,Georgia Institute of Technology
+AAAI,1992,Jerry Robert Hobbs,SRI International
+AAAI,1992,Kenneth D. Forbus,Northwestern University
+AAAI,1992,Laveen N. Kanal,University of Maryland and L. N. K. Corporation
+AAAI,1992,Lee D. Erman,Cimflex Teknowledge Corporation
+AAAI,1992,Leslie G. Valiant,Harvard University
+AAAI,1992,Matthew T. Mason,Carnegie Mellon University
+AAAI,1992,Michael Anthony Arbib,University of Southern California
+AAAI,1992,Mitchell P. Marcus,University of Pennsylvania
+AAAI,1992,Narendra Ahuja,University of Illinois
+AAAI,1992,Peter Szolovits,Massachusetts Institute of Technology
+AAAI,1992,Philip R. Cohen,SRI International
+AAAI,1992,Ramakant Nevatia,University of Southern California
+AAAI,1992,William J. Clancey,Institute for Human & Machine Cognition and NASA/Ames Research Center
+AAAI,1992,William R. Swartout,University of Southern California Information Sciences Institute
+AAAI,1991,Robert S. Boyer,University of Texas at Austin
+AAAI,1990,James F. Allen,University of Rochester and Institute for Human and Machine Cognition
+ACL,2025,Alexander Koller,Saarland University
+ACL,2025,Hanna Hajishirzi,University of Washington and Allen Institute for AI
+ACL,2025,Heng Ji,University of Illinois at Urbana-Champaign
+ACL,2025,Lori Levin,Carnegie Mellon University
+ACL,2025,Mohit Bansal,University of North Carolina at Chapel Hill
+ACL,2025,Nizar Habash,New York University Abu Dhabi
+ACL,2025,Peter Clark,Allen Institute for AI
+ACL,2025,Rada Mihalcea,University of Michigan
+ACL,2025,Sadao Kurohashi,National Institute of Informatics
+ACL,2025,Saif Mohammad,National Research Council Canada
+ACL,2025,Yue Zhang,Westlake University
+ACL,2024,Dilek Hakkani-Tur,University of Illinois Urbana-Champaign
+ACL,2024,James Pustejovsky,Brandeis University
+ACL,2024,Jianfeng Gao,Microsoft
+ACL,2024,Jimmy Lin,University of Waterloo
+ACL,2024,Lucy Vanderwende,Microsoft
+ACL,2024,Massimo Poesio,"Queen Mary University of London, and the University of Utrecht"
+ACL,2024,Min Zhang,Harbin Institute of Technology (Shenzhen)
+ACL,2024,Philipp koehn,Johns Hopkins University
+ACL,2024,Scott Wen-tau Yih,Meta Fundamental Artificial Intelligence Research (FAIR)
+ACL,2023,Anna Korhonen,University of Cambridge
+ACL,2023,Barbara di Eugenio,University of Illinois at Chicago
+ACL,2023,Ming Zhou,Langboat Ltd.
+ACL,2023,Mona Diab,Carnegie Mellon University
+ACL,2023,Roberto Navigli,Sapienza University of Rome
+ACL,2022,Claire Gardent,"Lorraine Research Laboratory in Computer Science and its Applications (LORIA), Centre National de la Recherche Scientifique (CNRS)"
+ACL,2022,Hinrich Schütze,University of Munich (LMU)
+ACL,2022,James F Allen,University of Rochester
+ACL,2022,Maosong Sun,Tsinghua University
+ACL,2022,Marti Hearst,University of California Berkeley
+ACL,2022,Owen Rambow,Stony Brook University
+ACL,2022,Tomek Strzalkowski,Rensselaer Polytechnic Institute
+ACL,2022,Yejin Choi,University of Washington and Allen Institute for Artificial Intelligence
+ACL,2021,Amanda Stent,Colby College
+ACL,2021,Anette Frank,Heidelberg University
+ACL,2021,Chengqing Zong,"Institute of Automation, Chinese Academy of Sciences"
+ACL,2021,Eneko Agirre,University of the Basque Country
+ACL,2021,Joakim Nivre,Uppsala University
+ACL,2021,Joyce Chai,University of Michigan
+ACL,2021,Luke Zettlemoyer,University of Washington
+ACL,2021,Qun Liu,Huawei
+ACL,2020,Dan Jurafsky,Stanford University
+ACL,2020,Donia Scott,University of Sussex
+ACL,2020,Hermann Ney,RWTH Aachen University
+ACL,2020,Iryna Gurevych,Technische Universität Darmstadt
+ACL,2020,Kam-Fai Wong,The Chinese University of Hong Kong
+ACL,2020,Noah Smith,University of Washington
+ACL,2020,Pascale Fung,Hong Kong University of Science and Technology
+ACL,2020,Philip Cohen,"Openstream, Inc."
+ACL,2020,Philip Resnik,University of Maryland
+ACL,2019,Barbara Grosz,
+ACL,2019,Graeme Hirst,
+ACL,2019,Hang Li,
+ACL,2019,Michael Strube,
+ACL,2019,Mirella Lapata,
+ACL,2019,Paola Merlo,
+ACL,2018,Dragomir Radev,
+ACL,2018,Ellen Riloff,
+ACL,2018,Jason Eisner,
+ACL,2018,Mari Ostendorf,
+ACL,2018,Robert Dale,
+ACL,2017,Diane Litman,
+ACL,2017,Fernando Pereira,
+ACL,2017,Lillian Lee,
+ACL,2017,Ralph Grishman,
+ACL,2017,Regina Barzilay,
+ACL,2017,Stuart Shieber,
+ACL,2016,Bonnie J. Dorr,Florida Institute for Human & Machine Cognition
+ACL,2016,Haifeng Wang,Baidu
+ACL,2016,Marilyn Walker,University of California Santa Cruz
+ACL,2016,Ralph Weischedel,Raytheon BBN Technologies
+ACL,2015,Claire Cardie,
+ACL,2015,Janyce Wiebe,
+ACL,2015,Kenneth Church,
+ACL,2015,Salim Roukos,
+ACL,2014,Daniel Marcu,
+ACL,2014,Junichi Tsujii,
+ACL,2014,Kevin Knight,
+ACL,2014,Martha Palmer,
+ACL,2014,Raymond Mooney,
+ACL,2014,Walter Daelemans,
+ACL,2013,Candace Sidner,
+ACL,2013,David Yarowsky,
+ACL,2013,Dekang Lin,
+ACL,2013,Ido Dagan,
+ACL,2012,Bonnie Webber,
+ACL,2012,Dan Roth,
+ACL,2012,Hwee Tou Ng,
+ACL,2012,Mark Steedman,
+ACL,2012,Richard Sproat,
+ACL,2011,Aravind Joshi,
+ACL,2011,Christopher D. Manning,
+ACL,2011,Dekai Wu,
+ACL,2011,Eduard Hovy,
+ACL,2011,Eugene Charniak,
+ACL,2011,Eva Hajičová,
+ACL,2011,Julia Hirschberg,
+ACL,2011,Kathleen R. McKeown,
+ACL,2011,Lauri Karttunen,
+ACL,2011,Mark Johnson,
+ACL,2011,Michael Collins,
+ACL,2011,Mitch Marcus,
+ACL,2011,Nicoletta Calzolari,
+ACL,2011,Robert C. Moore,
+ACL,2011,Robert L. Mercer,
+ACL,2011,Ronald M. Kaplan,
+ACL,2011,Yuji Matsumoto,
+ACM,2024,Abhik Roychoudhury,National University of Singapore
+ACM,2024,Anwar Walid,Defense Unicorns and Columbia University
+ACM,2024,Arindam Banerjee,University of Illinois at Urbana Champaign
+ACM,2024,Ashish Goel,Stanford University
+ACM,2024,Azad M. Madni,University of Southern California
+ACM,2024,Bashar A. Nuseibeh,Open University
+ACM,2024,Benjamin G. Zorn,Microsoft Corporation
+ACM,2024,Brian Curless,University of Washington
+ACM,2024,Carla Fabiana Chiasserini,Politecnico di Torino
+ACM,2024,Clark Barrett,Stanford University
+ACM,2024,Claudio T. Silva,New York University
+ACM,2024,Cliff Lampe,University of Michigan
+ACM,2024,Dana Randall,Georgia Institute of Technology
+ACM,2024,Derek Dreyer,Max Planck Institute for Software Systems
+ACM,2024,Dhabaleswar K. Panda,The Ohio State University
+ACM,2024,Diane Joyce Cook,Washington State University
+ACM,2024,Edward J. Delp,Purdue University
+ACM,2024,Falko Dressler,Technische Universität Berlin
+ACM,2024,Fatma Ozcan,Google
+ACM,2024,Feng Zhao,Tsinghua University
+ACM,2024,Fred Chong,University of Chicago
+ACM,2024,Guoliang Li,Tsinghua University
+ACM,2024,Guoliang Xing,The Chinese University of Hong Kong
+ACM,2024,Haixun Wang,EvenUp Law
+ACM,2024,Irwin King,The Chinese University of Hong Kong
+ACM,2024,Jeffrey Michael Heer,University of Washington
+ACM,2024,Jingren Zhou,Alibaba Cloud
+ACM,2024,Justin Zobel,University of Melbourne
+ACM,2024,Lei Chen,Hong Kong University of Science and Technology
+ACM,2024,Luca de Alfaro,University of California Santa Cruz
+ACM,2024,Maarten de Rijke,University of Amsterdam
+ACM,2024,Marc Alexa,Technische Universität Berlin
+ACM,2024,Marcelo Arenas,Catholic University of Chile
+ACM,2024,Marsha Chechik,University of Toronto
+ACM,2024,Michael Bailey,Georgia Institute of Technology
+ACM,2024,Michal Feldman,Tel Aviv University
+ACM,2024,Mira Mezini,Technische Universität Darmstadt
+ACM,2024,Mohan Kankanhalli,National University of Singapore
+ACM,2024,Naren Ramakrishnan,Virginia Tech
+ACM,2024,Nate Foster,Cornell University
+ACM,2024,Niklas Elmqvist,Aarhus University
+ACM,2024,Peter W. O'Hearn,University College London
+ACM,2024,Qi Tian,"Huawei Technologies, Ltd."
+ACM,2024,Rasmus Pagh,University of Copenhagen
+ACM,2024,Russell Housley,"Vigil Security, LLC"
+ACM,2024,Satish Chandra,Google
+ACM,2024,Scott Hudson,Carnegie Mellon University
+ACM,2024,Stefano Leonardi,Sapienza Universita Di Roma
+ACM,2024,Stephen David Crocker,Edgemoor Research Institute
+ACM,2024,Sudip Misra,"Indian Institute of Technology, Kharagpur"
+ACM,2024,Sudipto Guha,Zscaler
+ACM,2024,Susanne Bødker,Aarhus University
+ACM,2024,Thad Starner,Georgia Institute of Technology
+ACM,2024,Tim J. Menzies,North Carolina State University
+ACM,2024,Wei Chen,Microsoft Research Asia
+IEEE,2022,Guoliang Li,Tsinghua University

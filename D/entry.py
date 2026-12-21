@@ -16,11 +16,26 @@ def bind(args):
         return
     base=args.root/'discovery'
     offline=args.mode=='offline' or (args.mode=='hybrid' and 'web' not in args.enable)
-    manifest,counts=run(args.spec,base,args.discovery_cache or args.root/'a_cache',offline=offline)
+    source = args.discovery_cache or args.root/'a_cache'
+    recent = None
+    if not offline and not args.discovery_cache and not getattr(args,'fresh_discovery',False):
+        from discovery.snapshot import recent_metadata
+        recent = recent_metadata(args.spec, args.root.parent, args.root)
+    if recent:
+        source, origin = recent
+        print("Re-evaluating recent public OpenAlex metadata from",origin["fetched_at"],flush=True)
+    manifest,counts=run(args.spec,base,source,offline=offline or bool(recent))
     if manifest['status']!='completed':
         raise ValueError('A discovery incomplete')
     raw=base/'raw'
     handoff=load(raw/'handoff.json')
+    provider=load(base/'replay_cache/replay_context.json')['provider']
+    if not recent:
+        origin=dict(provider=provider,mode='offline_replay' if offline else 'online',
+                    fetched_at=min((x['retrieved_at'] for x in load(raw/'source_manifest.json')
+                                    if x.get('source')==provider),default=manifest['finished_at']))
+    save(args.root/'selection.json',dict(spec=load(args.spec),counts=counts,origin=origin,
+                                        decisions=records(base,'selection_decisions')))
     if args.package.exists():
         packaged=load(args.package/'assets/a_handoff.json')
         if edges(packaged)!=edges(handoff):
@@ -29,7 +44,6 @@ def bind(args):
         enriched=args.root/'enriched'
         enrich(raw/'handoff.json',enriched,args.root/'locations',offline=offline)
         run_b(enriched/'handoff.json',args.b_config,args.package,offline=offline)
-    save(args.root/'selection.json',dict(spec=load(args.spec),counts=counts,decisions=records(base,'selection_decisions')))
 
 
 def independent_pool(raw,profiles,limit=30):

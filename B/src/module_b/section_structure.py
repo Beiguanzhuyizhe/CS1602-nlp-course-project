@@ -1,6 +1,6 @@
 """Document structure, not citation usage. Never reads annotations or work/context IDs."""
 from bisect import bisect_right
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import lru_cache
 import re
 import unicodedata
@@ -13,7 +13,7 @@ def compact(value):
 
 
 def heading_text(value):
-    value=' '.join(value.split())
+    value=' '.join(re.sub(r'[\x00-\x1f]', ' ', value).split())
     return re.sub(r'\b([A-Z])\s+(?=[A-Z]{2,}\b)',r'\1',value)
 
 
@@ -22,16 +22,18 @@ def kind(title,survey=False):
     if re.match(r'^2(?:\s|\.)',value) and re.search('motivation',value,re.I):return 'background'
     rules=[('background',r'related|background|literature|preliminar|overview|existing|prior work|text.to.sql systems'),
            ('intro',r'introduction|motivation'),
-           ('experiment',r'experiment|evaluation|results|ablation|robustness|datasets?|preprocessing|\bRQ\d+'),
+           ('experiment',r'experiment|evaluation|results|ablation|robustness|datasets?|preprocessing|\bRQ\d+|\bpilot stud(?:y|ies)\b'),
            ('discussion',r'limitation|discussion|conclusion|future work'),
-           ('method',r'method|model|framework|architecture|design|approach|encoder|decoder|attention|extraction|construction|representation|utilization|validation|guidance|sampling|transformer')]
+           ('method',r'method|model|framework|architecture|design|approach|encoder|decoder|attention|extraction|construction|representation|utilization|validation|guidance|sampling|transformer|\b(?:gru|lstm|layers?|network|projection fusion|implementation details)\b')]
     for label,pattern in rules:
         if re.search(pattern,value,re.I):
             return 'background' if survey and label=='method' else label
+    if survey and re.search(r'\b(?:applications?|types of|taxonomy|classification)\b',value,re.I):
+        return 'background'
     return 'unknown'
 
 
-PREFIX=re.compile(r'^(\d{1,2}(?:\.\d{1,2})*|[IVX]{1,5}|[A-H])\.?\s+(.+)')
+PREFIX=re.compile(r'^([0-9]{1,2}(?:\.[0-9]{1,2})*|[IVX]{1,5}|[A-H])\.?\s+(.+)')
 MAJOR=re.compile(r'^(Introduction|Related Works?|Background|Preliminaries|Overview|Motivation|Methods?|Methodology|Experiments?|Results|Discussion|Conclusions?|Limitations|References)$',re.I)
 
 
@@ -40,9 +42,13 @@ def pdf_structure(path):
     lines=[];headings=[];flat='';ends=[]
     with pymupdf.open(path) as pdf:
         for page_num,page in enumerate(pdf,1):
-            page_lines=[line for b in page.get_text('dict')['blocks'] for line in b.get('lines',[])]
+            page_lines=[line for b in page.get_text('dict',flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES)['blocks'] for line in b.get('lines',[])]
             modal=Counter(round(s['size'],1) for line in page_lines for s in line['spans'] for _ in range(max(1,len(s['text'])//8))).most_common(1)
             body_size=modal[0][0] if modal else 10
+            # Only neighboring baselines can provide a detached heading number.
+            baselines=defaultdict(list)
+            for line in page_lines:
+                baselines[int(line['bbox'][1]//3)].append(line)
             for line in page_lines:
                 raw=' '.join(s['text'] for s in line['spans']).strip();value=heading_text(raw)
                 offset=len(flat);flat+=compact(raw);ends.append(len(flat))
@@ -50,8 +56,11 @@ def pdf_structure(path):
                 lines.append(row)
                 if line['bbox'][1]<25 or line['bbox'][1]>page.rect.height-30 or len(value)>150:continue
                 match=PREFIX.match(value)
-                peers=[heading_text(' '.join(s['text'] for s in other['spans'])) for other in page_lines if abs(other['bbox'][1]-line['bbox'][1])<3 and other['bbox'][0]<line['bbox'][0]]
-                prefix=next((v.rstrip('.') for v in peers if re.fullmatch(r'(?:\d{1,2}(?:\.\d{1,2})*|[IVX]{1,5}|[A-H])\.?',v)),None)
+                bucket=int(line['bbox'][1]//3)
+                peers=(other for b in (bucket-1,bucket,bucket+1) for other in baselines[b]
+                       if abs(other['bbox'][1]-line['bbox'][1])<3 and 0<=line['bbox'][0]-other['bbox'][2]<48)
+                numbers=(heading_text(' '.join(s['text'] for s in other['spans'])) for other in peers)
+                prefix=next((v.rstrip('.') for v in numbers if re.fullmatch(r'(?:[0-9]{1,2}(?:\.[0-9]{1,2})*|[IVX]{1,5}|[A-H])\.?',v)),None)
                 if match:prefix,caption=match.groups()
                 else:caption=value
                 bold=any(s.get('flags',0)&16 or re.search('bold|black|heavy',s.get('font',''),re.I) for s in line['spans'])
@@ -64,6 +73,7 @@ def pdf_structure(path):
                 if sum(ch.isdigit() for ch in caption)>max(3,len(caption)*.12):continue
                 if prefix and '.' not in prefix and kind(caption)=='unknown' and re.search(r'[A-Z]{2,}.*\d',caption):continue
                 if not re.search('[A-Za-z]{3}',caption):continue
+                if prefix and kind(caption)=='unknown' and re.fullmatch(r'[A-Z0-9+() -]{2,12}',caption) and any(ch.isdigit() for ch in caption):continue
                 words=re.findall(r'[A-Za-z][A-Za-z-]*',caption)
                 if len(words)>6 and sum(w[0].isupper() for w in words)/len(words)<.3:continue
                 level=len(prefix.split('.')) if prefix else 1
@@ -95,6 +105,8 @@ def resolve_path(headings,survey=False):
     for h in headings:
         prefix=h.get('prefix')
         if prefix and prefix[0].isdigit():
+            if not prefix.isascii():
+                continue
             number=int(prefix.split('.')[0])
             if number<highest:continue
             highest=max(highest,number)

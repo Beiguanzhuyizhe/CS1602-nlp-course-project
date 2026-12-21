@@ -54,6 +54,9 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
             provider_names = [replay_provider]
         else:
             provider_names = (["openalex", "s2"] if os.getenv("OPENALEX_API_KEY") else ["s2", "openalex"]) if spec.provider == "auto" else [spec.provider]
+        if spec.candidate_strategy == "influence" and len(provider_names) > 1:
+            # OpenAlex exposes the institutions on the citing paper. S2 is a fallback.
+            provider_names = ["openalex", "s2"]
         provider, author, works = None, None, []
         for name in provider_names:
             if http.calls >= spec.max_requests:
@@ -138,9 +141,20 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
                           {"provider": citation_provider.name, "target_provider_id": citation_target_id})
                 normalized = [normalize_work(w, citation_provider.name, prov, run_id, patterns=spec.topic_patterns)
                               for w, prov, _ in rows if w.get("paperId" if citation_provider.name=="s2" else "id")]
+                if spec.candidate_strategy == "influence" and citation_provider.name == "openalex":
+                    # Keep historical inputs byte-compatible. Never borrow the affiliation
+                    # of a same-named author from a different paper or a current profile.
+                    by_source = {r["id"].split("/")[-1]: r for r, _, _ in rows if r.get("id")}
+                    for work in normalized:
+                        people = by_source[work.source_id].get("authorships") or []
+                        for actor, authorship in zip(work.authors, people, strict=True):
+                            actor["affiliations"] = sorted({org["display_name"] for org in authorship.get("institutions") or []
+                                                            if org.get("display_name")})
                 merged, conflicts = deduplicate(normalized)
                 duplicate_audit.extend(conflicts)
                 selected, labels, audit, metadata = candidates(citation_target, merged, spec)
+                author_hints = {x["citing_work_id"]: {"identity_leads": x["author_leads"]}
+                                for x in audit if x.get("author_leads") and x.get("selected")}
                 candidate_audit.extend(audit)
                 citing_pool += selected
                 for w in selected:
@@ -148,6 +162,7 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
                         candidate_id=stable_id("C", target.work_id, w.work_id), target_work_id=target.work_id,
                         citing_work_id=w.work_id, source_edge={"provider":citation_provider.name,
                           "direction":"citing_work -> target_work", "target_provider_id":citation_target_id,
+                          **author_hints.get(w.work_id, {}),
                           "citing_provider_id":w.source_id, "provenance":[x.model_dump() for x in w.provenance]},
                         selection_reason=labels[w.work_id], dedup_group=w.work_id, **metadata[w.work_id]))
                 # Preserve scanned but not selected metadata, including filtered papers.
@@ -195,6 +210,16 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
                "Sampling and recent/high-citation ranking are restricted to retrieved pool; not global citation recall.",
                "Fulltext URLs are untested hints; B must fetch and verify versions.",
                "Citation counts reflect fetch time, not a reconstructed as-of historical count."])
+    if spec.candidate_strategy == "influence":
+        from .influence import provenance
+        from collections import Counter
+        picked = [x for x in candidate_audit if x.get("selected")]
+        coverage["strategy"] = dict(name=spec.candidate_strategy, catalog=provenance(),
+            strata=dict(Counter(x["reason"] for x in picked)),
+            candidate_leads=sum(bool(x.get("author_leads")) for x in picked),
+            institution_leads=sum(any(h["match"]=="name_institution" for h in x["author_leads"]) for x in picked))
+        event("prioritise_author_leads", {"scope": "retrieved citation pool"},
+              "Check source, affiliation and the citing text before counting a lead.", coverage["strategy"])
     write_json(raw/"coverage.json", coverage)
     used = list(http.used.values())
     write_json(raw/"source_manifest.json", used)
