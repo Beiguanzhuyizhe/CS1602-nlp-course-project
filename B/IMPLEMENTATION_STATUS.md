@@ -2,6 +2,10 @@
 
 基线 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214)。[运行命令](README.md) · [完整调查统计](../D/IMPLEMENTATION_STATUS.md)
 
+## 2026-12-21 有限状态补查解析接口
+
+`module_b.alternates.inspect_version` 为 A 的补查控制器解析单次 PDF/HTML 响应，不自行发请求。缺少网页题名或 DOI 时保留已声明附件；明确身份冲突和登录挑战页不跟随附件。PDF 仍经 `check_pdf` 校验题名、作者、DOI 和文本完整性。D 正式调用点已接线，旧 `investigate` 接口继续保留。新增 5 项附件与身份回归，B 当前共 25 项通过，整链预算和实验见 D 状态文档。
+
 ## 1. 已完成
 
 `module_b` 已提供 `run`、`validate`、`tool`、`reextract`。支持 PDF 与 GROBID 结构化解析、部分 HTML 和 PMC XML 正文、替代版本、引用组诊断、原文范围、整包验证与累计扩读。D 还调用 B 的页面定位、附件和混合检索能力。
