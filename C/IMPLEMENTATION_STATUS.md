@@ -1,5 +1,9 @@
 # C · 实现与验收状态
 
+## 2026-12-21 作者核验空值兼容
+
+`fix/d-online-investigation` 修复 `scholar.audit` 对 `author_id=null` 的处理，保留作者记录，并使用已有署名、机构和名录证据核验。新批次实际运行曾在此输入处中断，修复后从 62 处已完成判断续跑，生成 52 条作者核验记录及报告。D 新增对应回归，C 原测试 31 项通过。
+
 基线 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214)。B、C、D 已完成固定样本联调与本机离线回放。独立双人标注和裁决尚未完成。
 
 ## 1. 已完成
