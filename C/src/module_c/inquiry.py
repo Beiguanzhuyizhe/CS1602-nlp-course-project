@@ -271,6 +271,8 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
             important=set(draft['usage_labels']) & SUBSTANTIVE or draft['sentiment'] in ('positive','mixed','negative')
             if important:
                 dispute=(draft,dict(payload))
+            elif dispute and row.get('query'):
+                dispute=(draft,dict(payload))
         elif review and (row['impact']=='confirmed' or row['sentiment'] in ('negative','mixed')):
             reviewed,rid=ask(SYSTEM,dict(payload,draft=draft,review='Independently recheck actual actor, quote and concrete contribution. Explicitly check whether a generic metric or mechanism is the only link. If so choose other, no adoption. A format explicitly followed counts as local adoption. Include exact use_phrase or evaluation_phrase and return the same JSON schema.'),True)
             trace.append(dict(action='review',level=level,id=rid))
@@ -311,7 +313,13 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
         empty=0 if hits else empty+1
         if empty>=2:
             return finish(row,'no_new_material')
-        payload['evidence']=hits
+        if focused:
+            # The final review must also see the last search on a stop boundary.
+            payload['evidence'] = (payload.get('evidence', []) + hits)[-10:]
+            if dispute:
+                dispute = (dispute[0], dict(payload, question=row['query']))
+        else:
+            payload['evidence']=hits
         payload['question']=row['query']
         previous=row
     raise AssertionError

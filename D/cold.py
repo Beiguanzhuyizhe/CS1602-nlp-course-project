@@ -4,7 +4,9 @@ import re
 from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-from investigate import Path, Services, save, load_a, discover, investigate, attachments
+from investigate import Path, Services, save, load_a
+from discovery.versions import attachments, discover
+from module_b.alternates import investigate
 from module_b.core import urls, parse_tei
 from module_b.recovery import jats_to_tei
 

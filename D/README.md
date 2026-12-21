@@ -1,5 +1,8 @@
 # D · 调查、报告与评测
 
+固定输入的公开冷启动使用 `python D/cold.py A/runs/lin_zhouhan_sources_20261210/handoff.json D/runs/cold01`。该入口直接导入 A 的版本发现与 B 的下载校验。网页调查在首次解析后另用限步补查。旧包中思考模式的 9,000 Token 重试仅可离线读取。在线截断后至多重试一次，上限 10,000。
+
+
 [当前结果和未完成事项](IMPLEMENTATION_STATUS.md) · [总装验收](../FINAL_ASSEMBLY.md) · [早期任务书](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/blob/phase3-20261214/D/README.md)
 
 新克隆先按[根目录说明](../README.md)安装依赖。只有 Git 时可跑 `python D/baseline.py`、`python D/doctor.py` 和 `python -m unittest discover -s D -v`。有组内包时优先执行下方「离线复现」。首次采集需准备模型和解析服务。公开流程不需要学校图书馆账号。
@@ -31,7 +34,7 @@ python D/oneclick.py online-fixed --out D/runs/online60 --cache D/runs/online60_
 python D/serve_dashboard.py --port 8765
 ```
 
-浏览器访问 `http://127.0.0.1:8765/`。页面无需 CDN。公开案例使用 DimeRec 的两个公开引文片段，并链接 arXiv 对应版本。调查报告按可用书目信息显示作者、年份、题名及来源。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。真实报告会读取 `rationale`、回查轨迹、表格指标、作者核验和来源链接；论文对影响按各处有效语境汇总，隔离记录单独计数。连接设置页的“开始在线调查”会调用本地 `D/oneclick.py name`。静态导出生成可单独打开的 HTML。未合并的 B PR #13、C PR #11/#12 结果未接入。支持深浅色、减少动画、打印和静态导出。
+浏览器访问 `http://127.0.0.1:8765/`。页面无需 CDN。公开案例使用 DimeRec 的两个公开引文片段，并链接 arXiv 对应版本。调查报告按可用书目信息显示作者、年份、题名及来源。若已有本地报告，可执行 `python D/serve_dashboard.py --run D/runs/replay`，再打开 `http://127.0.0.1:8765/?run=1`。真实报告会读取 `rationale`、回查轨迹、表格指标、作者核验和来源链接；论文对影响按各处有效语境汇总，隔离记录单独计数。连接设置页的“开始在线调查”会调用本地 `D/oneclick.py name`。静态导出生成可单独打开的 HTML。组员分支已集成。旧包回放保留原模式。支持深浅色、减少动画、打印和静态导出。
 
 ### 首页动效与主题
 

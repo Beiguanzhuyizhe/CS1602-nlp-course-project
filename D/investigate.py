@@ -132,7 +132,7 @@ class Investigation:
                     meta['table_rows']=rows
             except (ValueError, RuntimeError, IndexError, AttributeError) as error:
                 meta['table_error']=type(error).__name__
-        packet=self.packets.get(ctx['context_id'])
+        packet=self.packets.get(ctx['context_id']) if self.flags.get('paper_context') else None
         if packet and self.flags.get('paper_context')=='model':
             meta['related_occurrences']=packet
         log=[]

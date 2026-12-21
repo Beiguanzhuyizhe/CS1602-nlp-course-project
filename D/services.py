@@ -24,7 +24,7 @@ def key(value):
 
 def save(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(f'.{threading.get_ident()}.part')
+    part = path.with_suffix(f'.{os.getpid()}.{threading.get_ident()}.part')
     part.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf8')
     part.replace(path)
 
@@ -206,12 +206,22 @@ class Services:
                  response_format={'type':'json_object'},thinking={'type':'enabled' if thinking else 'disabled'},
                  max_tokens=4800 if thinking else 1500,temperature=0)
         obj,row=self.inference(False,req)
-        save(self.root/'prompts'/(row['id']+'.json'),req)
+        if 'model' in self.online:
+            save(self.root/'prompts'/(row['id']+'.json'),req)
         choice=obj['choices'][0]
         if choice['finish_reason']=='length':
-            req['max_tokens']=10000
-            obj,row=self.inference(False,req)
-            save(self.root/'prompts'/(row['id']+'.json'),req)
+            req = dict(req, max_tokens=10000)
+            try:
+                obj,row=self.inference(False,req)
+            except LookupError as exc:
+                # The original phase3 thinking retry used 9,000. This is a read-only
+                # compatibility lookup: never perform another online model request.
+                if 'model' in self.online or not thinking or str(exc) != 'cache_miss':
+                    raise
+                req = dict(req, max_tokens=9000)
+                obj,row=self.inference(False,req)
+            if 'model' in self.online:
+                save(self.root/'prompts'/(row['id']+'.json'),req)
             choice=obj['choices'][0]
             if choice['finish_reason']=='length':
                 raise ValueError('model response exceeded 10000 output tokens')

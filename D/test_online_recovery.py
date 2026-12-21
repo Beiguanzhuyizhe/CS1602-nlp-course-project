@@ -138,7 +138,7 @@ class OnlineRecoveryTests(unittest.TestCase):
         complete = {'choices': [{'finish_reason': 'stop', 'message': {'content': '{"ok": true}'}}]}
         for thinking in (False, True):
             with self.subTest(thinking=thinking), TemporaryDirectory() as tmp:
-                service = Services(tmp, [])
+                service = Services(tmp, ['model'])
                 response = Mock(side_effect=[(truncated, {'id': 'short'}), (complete, {'id': 'complete'})])
                 with patch.object(service, 'inference', response):
                     result, trace = service.ask('Return JSON.', {}, thinking=thinking)
@@ -147,6 +147,23 @@ class OnlineRecoveryTests(unittest.TestCase):
                 saved = json.loads((Path(tmp) / 'prompts/complete.json').read_text(encoding='utf-8'))
                 self.assertEqual(saved['max_tokens'], 10000)
                 self.assertEqual(saved['thinking']['type'], 'enabled' if thinking else 'disabled')
+
+    def test_legacy_thinking_retry_is_offline_only(self):
+        short = ({'choices': [{'finish_reason': 'length'}]}, {'id': 'short'})
+        done = ({'choices': [{'finish_reason': 'stop', 'message': {'content': '{}'}}]}, {'id': 'legacy'})
+        for online in ([], ['model']):
+            with self.subTest(online=online), TemporaryDirectory() as tmp:
+                service = Services(tmp, online)
+                with patch.object(service, 'inference', side_effect=[short, LookupError('cache_miss'), done]) as infer:
+                    if online:
+                        with self.assertRaises(LookupError):
+                            service.ask('x', {}, True)
+                        self.assertEqual(infer.call_count, 2)
+                    else:
+                        self.assertEqual(service.ask('x', {}, True)[1], 'legacy')
+                        self.assertEqual([c.args[1]['max_tokens'] for c in infer.call_args_list],
+                                         [4800, 10000, 9000])
+                        self.assertFalse((Path(tmp)/'prompts').exists())
 
     def test_ten_thousand_token_limit_stops_after_one_retry(self):
         truncated = {'choices': [{'finish_reason': 'length', 'message': {'content': '{'}}]}

@@ -1,5 +1,8 @@
 # C · 判断引用用途、评价与影响
 
+默认离线复现保留旧逻辑。可用 `--focused-review` 核查贡献范围，`--paper-context model --stage judge` 单独对照同篇位置。
+
+
 从 B 给出的具体引用位置出发，C 判断后续作者在做什么、怎样评价目标论文、能否确认实质影响。D 负责把模型、检索、作者核验和报告串起来。
 
 [验收状态](IMPLEMENTATION_STATUS.md) · [模型和校验流程](docs/model-flow.md) · [人工判定规范](docs/annotation-guide.md) · [复核网页](review/README.md)

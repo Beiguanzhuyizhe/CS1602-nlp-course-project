@@ -63,6 +63,23 @@ class ContributionTests(unittest.TestCase):
                 self.assertNotEqual(row['impact'], 'confirmed')
                 self.assertFalse(row.get('target_evidence'))
 
+    def test_evaluation_metric_does_not_erase_algorithm(self):
+        for suffix in (' We evaluate with cosine similarity.', ', and compare by embedding similarity.'):
+            text = 'In our method we use the structured filter [1]' + suffix
+            row = self.run_case(text, use_phrase='we use the structured filter')
+            self.assertEqual(row['usage_labels'], ['method_adoption'])
+            self.assertEqual(row['impact'], 'confirmed')
+
+    def test_prior_author_is_not_the_citing_team(self):
+        row = self.run_case('Ng et al. [1] use masked filters.', use_phrase='use masked filters')
+        self.assertEqual((row['usage_labels'], row['impact']), (['background'], 'not_observed'))
+
+    def test_design_influence_is_preserved_without_method_use(self):
+        row = self.run_case('We adopt the concept from [1] of separating filters into groups and apply this idea to audio.',
+                            extent='concept', use_phrase='adopt the concept', contribution='separate filter groups')
+        self.assertEqual((row['usage_labels'], row['impact']), (['other'], 'confirmed'))
+        self.assertTrue(row['target_evidence'])
+
     def test_group_and_list(self):
         text = 'These methods improve accuracy.The listed references [1,2] support this observation.'
         row = self.run_case(text, group=True, usage_labels=['background'],

@@ -1,5 +1,8 @@
 # B · 实现与验收状态
 
+固定清单空缓存复测为 40/60，回执重放同一成功集合。固定结构包 41/41 定位、58/59 可识别章节、4 条隔离。综述主目的与非盲资料核对 3/3，见 verification/issue5。
+
+
 基线 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214)。[运行命令](README.md) · [完整调查统计](../D/IMPLEMENTATION_STATUS.md)
 
 ## 2026-12-21 有限状态补查解析接口

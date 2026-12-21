@@ -98,12 +98,28 @@ def verify(ctx, draft, profile, row, sources, searched):
         uses -= METHODS
     if row['sentiment'] == 'positive' and re.search(r'influential .{0,60} (?:upon|based on) ', text, re.I):
         row.update(sentiment='neutral', rationale='评价指向基于该机制的另一模型。')
+    # Scope checks to the cited operation. A metric used elsewhere to evaluate a
+    # system is independent of how the system was built.
+    limited = False
     if proposed & METHODS:
-        metric = re.search(r'\b(?:cosine|embedding) similarity\b', text, re.I)
+        marker = ctx['callout']['marker']
+        clauses = re.split(r'(?<=[.!?;])\s+(?=[A-Z])|,\s+(?=(?:then|and|while|but)\b)', text)
+        clause = next((v for v in clauses if marker in v), text)
+        phrase = use if use and len(use.split()) > 2 else clause
+        metric_re = r'\b(?:cosine|embedding) similarity\b'
+        metric = re.search(metric_re, phrase, re.I) and not re.search(
+            metric_re, (row.get('target_evidence') or {}).get('quote', ''), re.I)
+        previous_actor = re.search(r'\bet al\.?\s*(?:\[[^]]+\]|\([^)]*\))?\s*(?:use|employ|apply|adopt)\b', clause, re.I)
+        first_person = re.search(r'\b(?:our|we|this (?:paper|work))\b', clause, re.I)
         abstract = re.search(r'\b(?:adopt|use) the concept|extends? this line of work', text, re.I)
         attention = re.search(r'self[- ]attenti(?:on|ve)', text, re.I)
-        design = re.search(r'structured embedding|matrix|weighted sum|penalty|two-layer', text, re.I)
-        if 'resource_reuse' in proposed and (not use or use in resource or (resource and resource in use)):
+        design = re.search(r'structured embedding|matrix|weighted (?:sum|average)|penalty|two-layer|pooling|learn the weights|attention weights', text, re.I)
+        if previous_actor and not first_person:
+            uses.difference_update(METHODS)
+            uses.add('background')
+            row.update(target_evidence=None, target_contribution=None, query='',
+                       rationale='使用动作的主体是被引作者，后续研究在介绍前人做法。')
+        elif 'resource_reuse' in proposed and (not use or use in resource or (resource and resource in use)):
             # One ambiguous phrase cannot prove two independent uses.
             uses -= METHODS
             if row['resource_evidence']:
@@ -112,8 +128,19 @@ def verify(ctx, draft, profile, row, sources, searched):
             uses -= METHODS
             uses.discard('other')
             uses.add('background' if metric else 'other')
-            row.update(query='', rationale='仅能确认指标使用，来源未证实。' if metric else '仅能确认概念或方向上的联系。',
-                       limitations='未确认采用或扩展原作的具体设计。')
+            specific_idea = (row['extent'] in ('concept', 'direction', 'design') and
+                             row.get('target_evidence') and row.get('target_contribution') and
+                             use and use in text and len(text.split()) >= 14 and not metric and
+                             re.search(r'\b(?:adopt|extend\w*|inspired|borrow\w*|follow\w*)\b', text, re.I))
+            limited = bool(specific_idea)
+            if limited:
+                row.update(query='', rationale='作者将原作的具体设计思路用于自己的研究。',
+                           limitations='仅确认设计借鉴或方向延伸，未确认沿用完整方法。')
+            elif metric:
+                row.update(rationale='能确认使用相似度指标，尚未确认该指标来自目标论文。',
+                           limitations='指标名称不能证明采用原作贡献。')
+            else:
+                row.update(rationale='仅能确认概念或方向上的联系。', limitations='未确认沿用原作的具体设计。')
         elif 'result_comparison' in uses and re.search(r're-?train|baseline', use, re.I):
             uses -= METHODS
             row.update(query='', rationale='该处评价目标工作并将其作为对比基线，重训本身无法证明方法采用。')
@@ -132,7 +159,7 @@ def verify(ctx, draft, profile, row, sources, searched):
             uses -= METHODS
             uses.add('background')
             row.update(rationale='通用自注意力不足以指认目标设计。', limitations='缺少具体结构对应。')
-        if not uses & METHODS:
+        if not uses & METHODS and not limited:
             row.update(target_evidence=row['resource_evidence'], target_contribution=None)
     if 'resource_reuse' in uses and not re.search(
             r'releas|publish|made available|our .{0,50}(?:available|public)|we (?:provide|introduce)',
@@ -149,7 +176,7 @@ def verify(ctx, draft, profile, row, sources, searched):
     if row['attribution']['scope'] == 'shared_group' and row['sentiment'] == 'positive':
         row['limitations'] = '仅为组级肯定，不能单独归功于目标论文。' + row['limitations']
     row['usage_labels'] = sorted(uses)
-    row['impact'] = ('confirmed' if uses & SUBSTANTIVE or row['sentiment'] == 'positive'
+    row['impact'] = ('confirmed' if limited or uses & SUBSTANTIVE or row['sentiment'] == 'positive'
                      else 'pending' if row['query'] else 'not_observed' if uses and row['sentiment'] != 'unknown'
                      else 'unknown')
     return row

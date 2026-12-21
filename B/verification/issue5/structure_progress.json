@@ -23,9 +23,9 @@
   "baseline_conflicts_isolated": 4,
   "dimerec_pages_5_6_and_number_candidates_16_17_present": true,
   "table_grid_count": 44,
-  "status": "ready_for_team_review",
+  "status": "integrated_fixed_sample",
   "caveat": "Scores after rule changes use the same observed 30 labels; not an independent held-out accuracy estimate.",
-  "regression_tests_passed": 36,
+  "regression_tests_passed": 46,
   "location_coverage": {
     "parsed_candidates": 41,
     "located_candidates": 41,
@@ -71,5 +71,12 @@
   "score_basis": "Original14 and improved-before-adjudication25 retained; current30 follows five explicit human revisions on the same fixed sample, not a blind holdout.",
   "genre_documentary_reference_count": 41,
   "genre_primary_purpose_policy": true,
-  "latest_local_snapshot": "B/work/b02_metadata_package03"
+  "latest_local_snapshot": "B/work/b02_metadata_package03",
+  "genre_reference": "primary_genre_comparison.json",
+  "genre_agreement": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "reference": "documentary, not blinded"
+  }
 }
