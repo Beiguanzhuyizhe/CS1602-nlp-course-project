@@ -14,3 +14,6 @@ scholar-a = "discovery.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+discovery = ["honours.csv", "byline_years.csv"]

@@ -54,6 +54,10 @@ def candidates(target, works, spec):
         if not reasons:
             eligible.append(w)
     n = spec.candidates_per_work
+    if getattr(spec, "candidate_strategy", "stratified") == "influence":
+        from .influence import prioritise
+        selected, reasons = prioritise(target, eligible, n, spec, audit)
+        return selected, reasons, audit, meta
     chosen, labels = [], {}
     def take(pool, count, label):
         count = max(0, count)

@@ -10,6 +10,7 @@
   "representatives": 2,
   "candidates_per_work": 30,
   "seed": 42,
+  "candidate_strategy": "influence",
   "exclude_self_citations": true,
   "require_homepage_listing": true,
   "max_author_works": 500,

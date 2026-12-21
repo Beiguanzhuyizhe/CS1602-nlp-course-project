@@ -24,6 +24,7 @@ class Spec(BaseModel):
     representatives: int = Field(default=2, ge=1, le=10)
     candidates_per_work: int = Field(default=30, ge=1, le=300)
     seed: int = 42
+    candidate_strategy: Literal["stratified", "influence"] = "stratified"
     exclude_self_citations: bool = True
     require_homepage_listing: bool = True
     max_author_works: int = Field(default=500, ge=1)
