@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script id="initial-theme">
+    document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  </script>
   <title>引迹 · 学者引用调查</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -203,11 +207,9 @@
     <button id="close-drawer">收起抽屉</button>
     <div id="drawer-body"></div>
   </aside>
-  <div id="opening" hidden role="dialog" aria-label="引文星系">
+  <div id="opening" hidden aria-hidden="true">
     <canvas aria-hidden="true"></canvas>
-    <div class="film-top"><span>引迹 <i>✳</i> CITATION ATLAS</span><button>跳过开场 ↗</button></div>
     <div class="flyby"><small></small><strong></strong></div>
-    <div class="film-line"></div>
   </div>
   <script src="galaxy.js"></script>
   <script src="motion.js"></script>

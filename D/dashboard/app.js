@@ -21,6 +21,7 @@
     "第 " + item.page + (item.page_end && item.page_end !== item.page ? "–" + item.page_end : "") + " 页" :
     "页码未知";
   const show = (page) => {
+    window.finishAtlasIntro?.();
     state.page = page;
     pages.forEach((name) => {
       $("page-" + name).classList.toggle("hidden", name !== page);
@@ -766,7 +767,7 @@
     const sheet = doc.createElement("style");
     sheet.textContent = css;
     doc.querySelector("link[rel=stylesheet]").replaceWith(sheet);
-    doc.querySelectorAll("script").forEach(node => node.remove());
+    doc.querySelectorAll("script:not(#initial-theme)").forEach(node => node.remove());
     const inline = doc.createElement("script");
     inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + galaxy + "\n" + motion + "\n" + script;
     doc.body.append(inline);

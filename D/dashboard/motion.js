@@ -3,10 +3,17 @@
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const motionAllowed = () => !preference.matches && root.dataset.motion !== "reduce";
 
-  let themeTransition;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  let themeTransition, manualTheme = false;
   const themeButton = document.getElementById("theme");
   themeButton?.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+  system.addEventListener("change", event => {
+    if (manualTheme) return;
+    root.dataset.theme = event.matches ? "dark" : "light";
+    themeButton.setAttribute("aria-pressed", String(event.matches));
+  });
   window.switchDashboardTheme = button => {
+    manualTheme = true;
     themeTransition?.skipTransition();
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     const apply = () => {
@@ -195,7 +202,7 @@
     }
   }
   window.atlasReveal = reveal;
-  document.addEventListener("atlas-ready",()=>reveal("home"));
+  document.addEventListener("atlas-reveal",()=>reveal("home"));
   const orbit = document.querySelector(".hero-orbit");
   const cards = orbit.querySelectorAll(".orbit-card");
   function move(x,y) {
