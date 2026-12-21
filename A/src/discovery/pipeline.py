@@ -6,7 +6,7 @@ from .models import Spec, DecisionEvent, CitationCandidate, Handoff
 from .transport import Transport, DiscoveryError, BudgetExceeded, now
 from .providers import S2, OpenAlex
 from .identity import Page, s2_homepage_ids, match_author
-from .normalize import norm, normalize_work, deduplicate, stable_id
+from .normalize import doi_norm, norm, normalize_work, deduplicate, stable_id
 from .selection import representatives, candidates
 
 def write_json(path, value):
@@ -99,27 +99,55 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
                       "Do not guess identity or fabricate data after failed API call", {"next": "next_configured_provider"})
         if not provider or not author:
             raise DiscoveryError("No verified provider available. Configure OPENALEX_API_KEY or S2_API_KEY and retry to a new run directory.")
+        for failure in errors:
+            if failure["stage"] == "author_discovery":
+                failure["resolved_by"] = provider.name
         publication_pool, duplicate_audit = deduplicate(works)
         reps, paper_audit, selection_rules = representatives(publication_pool, spec)
         event("select_representatives", {"pool":len(publication_pool),"eligible":sum(x["eligible"] for x in paper_audit)},
               "Homepage-corroborated scope; citation ranking plus recent topic diversification", {"selections":selection_rules})
         if not reps:
             raise DiscoveryError("No representative passes declared scope; review rules instead of silently widening scope")
+        publication_page_count = len(pages)
         for target in reps:
             try:
-                rows = provider.citations(target.source_id, spec.max_citing_scan)
-                normalized = [normalize_work(w, provider.name, prov, run_id, patterns=spec.topic_patterns)
-                              for w, prov, _ in rows if w.get("paperId" if provider.name=="s2" else "id")]
+                citation_provider, citation_target_id, citation_target = provider, target.source_id, target
+                try:
+                    rows = provider.citations(citation_target_id, spec.max_citing_scan)
+                except BudgetExceeded:
+                    raise
+                except DiscoveryError as exc:
+                    doi = target.external_ids.get("doi")
+                    if spec.provider != "auto" or provider.name != "s2" or not doi:
+                        raise
+                    original_error = str(exc)
+                    record, provenance = http.fetch("https://api.openalex.org/works/https://doi.org/" + doi,
+                                                    source="openalex_citation_fallback")
+                    if doi_norm(record.get("doi")) != doi_norm(doi) or norm(record.get("display_name")) != norm(target.title):
+                        raise DiscoveryError("Fallback citation target DOI or title mismatch")
+                    citation_provider = OpenAlex(http)
+                    citation_target_id = record["id"].rsplit("/", 1)[-1]
+                    fallback_target = normalize_work(record, "openalex", provenance, run_id)
+                    citation_target = target.model_copy(update={"authors": fallback_target.authors or target.authors})
+                    rows = citation_provider.citations(citation_target_id, spec.max_citing_scan)
+                    pages.extend(citation_provider.pages)
+                    errors.append({"stage": "citations", "target": target.work_id,
+                                   "error": original_error, "resolved_by": citation_provider.name})
+                    event("switch_citation_provider", {"target": target.work_id, "error": original_error},
+                          "Match DOI and title before using another citation provider",
+                          {"provider": citation_provider.name, "target_provider_id": citation_target_id})
+                normalized = [normalize_work(w, citation_provider.name, prov, run_id, patterns=spec.topic_patterns)
+                              for w, prov, _ in rows if w.get("paperId" if citation_provider.name=="s2" else "id")]
                 merged, conflicts = deduplicate(normalized)
                 duplicate_audit.extend(conflicts)
-                selected, labels, audit, metadata = candidates(target, merged, spec)
+                selected, labels, audit, metadata = candidates(citation_target, merged, spec)
                 candidate_audit.extend(audit)
                 citing_pool += selected
                 for w in selected:
                     candidate_rows.append(CitationCandidate(run_id=run_id,
                         candidate_id=stable_id("C", target.work_id, w.work_id), target_work_id=target.work_id,
-                        citing_work_id=w.work_id, source_edge={"provider":provider.name,
-                          "direction":"citing_work -> target_work", "target_provider_id":target.source_id,
+                        citing_work_id=w.work_id, source_edge={"provider":citation_provider.name,
+                          "direction":"citing_work -> target_work", "target_provider_id":citation_target_id,
                           "citing_provider_id":w.source_id, "provenance":[x.model_dump() for x in w.provenance]},
                         selection_reason=labels[w.work_id], dedup_group=w.work_id, **metadata[w.work_id]))
                 # Preserve scanned but not selected metadata, including filtered papers.
@@ -135,10 +163,10 @@ def run(spec_path, out_dir, cache_dir, *, offline=False):
                       "Preserve unknown coverage rather than claiming no citations", {})
         pages = pages[:]
         # p.pages already includes publication call(s); add only citation pagination records.
-        pages.extend(provider.pages[len(pages):])
+        pages.extend(provider.pages[publication_page_count:])
         unique_citing = {w.work_id:w for w in citing_pool}
         citing_pool = list(unique_citing.values())
-        status = "completed" if len(reps)==spec.representatives and not errors and all(
+        status = "completed" if len(reps)==spec.representatives and all("resolved_by" in e for e in errors) and all(
             sum(c.target_work_id==r.work_id for c in candidate_rows)>=spec.candidates_per_work for r in reps) else "partial"
     except (DiscoveryError, ValueError, KeyError) as e:
         errors.append({"stage":"pipeline","error":str(e)})
