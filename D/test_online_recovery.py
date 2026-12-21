@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 import investigate
 from module_c.scholar import audit
-from services import Services
+from services import Services, Limit
 
 
 class OnlineRecoveryTests(unittest.TestCase):
@@ -24,6 +24,75 @@ class OnlineRecoveryTests(unittest.TestCase):
         self.assertIsNone(result[0]['id'])
         self.assertEqual(result[0]['status'], 'unavailable')
         fetch.assert_not_called()
+
+    def test_integrated_fulltext_recovery_returns_bounded_state_transitions(self):
+        work = {'work_id': 'work', 'title': 'Example paper', 'authors': [{'name': 'A Author'}],
+                'external_ids': {'doi': '10.1234/example'}, 'fulltext_urls': []}
+        source = {'url': 'https://repository.example/paper.pdf', 'id': 'test-source',
+                  'status': 200, 'sha256': 'document-hash'}
+        responses = {
+            'https://closed.example/paper': ({'url': 'https://closed.example/paper',
+                                              'id': 'denied', 'status': 403}, b'access denied'),
+            'https://api.openalex.org/works/https://doi.org/10.1234/example':
+                ({'status': 200, 'id': 'metadata'}, json.dumps({
+                    'doi': 'https://doi.org/10.1234/example',
+                    'locations': [{'landing_page_url': 'https://open.example/article'}]}).encode()),
+            'https://open.example/article':
+                ({'status': 200, 'id': 'landing', 'sha256': 'landing-hash',
+                  'url': 'https://open.example/article'},
+                 b'<title>Repository</title><meta name="citation_pdf_url" content="/paper.pdf">'),
+            'https://open.example/paper.pdf': (source, b'%PDF-verified'),
+        }
+        with TemporaryDirectory() as temp:
+            app = Mock(works={'work': work}, hints={'work': ['https://closed.example/paper']},
+                       root=Path(temp), s=Services(temp, ['web']), pdf_dir=None, docs={}, package=Path(temp))
+            candidate = {'candidate_id': 'C1', 'citing_work_id': 'work',
+                         'status': 'fulltext_missing', 'document_ids': []}
+            with (patch('investigate.records', return_value=[candidate]),
+                  patch.object(app.s, 'fetch', side_effect=lambda url: responses[url]) as fetch,
+                  patch('module_b.alternates.check_pdf', return_value={'text': 'complete fulltext'}) as parser):
+                totals = investigate.Investigation.recover(app)
+            output = json.loads((Path(temp) / 'recovery/C1.json').read_text(encoding='utf-8'))
+        self.assertEqual(totals, {'parsed': 1})
+        self.assertEqual(output['status'], 'parsed')
+        self.assertEqual(output['document_requests'], 3)
+        self.assertEqual(output['steps'], 4)
+        self.assertEqual(fetch.call_count, 4)
+        parser.assert_called_once_with(work, b'%PDF-verified')
+        self.assertEqual(output['stop_reason'], 'verified_fulltext')
+        self.assertEqual(output['trace'][0]['failure'], 'access_denied')
+        self.assertEqual(output['trace'][-1]['next_state'], 'complete')
+
+    def test_global_service_budget_stops_the_integrated_recovery(self):
+        with TemporaryDirectory() as temp:
+            work = {'work_id': 'work', 'title': 'Paper', 'authors': [],
+                    'external_ids': {}, 'fulltext_urls': []}
+            app = Mock(works={'work': work}, hints={'work': ['https://closed.example/paper']},
+                       root=Path(temp), s=Services(temp, ['web']), pdf_dir=None, docs={}, package=Path(temp))
+            candidate = {'candidate_id': 'C1', 'citing_work_id': 'work',
+                         'status': 'fulltext_missing', 'document_ids': []}
+            with (patch('investigate.records', return_value=[candidate]),
+                  patch.object(app.s, 'fetch', side_effect=Limit('web')) as fetch):
+                investigate.Investigation.recover(app)
+            output = json.loads((Path(temp) / 'recovery/C1.json').read_text(encoding='utf-8'))
+        fetch.assert_called_once()
+        self.assertEqual(output['stop_reason'], 'global_budget')
+        self.assertEqual(output['trace'][-1]['next_state'], 'stop')
+
+    def test_recovery_step_limit_is_visible_and_does_not_issue_extra_requests(self):
+        from discovery.recovery import RecoveryPolicy, recover
+        work = {'work_id': 'work', 'title': 'Paper', 'authors': [], 'external_ids': {}, 'fulltext_urls': []}
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return {'url': url, 'id': str(len(calls)), 'status': 404}, b''
+        result = recover(work, fetch, lambda *_: {'links': []},
+                         hints=['https://example.org/a', 'https://example.org/b'],
+                         policy=RecoveryPolicy(max_steps=2, max_document_requests=8))
+        self.assertLessEqual(len(calls), 2)
+        self.assertEqual(result['steps'], 2)
+        self.assertEqual(result['stop_reason'], 'step_limit')
+        self.assertTrue(all(row.get('next_state') for row in result['trace']))
 
     def test_public_sources_from_another_sample_do_not_stop_recovery(self):
         sources = {
