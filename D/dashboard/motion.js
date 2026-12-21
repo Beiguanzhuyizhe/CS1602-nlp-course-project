@@ -135,6 +135,8 @@
   }
 
   function redraw() {
+    // Reset parallax even while the canvas is outside the viewport or a transition hides it.
+    if (!motionAllowed()) cards.forEach(card => card.style.setProperty("--orbit-depth", "0px"));
     forceDraw = true;
     schedule();
   }
@@ -152,6 +154,9 @@
   observer.observe(canvas);
   new ResizeObserver(redraw).observe(canvas);
   new MutationObserver(redraw).observe(root, {attributes:true, attributeFilter:["data-theme","data-motion"]});
-  preference.addEventListener("change", redraw);
+  preference.addEventListener("change", event => {
+    if (event.matches) root.dataset.motion = "reduce";
+    redraw();
+  });
   document.addEventListener("visibilitychange", () => { last = 0; redraw(); });
 })();

@@ -37,6 +37,23 @@ def secret(name):
     return read_key(name)
 
 
+def parse_response(content, response_format):
+    """Accept one JSON value. Some providers echo the requested format on its own line."""
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as exc:
+        if exc.msg != "Extra data" or response_format != {"type":"json_object"}:
+            raise
+        data=content.lstrip()
+        result,end=json.JSONDecoder().raw_decode(data)
+        tail=data[end:]
+        if (not isinstance(result,dict) or result==response_format or
+                not re.match(r"^[ \t]*[\r\n]",tail) or
+                not re.fullmatch(r'\s*\{\s*"type"\s*:\s*"json_object"\s*\}\s*',tail)):
+            raise
+        return result
+
+
 class Limit(Exception):
     pass
 
@@ -209,7 +226,19 @@ class Services:
         if 'model' in self.online:
             save(self.root/'prompts'/(row['id']+'.json'),req)
         choice=obj['choices'][0]
+        compact_retry=False
         if choice['finish_reason']=='length':
+            # A runaway object does not benefit from repeating a longer identical prompt.
+            # Keep the current passage and source profile intact; drop only document priors.
+            partial = (choice.get('message') or {}).get('content') or ''
+            if (isinstance(inputs, dict) and inputs.get('evidence_policy') and isinstance(partial, str)
+                    and (partial.count('usage_labels') > 8 or re.search(r'(\w{3,24}_)\1{7}', partial))):
+                compact = {k:v for k,v in inputs.items() if k not in
+                           ('abstract','introduction_excerpt','related_occurrences','focus','table_rows','pdf')}
+                from module_c.evidence_policy import RETRY_INSTRUCTIONS
+                compact_retry=True
+                req = dict(req, thinking={'type':'enabled'}, messages=[dict(role='system',content=RETRY_INSTRUCTIONS),
+                                          dict(role='user',content=json.dumps(compact,ensure_ascii=False))])
             req = dict(req, max_tokens=10000)
             try:
                 obj,row=self.inference(False,req)
@@ -227,4 +256,8 @@ class Services:
                 raise ValueError('model response exceeded 10000 output tokens')
         if choice['finish_reason']!='stop':
             raise ValueError('incomplete response')
-        return json.loads(choice['message']['content']),row['id']
+        result=parse_response(choice['message']['content'],req['response_format'])
+        if compact_retry:
+            from module_c.evidence_policy import decode_retry
+            result=decode_retry(result)
+        return result,row['id']

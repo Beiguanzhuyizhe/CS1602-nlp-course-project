@@ -1,5 +1,23 @@
 # D · 调查、报告与评测
 
+## 第四阶段 · 运行与回放
+
+在仓库根目录用 Python 3.12 安装 `python -m pip install -e ./A -e ./B -e ./C numpy PyMuPDF`。启动 `python D/serve_dashboard.py --port 8765` 后打开 [本机调查页](http://127.0.0.1:8765/)。公开示例可直接浏览。新调查在连接页分别验证 DeepSeek、硅基流动 BGE-M3 和本机 GROBID，准备就绪后启动。连接凭据不随报告导出。
+
+```powershell
+python D/oneclick.py name --scholar 林洲汉 --institution "Shanghai Jiao Tong University" --package D/runs/demo_b --out D/runs/demo
+python D/oneclick.py replay-run --source D/runs/demo --out D/runs/demo_replay
+python D/serve_dashboard.py --run D/runs/demo_replay --port 8877
+```
+
+- 姓名入口自动使用 `--repair-pages` 和 `--evidence-policy`。默认策略 v7，深度 10，D 预算为模型 320 次、向量 450 次、身份源 240 次、网页 650 次、400 万 Token、7,200 秒。A、B 的首次发现和采集另计。第三阶段固定包保留历史配置。
+- 可复用已有公开材料和 24 小时内经校验的同配置元数据。姓名命令追加 `--fresh-discovery` 重新取作者和候选池。公开冷启动测试另用 `cold` 和新的空目录。切换数据库或日期可能改变论文集合。
+- 中断后网页重试保留已有检查点。命令行可用 `python D/oneclick.py resume --package D/runs/demo_b --out D/runs/demo --cache D/runs/demo/cache --mode online --repair-pages`。保持策略、输入和缓存一致。
+- `replay-run` 需要完整公开运行目录以及其引用的 B 包、缓存和发现记录。给出新的空输出目录，检查 `comparison.json` 的 7 项和 `external_calls=0`。仅有展示 ZIP 时可双击 `index.html` 离线浏览，重算需完整本地运行材料。
+- `selection.json` 记录选样，`recovery/` 保存补查，`evidence_review_final.json` 记录决策，`claims.json`、`people.json`、`summary.json`、`execution.json` 对应主张、署名、覆盖和配置。`report.html` 用于静态阅读。真实报告浏览器检查可在上方 8877 服务启动后运行 `node D/tests/live.e2e.cjs`，需 Playwright 和 Chromium。
+
+冻结结果为 60 篇候选、57 篇定位、92 处有效语境、1 处隔离、18 对确认影响。详见[验收状态](IMPLEMENTATION_STATUS.md)。下文包含第三阶段原包与联调记录。
+
 固定输入的公开冷启动使用 `python D/cold.py A/runs/lin_zhouhan_sources_20261210/handoff.json D/runs/cold01`。该入口直接导入 A 的版本发现与 B 的下载校验。网页调查在首次解析后另用限步补查。旧包中思考模式的 9,000 Token 重试仅可离线读取。在线截断后至多重试一次，上限 10,000。
 
 
@@ -66,7 +84,7 @@ node D/tests/motion.e2e.cjs
 
 连接页面最初回归包含 D 单元/接口测试 63 项，其中 62 通过、1 项因独立副本没有离线回放包而跳过；Playwright 13 个场景通过、无未捕获浏览器异常；固定输入校验为 2 篇代表作 / 60 条候选。该阶段使用模拟提供方响应，真实服务和采集验证见下一节。
 
-### 在线问题修复与续跑验证（2026-12-21）
+### 历史联调 · 在线修复与续跑（2026-12-21，第四阶段冻结前）
 
 `fix/d-online-investigation` 修复两处在线阻断。公开补录来源清单会先校验格式，再按本批论文 ID 选择适用地址。完整清单保存在运行目录的 `public_sources.json`，供同配置断点续跑使用，其他批次的合法地址不会中止当前调查。
 
@@ -78,7 +96,7 @@ node D/tests/motion.e2e.cjs
 
 全文兜底按 `entry.bind → discovery.fulltext.enrich → module_b.core.run / recovery.recover → Investigation.recover → discovery.recovery.recover → module_b.alternates.inspect_version` 接线。B 的首次恢复每篇最多访问 8 个来源；二次补查使用 A 的有限状态调度器，默认 24 次适配器调用（含元数据）、12 次正文获取、每地址临时失败重试 1 次，300 秒后不再发起新动作。正文的重试计入 12 次；底层 HTTP 重试和重定向另计。D 服务另有总 Web 预算 650 次，所有源访问继续经过同一服务适配器。C 的最大 10 轮用于语义补证据，独立计数。策略可通过 Python API 的 `RecoveryPolicy` 调整，CLI 当前使用默认值。
 
-本批 26 条待补查记录返回 2 条成功、2 条重复版本、22 条未取得可核实全文。成功来源分别为 VLDB 公开版本和已有人工补录的高校机构库地址。Crossref 坏记录隔离修复已接入本分支，对同一批已保存响应的离线对照未增加新地址。B 分支的 S2 DOI、HAL 和额外机构库附件发现目前只接在其独立冷启动入口中，D 正式链路尚未调用。
+本批 26 条待补查记录返回 2 条成功、2 条重复版本、22 条未取得可核实全文。成功来源分别为 VLDB 公开版本和已有人工补录的高校机构库地址。Crossref 坏记录隔离修复已接入本分支，对同一批已保存响应的离线对照未增加新地址。该批早于额外搜源接线。第四阶段 D 的补查已通过 B 调用 S2 DOI、HAL DOI 和 OpenAlex 检索。
 
 新批次补查 19 条，成功 4、重复版本 1、无可核实全文 14。成功项中三份是 arXiv 历史版本，帮助已有全文恢复引用；一份补上此前缺失的独立论文。因此全文净增 1 篇，引用定位净增 2 篇。最终仍有 13 篇缺全文、4 篇引用待定位。详细记录在运行目录 `recovery/*.json`，初次采集诊断在 B 包 `raw/acquisition_attempts.jsonl`。
 

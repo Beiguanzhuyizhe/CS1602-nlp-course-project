@@ -97,6 +97,11 @@ def cmd_replay(args):
     run([PYTHON, str(REPO / "D/baseline.py"), "--reference", str(bundle / "verified"), "--replay", str(out)], "compare")
 
 
+def cmd_replay_run(args):
+    from replay_run import replay
+    replay(resolve_repo(args.source), resolve_repo(args.out), run)
+
+
 def resume_command(args):
     root = resolve_repo(args.out)
     cache = resolve_repo(args.cache)
@@ -125,6 +130,12 @@ def resume_command(args):
     if args.repair_pages or (root / "page_verified").exists():
         command.append("--repair-pages")
     flags = settings.get("flags") or execution.get("flags") or {}
+    if flags.get("evidence_policy") or (not settings and (selection.get("spec") or {}).get("candidate_strategy") == "influence"):
+        command.append("--evidence-policy")
+        if flags.get("policy_version"):
+            command.extend(["--policy-version",str(flags["policy_version"])])
+    elif flags.get("focused_review"):
+        command.append("--focused-review")
     for flag, enabled in flags.items():
         if enabled is False:
             command.extend(["--" + flag.replace("_", "-"), "false"])
@@ -171,8 +182,10 @@ def cmd_name(args):
     )
     command = [PYTHON, "-B", str(REPO / "D/investigate.py"), str(package), str(out),
                "--spec", str(spec_path), "--scholar", args.scholar,
-               "--institution", args.institution, "--mode", "online", "--repair-pages",
+               "--institution", args.institution, "--mode", "online", "--repair-pages", "--evidence-policy",
                "--depth", str(args.depth)]
+    if args.fresh_discovery:
+        command.append("--fresh-discovery")
     if args.public_sources:
         command.extend(["--public-sources", str(resolve_repo(args.public_sources))])
     elif PUBLIC_SOURCES.is_file() and args.scholar in ("林洲汉", "Zhouhan Lin"):
@@ -205,6 +218,10 @@ def build_parser():
     replay.add_argument("--bundle", default=str(PHASE3))
     replay.add_argument("--out", default=str(DEFAULT_REPLAY))
 
+    recent = sub.add_parser("replay-run", help="Recompute a completed public name investigation offline.")
+    recent.add_argument("--source", required=True)
+    recent.add_argument("--out", required=True)
+
     resume = sub.add_parser("resume", help="Resume a previous investigation without repeating finished contexts.")
     resume.add_argument("--package", required=True)
     resume.add_argument("--out", required=True)
@@ -228,6 +245,7 @@ def build_parser():
     name.add_argument("--anchor-title", action="append", default=[])
     name.add_argument("--spec")
     name.add_argument("--public-sources")
+    name.add_argument("--fresh-discovery", action="store_true", help="Fetch the publication and citation pool again")
     name.add_argument("--depth", type=int, choices=range(11), default=10)
     name.add_argument("--package", default="D/runs/new_b")
     name.add_argument("--out", default="D/runs/new_report")
@@ -247,6 +265,7 @@ def main(argv=None):
     commands = dict(check=cmd_check, baseline=cmd_baseline, replay=cmd_replay, resume=cmd_resume,
                     cold=cmd_cold, name=cmd_name)
     commands["online-fixed"] = cmd_online_fixed
+    commands["replay-run"] = cmd_replay_run
     try:
         commands[args.command](args)
     except SystemExit:

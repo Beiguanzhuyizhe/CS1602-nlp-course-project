@@ -130,6 +130,10 @@ def table_view(table_rows):
 REVIEW_ACTIONS = {
     "search": "查阅补充文献",
     "review": "复核引用语境",
+    "focused_review": "复核具体贡献与来源",
+    "attribution_review": "核对评价对象及转折",
+    "table_binding": "核对表格中的研究与文献编号",
+    "review_rejected": "复核证据未通过原文校验",
     "speaker_check": "核对评价对象",
     "repair": "校准原文位置",
     "expand_context": "扩展引用上下文",
@@ -142,6 +146,8 @@ REVIEW_STOPS = {
     "depth_limit": "补查达到本次上限",
     "link_conflict": "引用归属待核",
     "technical_failure": "补查暂未完成",
+    "tool_error": "补查工具未完成",
+    "invalid_quote": "原文位置校验未通过",
 }
 
 
@@ -163,10 +169,8 @@ def review_steps(case, claim):
 
 
 def evidence_statement(text):
-    return (text or "").replace(
-        "评价对象为RASAT；作者称其显式建模自然语言问题与模式关系从而改进T5-3B，并将其列为基准模型比较。后文重训属于实验设置/基准比较，不能据此推断采用其方法组件。",
-        "作者指出，RASAT 通过显式建模自然语言问题与数据库模式的关系改进了 T5-3B。在对比实验中，作者重新训练了 RASAT 作为基线。",
-    )
+    """Leave the meaning and limitations of the recorded judgment intact."""
+    return (text or "").strip()
 
 
 def pair_impact(occurrences):
@@ -179,22 +183,36 @@ def pair_impact(occurrences):
     return "not_observed"
 
 
+def identity_detail(person):
+    evidence = person.get("evidence") or {}
+    source = evidence.get("source") or {}
+    url = source.get("url") if isinstance(source, dict) else source
+    if not url:
+        url = person.get("source")
+    year = evidence.get("year")
+    timing = {"before_publication": "发文前已获评", "after_publication": "发文后获评",
+              "same_year": "同年，先后待核", "unknown": "获评年份未核实"}.get(person.get("timing"))
+    parts = [evidence.get("title"), evidence.get("affiliation"),
+             str(year) + " 年获评" if year else None,
+             "论文 " + str(person["paper_year"]) if person.get("paper_year") else None, timing,
+             evidence.get("quote")]
+    return " · ".join(v for v in parts if v), url if str(url).startswith("https://") else None
+
+
 def authors_from_run(people, supplemental):
     authors = []
     for person in people or []:
         if person.get("status") != "verified":
             continue
-        evidence = person.get("evidence") or {}
-        detail = " · ".join(part for part in (
-            evidence.get("title"),
-            "论文 " + str(person.get("paper_year") or ""),
-            evidence.get("quote"),
-        ) if part)
+        detail, url = identity_detail(person)
         authors.append({
             "id": person.get("id") or person.get("name"),
+            "identity_key": person.get("identity_key") or person.get("id") or person.get("name"),
+            "timing": person.get("timing") or "unknown",
             "name": person.get("name"),
             "work": person.get("work"),
             "kind": "identity",
+            "source": url,
             "detail": detail or "公开来源已核验",
         })
     for record in supplemental or []:
@@ -258,8 +276,8 @@ def map_run(run_dir):
         quote = ((claim.get("quotes") or [{}])[0] or {})
         occurrence = {
             "id": claim.get("evidence_id"),
-            "section": location.get("section"),
-            "section_kind": location.get("section_kind") or case.get("section_kind"),
+            "section": claim.get("section") or location.get("section"),
+            "section_kind": claim.get("section_kind") or location.get("section_kind") or case.get("section_kind"),
             "page": location.get("page_start"),
             "page_end": location.get("page_end"),
             "paragraph_id": location.get("paragraph_id"),
@@ -270,8 +288,10 @@ def map_run(run_dir):
             "scope": claim.get("scope"),
             "quote": quote.get("quote") or "",
             "quote_check": quote.get("quote_check"),
-            "context_id": quote.get("context_id"),
-            "source": claim.get("source") or "",
+            "context_id": claim.get("context_id") or quote.get("context_id"),
+            "version": claim.get("version"),
+            "extent": claim.get("extent"),
+            "source": claim.get("version_url") or claim.get("source") or "",
             "sha256": claim.get("sha256") or "",
             "rationale": evidence_statement(case.get("rationale") or claim.get("rationale") or claim.get("reason")),
             "limitations": claim.get("limitations") or case.get("limitations") or "",
@@ -307,7 +327,10 @@ def map_run(run_dir):
     coverage_raw = summary.get("coverage") or {}
     candidates = summary.get("candidates") or len({pair["citing_id"] for pair in pairs})
     missing = coverage_raw.get("fulltext_missing")
-    fulltext = candidates - missing if isinstance(missing, int) else coverage_raw.get("fulltext") or coverage_raw.get("context_ready") or 0
+    fulltext = summary.get("parsed_works")
+    if fulltext is None:
+        fulltext = (candidates - missing - coverage_raw.get("parse_failed",0) - coverage_raw.get("not_attempted",0)
+                    if isinstance(missing, int) else coverage_raw.get("fulltext") or coverage_raw.get("context_ready") or 0)
     valid = summary.get("valid")
     isolated = summary.get("isolated")
     if valid is None:
@@ -323,12 +346,14 @@ def map_run(run_dir):
         spec = selection.get("spec") or {}
         reproduce = {
             "scholar": scholar_fields(selection),
-            "input": {name: spec[name] for name in ("scholar_name", "institution", "anchor_titles") if name in spec},
+            "origin": selection.get("origin"),
+            "input": {name: spec[name] for name in ("scholar_name", "institution", "anchor_titles", "as_of", "max_citing_scan", "candidates_per_work", "candidate_strategy") if name in spec},
             "execution": {name: execution[name] for name in ("package_hash", "mode", "channels", "run_calls", "limits", "depth", "flags") if name in execution},
             "settings_id": settings.get("id"),
         }
     return {
         "data_kind": "run",
+        "origin": selection.get("origin"),
         "notice": "调查报告",
         "scholar": scholar_fields(selection),
         "representatives": [
@@ -347,7 +372,7 @@ def map_run(run_dir):
             "public_auto_pairs": max(0, unique_pairs - authorized),
             "authorized_supplement_pairs": authorized,
             "human_assisted_identities": summary.get("supplemental_records") or sum(1 for row in supplemental or [] if row.get("status") == "corroborated"),
-            "public_auto_identities": (summary.get("identity") or {}).get("verified") or 0,
+            "public_auto_identities": summary.get("verified_citing_authors", (summary.get("identity") or {}).get("verified") or 0),
         },
         "progress": {
             "stage": "报告导出",
@@ -356,7 +381,9 @@ def map_run(run_dir):
             "stages": [{"id": "report", "label": "报告导出", "status": "done"}],
             "failures": [],
         },
-        "authors": authors_from_run(people, supplemental),
+        "authors": [a for a in authors_from_run(people, supplemental) if a.get("human_assisted") or
+                    any(p["citing_id"] == a["work"] and any(not o["isolated"] for o in p["occurrences"])
+                        for p in pairs)],
         "reproduction": reproduce,
         "pairs": pairs,
     }

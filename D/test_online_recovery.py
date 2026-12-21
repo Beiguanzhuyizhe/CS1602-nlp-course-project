@@ -148,6 +148,18 @@ class OnlineRecoveryTests(unittest.TestCase):
                 self.assertEqual(saved['max_tokens'], 10000)
                 self.assertEqual(saved['thinking']['type'], 'enabled' if thinking else 'disabled')
 
+    def test_truncated_profile_preserves_list_input(self):
+        chunks = [{'section':'introduction','text':'Our contributions'}]
+        short = {'choices':[{'finish_reason':'length','message':{'content':'{'}}]}
+        done = {'choices':[{'finish_reason':'stop','message':{'content':'{}'}}]}
+        with TemporaryDirectory() as tmp:
+            service = Services(tmp, ['model'])
+            with patch.object(service, 'inference', side_effect=[(short, {'id':'a'}), (done, {'id':'b'})]) as call:
+                self.assertEqual(service.ask('profile', chunks), ({}, 'b'))
+            requests = [c.args[1] for c in call.call_args_list]
+            self.assertEqual([r['max_tokens'] for r in requests], [1500, 10000])
+            self.assertEqual(requests[0]['messages'], requests[1]['messages'])
+
     def test_legacy_thinking_retry_is_offline_only(self):
         short = ({'choices': [{'finish_reason': 'length'}]}, {'id': 'short'})
         done = ({'choices': [{'finish_reason': 'stop', 'message': {'content': '{}'}}]}, {'id': 'legacy'})
@@ -165,6 +177,28 @@ class OnlineRecoveryTests(unittest.TestCase):
                                          [4800, 10000, 9000])
                         self.assertFalse((Path(tmp)/'prompts').exists())
 
+    def test_runaway_schema_gets_one_compact_retry_with_verbatim_context(self):
+        truncated = {'choices': [{'finish_reason':'length','message':{'content':'"usage_labels_other":' * 20}}]}
+        fields = ['citing_authors','description','target','generic','neutral',['background'],
+                  '',None,'',None,'','none','','none','',False,'Grounded','','']
+        answer = {chr(65+i):v for i,v in enumerate(fields)}
+        complete = {'choices': [{'finish_reason':'stop','message':{'content':json.dumps(answer)}}]}
+        data = dict(evidence_policy=True, context='We use [6].', marker='[6]', profile=[{'id':1}],
+                    abstract='large prior', introduction_excerpt='more', evidence=['original'])
+        with TemporaryDirectory() as tmp:
+            service = Services(tmp, [])
+            with patch.object(service, 'inference', side_effect=[(truncated,{'id':'a'}),(complete,{'id':'b'})]) as call:
+                obj, trace_id=service.ask('Return JSON', data)
+                self.assertEqual((obj['usage_labels'],obj['quote'],trace_id), (['background'],'@context','b'))
+                self.assertEqual(call.call_count,2)
+                prompt = call.call_args_list[-1].args[1]
+                shortened = json.loads(prompt['messages'][1]['content'])
+                self.assertNotIn('abstract', shortened)
+                self.assertIn('abstract', data)
+                for key in ('context','marker','profile','evidence'):
+                    self.assertEqual(shortened[key], data[key])
+                self.assertEqual(prompt['max_tokens'],10000)
+
     def test_ten_thousand_token_limit_stops_after_one_retry(self):
         truncated = {'choices': [{'finish_reason': 'length', 'message': {'content': '{'}}]}
         with TemporaryDirectory() as tmp:
@@ -173,6 +207,21 @@ class OnlineRecoveryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, '10000'):
                     service.ask('Return JSON.', {})
             self.assertEqual(response.call_count, 2)
+
+    def test_only_the_exact_provider_format_echo_is_accepted(self):
+        with TemporaryDirectory() as tmp:
+            service=Services(tmp, [])
+            for tail in ['\n{"type":"json_object"}','\n{"label":"conflict"}',
+                         '\n{"type":"json_object","other":1}', ' trailing', '{"type":"json_object"}']:
+                text='{"answer":1}'+tail
+                complete={'choices':[{'finish_reason':'stop','message':{'content':text}}]}
+                with patch.object(service,'inference',return_value=(complete,{'id':'raw'})) as given:
+                    if tail=='\n{"type":"json_object"}':
+                        self.assertEqual(service.ask("Return JSON.",{}),({"answer":1},"raw"))
+                    else:
+                        with self.assertRaises(json.JSONDecodeError):
+                            service.ask("Return JSON.",{})
+                    self.assertEqual(given.call_count,1)
 
     def test_complete_cached_response_needs_no_additional_request(self):
         complete = {'choices': [{'finish_reason': 'stop', 'message': {'content': '{}'}}]}
