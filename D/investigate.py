@@ -261,6 +261,12 @@ def main():
     for flag in FLAGS:
         ap.add_argument('--'+flag.replace('_','-'),type=boolean,default=True)
     args=ap.parse_args()
+    public_sources=load(args.public_sources) if args.public_sources else {}
+    if (not isinstance(public_sources,dict) or
+            any(not isinstance(urls,list) or
+                not all(isinstance(url,str) and url.startswith('https://') for url in urls)
+                for urls in public_sources.values())):
+        ap.error('Invalid public source list')
     flags={f:getattr(args,f) for f in FLAGS}
     if args.bm25 or not flags['retrieval']:
         flags['embedding']=False
@@ -299,11 +305,8 @@ def main():
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     if args.public_sources:
-        app.hints=load(args.public_sources)
-        for wid,urls in app.hints.items():
-            if wid not in app.works or not isinstance(urls,list) or not all(isinstance(u,str) and u.startswith('https://') for u in urls):
-                ap.error('Invalid public source list')
-        save(root/'public_sources.json',app.hints)
+        app.hints={wid:urls for wid,urls in public_sources.items() if wid in app.works}
+        save(root/'public_sources.json',public_sources)
     if args.resume and args.stage=='all' and (root/'b_final_verified_path.json').exists():
         args.package=REPO/load(root/'b_final_verified_path.json')['path']
         app=Investigation(args.package,root,s,not args.bm25,args.depth)
