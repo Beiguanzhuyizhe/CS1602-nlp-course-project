@@ -37,19 +37,45 @@ def group_evaluation(ctx, row):
                    limitations='仅限组级评价，无法分离其中单篇的性能贡献。', query='')
 
 
+def attention_pair(passage):
+    """Locate two numbered calculations. Preserve offsets in PDF page coordinates.
+
+    Recognize a matrix product or the equivalent per-token scoring, normalization
+    and weighted sum. This is supporting evidence, not a stand-alone classifier.
+    """
+    matrix = re.search(
+        r'(?is)^.{0,400}?\b([A-Z])\s*=\s*softmax\s*\(.{0,86}?tanh.{0,65}?H\w*'
+        r'.{0,36}?\((\d+)\).{0,540}?=\s*\1\s*(?:[Tᵀ⊤]|\^\{?T\}?)?\s*H\w*\s*\((\d+)\)',
+        passage)
+    if matrix:
+        return matrix, list(matrix.groups()[1:]), 'matrix'
+    scalar = re.search(
+        r'(?is)^.{0,420}?\b([a-z])\s*[_ ]?i\s*=\s*.{1,22}?tanh\s*\(.{1,48}?\)\s*\((\d+)\)'
+        r'.{0,250}?([αa])\s*=\s*softmax\s*\(\s*\1\s*\)'
+        r'.{0,220}?=\s*(?:[a-z]\s*)?[∑ΣX].{0,26}?\3\s*[_ ]?i\s*h\s*[_ ]?i\s*\((\d+)\)',
+        passage)
+    if scalar:
+        return scalar, [scalar[2], scalar[4]], 'per_token'
+    return None, [], None
+
+
 def compare_formulas(ctx, profile, sources):
     """Require both operations in the same local PDF passage, with two source locators."""
     if not sources:
         return None
-    group = ctx['citation_group']
+    group = ctx.get('citation_group') or {}
     members = [m['entry_id'] for m in group.get('members', [])]
-    if len(set(members)) < 2 or group.get('target_entry_id') not in members:
+    if group.get('target_entry_id') not in members:
         return None
     marker = ctx['callout']['marker']
-    if ctx['quote'].count(marker) != 1:
+    if not marker or ctx['quote'].count(marker) != 1:
         return None
-    nearby = ctx['quote'].split(marker)[1][:750]
-    if not re.search(r'we (?:apply|use|adopt) the self-attentive mechanism', nearby, re.I):
+    before, after = ctx['quote'].split(marker)
+    adjacent = re.search(r'\[\s*\d+\s*\]\s*[,;]\s*$', before) or re.match(r'\s*[,;]\s*\[\d+\]',after)
+    if len(set(members)) < 2 and not adjacent:
+        return None
+    nearby = before[-154:] + ' ' + after[:235]
+    if not re.search(r'\bwe\s+(?:apply|use|adopt|employ|implement|follow)\w*\b', nearby, re.I):
         return None
     pages, target = sources()
     marker_re = r'\s*'.join(map(re.escape, marker))
@@ -58,13 +84,8 @@ def compare_formulas(ctx, profile, sources):
         if len(matches) != 1:
             continue
         start = matches[0].start()
-        # Different orientations of A. The positional embedding is an additional input.
-        citing = re.search(r'^.{0,80}?we (?:apply|use|adopt) the self-attentive mechanism'
-                           r'.{0,390}?two-layer MLP.{0,100}?A\s*=\s*Softmax\s*\(MLP'
-                           r'.{0,60}?Tanh.{0,35}?H\w*\s*\+\s*P.{0,12}?\((\d+)\)'
-                           r'.{0,450}?weighted sum.{0,95}?=\s*A[Tᵀ]\s*H\w*\s*\((\d+)\)',
-                           text[start:start+1200], re.I | re.S)
-        if not citing:
+        citing, equations, family = attention_pair(text[start:start+1200])
+        if not citing or equations[0] == equations[1]:
             continue
         for item in profile['items']:
             if item['type'] != 'formula' or not re.search('softmax.*tanh', item['quote'], re.I | re.S):
@@ -79,7 +100,7 @@ def compare_formulas(ctx, profile, sources):
                 return dict(target=dict(item, end=end, quote=target[a:end]), members=members,
                             citing=dict(page=page, start=start, end=start+citing.end(),
                                         quote=citing[0], basis='pdf_page'),
-                            target_equations=list(origin.groups()), citing_equations=list(citing.groups()))
+                            target_equations=list(origin.groups()), citing_equations=equations, form=family)
     return None
 
 

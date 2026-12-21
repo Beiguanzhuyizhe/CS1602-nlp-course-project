@@ -190,38 +190,103 @@ def baseline(ctx,obj):
 
 
 def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True,matching=True,review=True,
-           focused=False,sources=None):
+           focused=False,sources=None,table_support=None,shared_review=False,check_subject=False):
     if not 0<=depth<=10:
         raise ValueError('depth must be 0..10')
     if focused:
         from .contribution import verify, dimensions, FOCUS
+    policy = bool(meta.get('evidence_policy') and focused)
+    system = SYSTEM
+    if policy:
+        from .evidence_policy import check as verify, local_draft, POLICY
+        system = POLICY
     empty=0
     trace=[]
     dispute=None
     def finish(row,reason):
         pending=bool(row.get('query'))
         failure=reason=='tool_error'
-        if focused and pending and dispute and review and reason not in ('invalid_quote','tool_error'):
+        # Pass only the referenced table to the existing review, never the whole PDF.
+        table = None
+        if policy and review and table_support and reason not in ('tool_error', 'invalid_quote'):
+            from .stance import table_context
+            table = table_context(row, table_support)
+            if table:
+                trace.append(dict(action='table_binding', **table))
+        # A shared claim without a formula match needs one joint check, not two votes.
+        shared=bool(policy and shared_review and review and not table and not row.get('formula_check')
+                    and row.get('attribution',{}).get('scope')=='shared_group'
+                    and row.get('usage_labels') in (['method_adoption'],['other'],['background'])
+                    and (row['usage_labels']==['method_adoption'] or
+                         (row.get('review_link') and row['sentiment'] in ('positive','negative','mixed'))))
+        # A table can support a score without identifying the source of an operation.
+        # Use the same one-call, two-question review even for confident initial uses.
+        if shared or (check_subject and table and row.get('usage_labels')==['method_adoption']
+                      and not row.get('formula_check')):
+            row.update(operation_dispute=True,review_link=True)
+        if policy and (pending or row.get('review_link')) and row.get('operation_dispute') and review and reason not in ('invalid_quote','tool_error'):
+            from .operation import review as operation_review
+            try:
+                trace.append(operation_review(ctx,profile,payload,row,ask,table=table,shared=shared))
+                pending=bool(row.get('query'))
+            except LookupError:
+                raise
+            except Exception as exc:
+                if str(exc)=='cache integrity failure':
+                    raise
+                trace.append(dict(action='review_error',reason=type(exc).__name__))
+                failure=True
+        elif focused and pending and dispute and review and reason not in ('invalid_quote','tool_error'):
             initial, packet = dispute
             try:
-                revised,tid=ask(SYSTEM,dict(packet,draft=initial,review=FOCUS),True)
+                revised,tid=ask(system,dict(packet,draft=initial,review=FOCUS),True)
+                if policy:
+                    revised=local_draft(ctx,revised)
                 trace.append(dict(action='focused_review',id=tid))
                 checked=classify(revised)
                 row=verify(ctx,revised,profile,checked,sources,bool(seen))
                 pending=bool(row.get('query'))
-            except (ValueError,TypeError,KeyError):
+            except (ValueError,TypeError,KeyError) as exc:
+                if str(exc)=='cache integrity failure':
+                    raise
                 trace.append(dict(action='review_rejected',reason='invalid_evidence'))
             except Exception as exc:
-                if str(exc)=='cache integrity failure':
+                if str(exc)=='cache integrity failure' or (policy and isinstance(exc, LookupError)):
                     raise
                 failure=True
                 trace.append(dict(action='review_error',reason=type(exc).__name__))
+        if (policy and review and reason == 'resolved' and not pending
+                and not any(x['action']=='focused_review' for x in trace)):
+            from .stance import warrants, review as stance_review
+            if warrants(ctx,row):
+                try:
+                    trace.append(stance_review(ctx,profile['title'],row,ask,table=table,
+                                               check_subject=check_subject))
+                except (ValueError, TypeError, KeyError) as exc:
+                    if str(exc)=='cache integrity failure':
+                        raise
+                    trace.append(dict(action='review_rejected',reason='invalid_stance'))
+                except LookupError:
+                    raise
+                except Exception as exc:
+                    trace.append(dict(action='review_error',reason=type(exc).__name__))
+        if policy and row.get('review_link') and not any(
+                step.get('kind')=='operation' and step.get('applied') for step in trace):
+            from .evidence_policy import unresolved_link
+            unresolved_link(row)
         if row['impact']=='pending':
             row['impact']='unknown'
         row.pop('query',None)
         row.update(stop_reason=reason,trace=trace,sufficiency=dict(
             intent=bool(row['usage_labels']),sentiment=row['sentiment']!='unknown',
             contribution=bool(row.get('target_evidence')),impact=row['impact']!='unknown'))
+        if policy and row['source_quotes']:
+            from .evidence_policy import excerpt
+            excerpt(ctx, row)
+            # A mention of a component is not adoption. Only export an extent
+            # for supported use or inspiration, not for a descriptive comparison.
+            if not row.get('target_evidence') and set(row['usage_labels']) <= {'background','result_comparison'}:
+                row['extent'] = 'generic'
         if focused:
             row['dimension_status']=dimensions(row,pending,failure)
         return row
@@ -244,22 +309,26 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
         row=None
         for attempt in range(2):
             try:
-                draft,trace_id=ask(SYSTEM,payload)
+                draft,trace_id=ask(system,payload)
             except Exception as exc:
-                if not focused or str(exc)=='cache integrity failure':
+                if not focused or (policy and isinstance(exc, LookupError)) or str(exc)=='cache integrity failure':
                     raise
                 trace.append(dict(action='judge_error',level=level,reason=type(exc).__name__))
                 return finish(previous or abstain('模型调用未完成'),'tool_error')
             trace.append(dict(action='judge',level=level,id=trace_id))
             try:
+                if policy:
+                    draft=local_draft(ctx,draft)
                 row=classify(draft)
                 break
             except (KeyError,TypeError,ValueError):
                 payload['retry']='Select @focus and supply evaluation_phrase verbatim if positive or mixed. If influential refers to a different object, choose neutral. Include use_phrase for adoption.'
         if not row and draft.get('sentiment')=='mixed':
-            corrected,tid=ask(SYSTEM,dict(payload,correction='Use @focus. A comparison of concurrent approaches does not prove extension. Do not infer criticism from praise of the citing system. Return the full schema.'))
+            corrected,tid=ask(system,dict(payload,correction='Use @focus. A comparison of concurrent approaches does not prove extension. Do not infer criticism from praise of the citing system. Return the full schema.'))
             trace.append(dict(action='repair',level=level,id=tid))
             try:
+                if policy:
+                    corrected=local_draft(ctx,corrected)
                 row=classify(corrected)
                 draft=corrected
             except (ValueError,TypeError,KeyError):
@@ -305,7 +374,7 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
         try:
             hits=retrieve(row['query'],level+1)
         except Exception as exc:
-            if not focused or str(exc)=='cache integrity failure':
+            if not focused or (policy and isinstance(exc, LookupError)) or str(exc)=='cache integrity failure':
                 raise
             trace.append(dict(action='search_error',level=level+1,reason=type(exc).__name__))
             return finish(row,'tool_error')
