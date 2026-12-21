@@ -197,21 +197,17 @@ caption { text-align: left; margin: 6px 0; color: var(--muted); }
 
 /* Citation galaxy and navigation */
 .brand,.brand:hover { color:var(--ink);padding:0;border:0;background:transparent;text-align:left; }
-#opening:not([hidden]) { position:fixed;inset:0;background:#071311;color:#f7f7ef;z-index:1000;cursor:pointer;overflow:hidden; }
-#opening canvas { position:absolute;inset:0;width:100%;height:100%; }
-.film-top { display:flex;align-items:center;justify-content:space-between;position:absolute;inset:5% 5% auto;letter-spacing:.16em;font:12px monospace; }
-.film-top i { color:#ffc096;font-size:19px;margin:0 8px; }
-.film-top button { border-color:#d9eee460;color:#e2f4ed;background:#07131166; }
-.film-top button:hover { color:#071311;background:#e2f4ed; }
-.flyby { position:absolute;bottom:9%;left:6%;width:min(82%,1050px);text-shadow:0 1px 22px #061511; }
-.flyby small { color:#ffc096;font:13px Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.1em; }
-.flyby strong { display:block;margin-top:14px;font:400 clamp(25px,min(4vw,6vh),65px)/1.03 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere; }
-.flyby::before {content:"";position:absolute;inset:-35% 0 -9vh -6vw;background:linear-gradient(transparent,#071311cf 65%);z-index:-1;}
+/* The live header stays in place while the sky settles onto the hero rings. */
+#opening:not([hidden]) { position:fixed;inset:0;z-index:3;overflow:hidden;color:var(--ink);pointer-events:none; }
+#opening canvas {position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(transparent 5%,black 27%,black 69%,transparent 95%);}
+html[data-opening] .top {position:relative;z-index:4;}
+html[data-opening] main,html[data-opening] #notice {opacity:var(--landing,0);}
+html[data-opening] .hero-orbit::before,html[data-opening] .hero-orbit::after {opacity:var(--rings,0);}
+.flyby {position:absolute;bottom:8%;left:4%;width:min(88%,1000px);isolation:isolate;}
+.flyby small {color:var(--accent);font:13px Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.1em;}
+.flyby strong {display:block;margin-top:14px;font:400 clamp(25px,min(4vw,6vh),65px)/1.03 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere;}
 @media (max-width:520px) {.flyby small {font-size:11px;letter-spacing:.03em;white-space:normal;}}
-.flyby {isolation:isolate;pointer-events:none;}
 @media (max-height:480px) {.flyby strong {font-size:clamp(15px,4.8vh,23px);margin-top:4px;}}
-.film-line { position:absolute;inset:auto 6% 4%;height:1px;background:#eaf4f43d; }
-.film-line::after { content:"";display:block;height:100%;background:#ffc096;transform-origin:left;transform:scaleX(var(--film,0)); }
 .distribution progress { transform-origin:left; }
 @media screen and (prefers-reduced-motion:no-preference) {
   .brand-mark,.orbit-card {transition:translate .6s cubic-bezier(.2,.7,.1,1),rotate .65s, box-shadow .4s;}

@@ -13,7 +13,7 @@ async function run() {
   const browser = await chromium.launch({channel: "msedge", headless: true});
   try {
     const context = await browser.newContext({
-      viewport: {width: 1440, height: 760}, reducedMotion: "no-preference",
+      viewport: {width: 1440, height: 760}, colorScheme:"light", reducedMotion: "no-preference",
       ...(process.env.DASHBOARD_RECORD_VIDEO === "1" ?
         {recordVideo: {dir: output, size:{width: 1440, height:760}}} : {})
     });
