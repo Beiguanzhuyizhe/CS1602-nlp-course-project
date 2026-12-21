@@ -18,11 +18,38 @@ def extract_abstract(package,doc):
     return abstract+'\n\n'+first,'tei_header_abstract_and_pdf_first_two_pages' if abstract else 'pdf_first_two_pages'
 
 
+# Surveys of people collect primary data. Only a survey of the literature
+# carries the review prior. Look at the object of the verb before assigning it.
+_POPULATION = re.compile(
+    r"(?i)\bsurvey(?:\s+of|\s+among|\s+with|\s+involving)?\s+(?:over |about |nearly |more than )?"
+    r"(?:[\d,]+\s+)?(?:[\w-]+\s+){0,3}?"
+    r"(?:participants?|respondents?|patients?|practitioners?|workers?|employees?|"
+    r"visitors?|households?|users?|students?|developers?|volunteers?|adults?)\b"
+)
+_SCHOLARLY = re.compile(r"(?i)\b(?:works?|studies|approaches|methods|literature|papers|publications|algorithms)\b")
+
+
+def _questionnaire(text):
+    subject = _POPULATION.search(text)
+    return bool(subject and not _SCHOLARLY.search(subject[0]))
+
+
 def identify(title,abstract,headings):
     signals=[]
     # Survey assertions must describe this paper, not a cited paper or a customer review.
     title_survey=re.search(r'(?i)\b(?:a survey|a review|systematic review|survey on|survey of)\b',title)
     abstract_survey=re.search(r'(?i)(?:this (?:paper|survey|review)\s+(?:provides?|presents?|reviews?|surveys?|offers?)|we\s+(?:provide|present|conduct))[^.]{0,100}\b(?:review|survey|taxonomy)\b',abstract)
+    # A colon subtitle alone is ambiguous (e.g. a survey of people). Require
+    # the abstract to explicitly describe a review of published work as well.
+    if (re.search(r'(?i):\s*survey\b', title) and
+            re.search(r'(?i)\bsurvey of (?:recent |existing |previous )?(?:work|studies|approaches|methods|literature)', abstract.split('\n\n',1)[0])):
+        title_survey=True
+    if title_survey and _questionnaire(title):
+        title_survey=None
+    if abstract_survey:
+        sentence=abstract[abstract_survey.start():].split('.',1)[0]
+        if _questionnaire(sentence):
+            abstract_survey=None
     if title_survey:signals.append(dict(source='title',quote=title))
     if abstract_survey:signals.append(dict(source='abstract',quote=abstract_survey[0]))
     overview_scope=re.search(r'(?i)\b(?:we review|comprehensive review|systematic review|this survey|review paper|review article)\b',abstract)
