@@ -73,6 +73,7 @@ class Investigation:
         self.modes={}
         self.pdf_dir=None
         self.hints={}
+        self.packets={}
         self.flags={f:True for f in FLAGS}
 
     def init(self):
@@ -98,6 +99,17 @@ class Investigation:
                 self.indexes[k]=idx
             return self.indexes[k]
 
+    def search_index(self,k,question):
+        idx=self.index(k)
+        try:
+            return idx.search(question,3),self.modes.get(k,'hybrid' if self.vector else 'bm25')
+        except Exception as exc:
+            if str(exc)=='cache integrity failure':
+                raise
+            # A missing query vector does not invalidate the document index for later queries.
+            data=self.target_data[k] if k in self.target_data else load(self.package/self.docs[k]['index_path'])
+            return Index(data).search(question,3),'bm25:'+type(exc).__name__
+
     def single(self,ctx):
         cid=ctx['candidate_id']
         title=self.works[ctx['citing_work_id']]['title']
@@ -120,6 +132,9 @@ class Investigation:
                     meta['table_rows']=rows
             except (ValueError, RuntimeError, IndexError, AttributeError) as error:
                 meta['table_error']=type(error).__name__
+        packet=self.packets.get(ctx['context_id'])
+        if packet and self.flags.get('paper_context')=='model':
+            meta['related_occurrences']=packet
         log=[]
         def search(question,level):
             hits=[]
@@ -130,16 +145,9 @@ class Investigation:
                     continue
                 self.seen[unit].add(sig)
                 self.actions[unit]+=1
-                idx=self.index(k)
-                try:
-                    found=idx.search(question,3)
-                except Exception as exc:
-                    if str(exc)=='cache integrity failure':
-                        raise
-                    self.modes[k]='bm25:'+type(exc).__name__
-                    found=Index(self.target_data[k] if k==target else load(self.package/doc['index_path'])).search(question,3)
+                found,mode=self.search_index(k,question)
                 log.append(dict(level=level,id=sig,work=k,query=question,starts=[x['start'] for x in found],
-                                mode=self.modes.get(k,'hybrid' if self.vector else 'bm25')))
+                                mode=mode))
                 for x in found:
                     ident=(ctx['context_id'],k,x['start'])
                     content=key([k,' '.join(x['text'].casefold().split())])
@@ -177,11 +185,17 @@ class Investigation:
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
                       target_work_id=target,citing_work_id=ctx['citing_work_id'],evidence_id='E_'+key(ctx['context_id'])[:16],
                       metadata=meta,actions=log)
+        if packet:
+            from module_c.occurrences import annotate
+            annotate(result,packet,profile.get('aliases',[]))
         save(path,result)
         print(ctx['context_id'],result['stop_reason'],result['usage_labels'],result['sentiment'],flush=True)
         return result
 
     def judge(self,contexts):
+        from module_c.occurrences import packets, pair_report
+        experiment=self.flags.get('paper_context')
+        self.packets=packets(contexts,lambda k: load(self.package/self.docs[k]['index_path'])) if experiment else {}
         jobs=defaultdict(list)
         for c in contexts:
             jobs[c['candidate_id']].append(c)
@@ -189,6 +203,9 @@ class Investigation:
             return [self.single(x) for x in items]
         with ThreadPoolExecutor(4) as executor:
             results=sum(executor.map(group,jobs.values()),[])
+        if experiment:
+            save(self.root/'paper_experiment.json',dict(mode=experiment,run_calls=self.s.run_calls,
+                 model=os.getenv('DEEPSEEK_MODEL','deepseek-v4-flash'),pairs=pair_report(results)))
         save(self.root/'evidence_review_final.json',results)
         save(self.root/'b_final_verified_path.json',dict(path=os.path.relpath(self.package,REPO).replace('\\','/')))
         return results
@@ -266,6 +283,7 @@ def main():
     ap.add_argument('--corroboration',type=Path,help='Supplemental reviewed identity sources, saved separately')
     ap.add_argument('--public-sources',type=Path,help='Reviewed public URLs, keyed by the citing work ID')
     ap.add_argument('--pdf-dir',type=Path,help='Authorized PDF files named by candidate ID, local use only')
+    ap.add_argument('--paper-context',choices=['local','model'],help='Experiment on related occurrences, judge only')
     ap.add_argument('--requested',type=Path,help='JSON array of author identifiers')
     ap.add_argument('--active',type=Path)
     ap.add_argument('--mode',choices=['online','hybrid','offline'],default='offline')
@@ -294,6 +312,10 @@ def main():
         flags['embedding']=False
     args.bm25=not flags['embedding']
     channels={'online':['web','model','vector','identity'],'offline':[],'hybrid':args.enable}[args.mode]
+    if args.paper_context:
+        if args.stage!='judge' or not flags['use_llm'] or not flags['validation']:
+            ap.error('--paper-context requires --stage judge, model and validation')
+        flags['paper_context']=args.paper_context
     root=args.root
     if args.pdf_dir and (channels or args.cache or root.resolve().is_relative_to(REPO)):
         ap.error('Use a separate offline root outside the repository without a shared cache')
@@ -356,7 +378,7 @@ def main():
                 app=Investigation(package,root,s,not args.bm25,args.depth)
         app.flags=flags
         app.resume=args.resume
-        if not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
+        if args.paper_context or not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
             save(root/'experimental.json',flags)
         if flags['use_llm'] and flags['contribution_matching']:
             app.init()

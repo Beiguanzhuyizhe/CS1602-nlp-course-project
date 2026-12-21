@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
-from investigate import Services, Limit
+from investigate import Services, Limit, Investigation
 from services import key
 from module_c.inquiry import assess,decide,exact
 from module_c.scholar import byline
@@ -106,6 +106,20 @@ class Tests(unittest.TestCase):
     def test_multiple_occurrences_are_not_grounded(self):
         self.assertFalse(original('my structured attention. my structured attention.', 'my structured attention'))
         self.assertEqual(original('my structured\nattention','my structured attention'),'my structured\nattention')
+
+    def test_query_fallback_does_not_change_later_search_mode(self):
+        app=Investigation.__new__(Investigation)
+        app.modes={}
+        app.vector=True
+        app.target_data={'work':dict(text='example',blocks=[])}
+        with patch.object(app,'index') as index:
+            index.return_value.search.side_effect=[LookupError(),[{'start':0}],ValueError('cache integrity failure')]
+            hits,mode=app.search_index('work','example')
+            self.assertEqual(mode,'bm25:LookupError')
+            self.assertTrue(hits)
+            self.assertEqual(app.search_index('work','cached'),([{'start':0}],'hybrid'))
+            with self.assertRaisesRegex(ValueError,'cache integrity failure'):
+                app.search_index('work','corrupt')
 
     def test_bm25_and_vectors(self):
         text='attention weights '*400+' database sql '*380
