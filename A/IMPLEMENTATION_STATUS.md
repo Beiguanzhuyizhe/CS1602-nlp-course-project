@@ -68,6 +68,15 @@ B 用固定交接文件。C 在 D 的编排下查两侧原文并核验引用作�
 
 冷启动响应回放与原离线包的调查回放是两种检查。网络适配器不缓存202、429或5xx等临时错误的正文，因此两次缓存重放中分别有6条和5条显示缓存缺失。它们属于未获取的20篇，不是新丢失的全文。原始离线包单独重跑，63条判断和身份、统计表仍一致。
 
+## 2026-12-14 A-02 核验与盲评
+
+- 两次分别从空缓存开始，公开初步解析各40/60，Web请求415次和412次，新增0、丢失0。第二次包含离线回放在内用时139秒。两次均为同一台电脑的自测。B的提升目标和另一位组员复跑仍需独立验收。
+- 7篇重要论文的7条引文均对上原语境。58个署名位置中，原身份表40个有机构，辅助核验补齐到58个。按姓名规范化后53个匹配、3个只有首字母、2个冲突。ReFSQL两位作者与目录顺序不同，按姓名匹配后再关联ID。
+- 自动身份表确认1位。机构与学会资料辅助核对2人3项头衔，包含自动确认者。黄庆明在Token-Mixer发表前已有[IEEE Fellow](https://scs.ucas.ac.cn/index.php/zh-cn/news/news/zhnews/502-ieee-fellow)及[CCF会士](https://www.ccf.org.cn/Focus/2018-01-17/622429.shtml)头衔。王元卓的[CCF会士公告](https://www.ccf.org.cn/Membership/Individual_member/Updates/2025-12-24/855538.shtml)晚于ReFSQL发表。其他署名缺乏充分核验依据，不能写成无头衔。
+- 正式评测40条按论文分组，每人20条。7条公开专审、11段本机授权复核单列。首次发布时三组均未收到新的真人回执，未报告正式准确率。组级评价、资源复用等类别的实际覆盖须在裁决后核对。
+- 原11个配置的440条输出与离线重放一致。除独立实验外，另用2次公开arXiv双向全文复核检查UNITE与Symphonym，双方引文均可定位。它们属于开发资料，不进入独立分母。原文可定位不能证明贡献归属。
+- 133项回归测试通过，其中新增23项。合成表单在Edge离线验证了填写、刷新恢复、备份导入、错角色拦截、首次判断保留、正式导出和裁决理由必填。测试文件和真实收件分离。
+
 ## 7. 尚待验收
 
 - [#3 协作基线](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/3) 的[验证工具](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/feat/a-benchmark/A)和 [#10 独立评测](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) 的[盲标与辅助核验工具](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/feat/a-evaluation/A)位于开发分支。请在对应分支查看用法，主干命令不依赖这些脚本。
