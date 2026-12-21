@@ -39,8 +39,10 @@ def _url(value):
 
 def _failure(error):
     message = str(error).casefold()
-    if isinstance(error, LookupError) or 'cache_miss' in message:
+    if 'cache_miss' in message or 'offline cache miss' in message:
         return 'cache_miss'
+    if message in ('challenge', 'access_page'):
+        return 'access_denied'
     if 'identity' in message or 'unconfirmed title' in message:
         return 'identity_mismatch'
     if any(word in message for word in ('timeout', 'timed out', 'connection', 'temporar')):
@@ -94,8 +96,9 @@ class _Recovery:
         except Exception as error:
             if isinstance(error, BudgetExceeded) or type(error).__name__ == 'Limit':
                 self.stop_reason = self.stop_reason or 'global_budget'
+                entry.update(error=type(error).__name__, failure=self.stop_reason, next_state='stop')
                 raise BudgetExceeded(self.stop_reason) from error
-            entry.update(error=type(error).__name__, failure=_failure(error))
+            entry.update(error=type(error).__name__, failure=_failure(error), next_state='next_source')
             self.cache_miss |= entry['failure'] == 'cache_miss'
             raise
 
@@ -114,7 +117,8 @@ class _Recovery:
             return source, body
 
         links, metadata = discover(self.work, metadata_fetch, providers=providers, include_history=not providers)
-        self.trace.extend(dict(item, action='metadata_result') for item in metadata)
+        self.trace.extend(dict(item, action='metadata_result', state='inspect_metadata',
+                               next_state='fetch_document' if links else 'discover_versions') for item in metadata)
         for url, reason in links.items():
             if not providers and reason != 'history':
                 continue
@@ -144,9 +148,6 @@ class _Recovery:
                         continue
                 except BudgetExceeded:
                     break
-                except LookupError:
-                    self.cache_miss = True
-                    continue
                 self.stop_reason = 'sources_exhausted'
                 break
             url, reason = self.queue.popleft()

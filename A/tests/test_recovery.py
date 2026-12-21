@@ -81,6 +81,26 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(result['stop_reason'], 'global_budget')
         self.assertEqual(fetch.call_count, 1)
 
+    def test_budget_stop_records_the_terminal_transition(self):
+        result = recover(WORK, Mock(side_effect=BudgetExceeded('web')), inspect,
+                         hints=['https://example.edu/a'])
+        self.assertEqual(result['trace'][-1]['next_state'], 'stop')
+        self.assertEqual(result['trace'][-1]['failure'], 'global_budget')
+
+    def test_parser_key_error_is_not_reported_as_an_offline_cache_miss(self):
+        def broken_parser(body, source):
+            raise KeyError('missing parser field')
+        result = recover(WORK, Mock(side_effect=response), broken_parser,
+                         hints=['https://example.edu/a'], policy=RecoveryPolicy(max_steps=1))
+        self.assertEqual(result['status'], 'budget')
+        self.assertEqual(result['trace'][0]['failure'], 'parse_error')
+
+    def test_blocked_html_is_classified_as_access_denial(self):
+        result = recover(WORK, Mock(side_effect=response),
+                         lambda *_: {'kind': 'challenge', 'error': 'challenge', 'links': []},
+                         hints=['https://example.edu/a'], policy=RecoveryPolicy(max_steps=1))
+        self.assertEqual(result['trace'][0]['failure'], 'access_denied')
+
     def test_cache_miss_remains_distinct_from_no_public_fulltext(self):
         fetch = Mock(side_effect=LookupError('cache_miss'))
         result = recover(WORK, fetch, inspect, policy=RecoveryPolicy(max_steps=2))
