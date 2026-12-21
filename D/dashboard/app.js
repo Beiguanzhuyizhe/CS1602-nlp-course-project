@@ -26,14 +26,15 @@
       $("page-" + name).classList.toggle("hidden", name !== page);
       document.querySelector(`[data-page="${name}"]`)?.setAttribute("aria-current", name === page ? "page" : "false");
     });
-    if (!state.paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const section = $("page-" + page);
       section.getAnimations().forEach(animation => animation.cancel());
-      section.animate([{opacity: .72, transform:"translateY(6px)"}, {opacity:1,transform:"translateY(0)"}], {duration: 210, easing:"ease-out"});
+      window.atlasReveal(page);
     }
     if (page === "setup") $("setup-scholar").textContent = [$("scholar").value, $("institution").value].filter(Boolean).join(" · ");
     if (page === "export") updateExport();
     if (page === "results") {
+      state.edgeStart = performance.now();
       drawSoon();
       window.scrollTo(0, state.readTop);
     } else { window.scrollTo(0, 0); }
@@ -93,6 +94,7 @@
     $("progress-meta").textContent = state.data.scholar.name + " · " + state.data.scholar.institution;
     $("progress-stage").textContent = p.stage || "";
     $("progress-title").textContent = p.status === "running" ? "正在沿着引用，寻找证据。" : p.status === "failed" ? "调查暂未完成" : "调查过程";
+    $("page-progress").dataset.status = p.status || "idle";
     $("progress-bar").value = p.percent || 0;
     $("progress-percent").textContent = (p.percent || 0) + "%";
     $("progress-paper").textContent = p.current_paper || (p.status === "idle" ? "选择学者并开始调查" : "");
@@ -133,6 +135,10 @@
     $("toggle-list").setAttribute("aria-pressed", String(enabled));
     $("toggle-list").textContent = enabled ? "返回图谱 ↗" : "查看论文列表 ↗";
     if (!enabled) drawSoon();
+    if (enabled && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      $("paper-list").querySelectorAll("tbody tr:nth-child(-n+12)").forEach((row,i)=>
+        row.animate([{opacity:0,translate:"-14px 0"},{}],{duration:340,delay:i*32,fill:"backwards",easing:"ease-out"}));
+    }
   }
 
   function openEvidence(pair, index, fromSidebar = false) {
@@ -220,6 +226,7 @@
     });
     state.nodes = nodes;
     state.edges = edges;
+    state.edgeStart = performance.now();
     state.nodeIndex = new Map(nodes.map(node => [node.id, node]));
     state.selected = nodes.find(node => node.id === state.selected?.id) ||
       nodes.find(node => (node.title || "").includes("DimeRec")) || nodes.find(node => node.pair) || null;
@@ -404,7 +411,20 @@
       ctx.setLineDash(edge.kind === "citation" ? [] : edge.kind === "identity" ? [2,3] : [6,5]);
       ctx.strokeStyle = related ? color("--accent") : color("--line");
       ctx.lineWidth = related ? 1.45 : 1;
+      const along = Math.min(1, (now - state.edgeStart) / 740);
+      if (!state.paused && along < 1) ctx.globalAlpha = .15 + along * .85;
       ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (related && !state.paused) {
+        // Follow the same cubic curve as the selected edge.
+        const t = (now / 2300 + Math.abs(b.y) * .003) % 1;
+        const u = 1-t;
+        const s = t*t*(3-2*t);
+        const x = a.x + (b.x-a.x)*s + 3*u*t*(u-t)*bend;
+        const y = a.y + (b.y-a.y)*s;
+        ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2);
+        ctx.fillStyle = color("--accent"); ctx.fill();
+      }
     }
     ctx.setLineDash([]);
     const many = state.nodes.length > 18;
@@ -659,6 +679,7 @@
         for (const key of ["work", "usage", "mood", "impact", "source", "identity"]) $("filter-" + key).value = "";
         $("filter-isolated").checked = false;
         $("notice").textContent = "调查报告 · 已完成";
+        window.atlasIntro(mapped,false);
         renderHome(); renderProgress(); refreshResults(); renderEvidence();
         show("results");
       } else {
@@ -729,8 +750,8 @@
   }
 
   async function exportStandalone() {
-    const assets = ["styles.css", "motion.js", "app.js", "index.html"];
-    const [css, motion, script, template] = await Promise.all(assets.map(url => fetch(url).then(response => {
+    const assets = ["styles.css", "galaxy.js", "motion.js", "app.js", "index.html"];
+    const [css, galaxy, motion, script, template] = await Promise.all(assets.map(url => fetch(url).then(response => {
       if (!response.ok) throw new Error("asset unavailable");
       return response.text();
     })));
@@ -747,7 +768,7 @@
     doc.querySelector("link[rel=stylesheet]").replaceWith(sheet);
     doc.querySelectorAll("script").forEach(node => node.remove());
     const inline = doc.createElement("script");
-    inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + motion + "\n" + script;
+    inline.textContent = "window.DASHBOARD_DATA=" + data + ";\n" + galaxy + "\n" + motion + "\n" + script;
     doc.body.append(inline);
     download("<!doctype html>\n" + doc.documentElement.outerHTML,"text/html","dashboard-export.html");
   }
@@ -767,13 +788,12 @@
     });
     function setMotionPaused(paused) {
       state.paused = paused;
-      document.documentElement.dataset.motion = state.paused ? "reduce" : "full";
+      document.documentElement.dataset.motion = motionPreference.matches ? "reduce" : "full";
       $("pause").textContent = state.paused ? "继续" : "暂停";
       $("pause").setAttribute("aria-pressed", String(state.paused));
-      $("motion").setAttribute("aria-pressed", String(state.paused));
       drawSoon();
     }
-    $("motion").onclick = $("pause").onclick = () => setMotionPaused(!state.paused);
+    $("pause").onclick = () => setMotionPaused(!state.paused);
     function zoomBy(factor) {
       state.zoom = Math.min(3, Math.max(.5, state.zoom * factor));
       drawSoon();
@@ -814,7 +834,7 @@
     };
     $("occ-switch").onclick = (ev) => {
       const target = ev.target.closest("[data-switch]");
-      if (target) { state.occ = Number(target.dataset.switch); renderEvidence(); }
+      if (target) { state.occ = Number(target.dataset.switch); renderEvidence(); window.atlasReveal("quote"); }
     };
     $("back-graph").onclick = () => show("results");
     $("close-drawer").onclick = () => $("drawer").classList.add("hidden");
@@ -901,10 +921,10 @@
     renderHome(); renderProgress(); refreshResults(); renderEvidence(); bind();
     $("pause").textContent = state.paused ? "继续" : "暂停";
     $("pause").setAttribute("aria-pressed", String(state.paused));
-    $("motion").setAttribute("aria-pressed", String(state.paused));
     const initial = (location.hash || "#home").slice(1);
     show(pages.includes(initial) ? initial : "home");
     if (state.paused) document.documentElement.setAttribute("data-motion", "reduce");
+    window.atlasIntro(state.data, state.page === "home");
     pollJob();
   });
 })();

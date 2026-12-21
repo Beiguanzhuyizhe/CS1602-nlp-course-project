@@ -160,3 +160,66 @@
   });
   document.addEventListener("visibilitychange", () => { last = 0; redraw(); });
 })();
+
+(() => {
+  const pref = matchMedia("(prefers-reduced-motion: reduce)");
+  const byId = id => document.getElementById(id);
+  const sequences = {
+    home: ".hero h1,.hero-copy,.scholar-form,#browse-demo,.orbit-card",
+    setup: "h1,.connection-row,.setup-grid aside,#connection-summary,#start",
+    progress: "h1,.work-paper,.stage,#progress-paper",
+    results: ".page-title,.stat,#funnel,.filters,#graph-layout,#sidebar",
+    evidence: "h1,#evidence-meta,#occ-switch button,#evidence-body",
+    export: "h1,.export-cards .card,aside .reason",
+    quote: "#evidence-body"
+  };
+  const pop = "cubic-bezier(.19,1,.22,1)";
+  const running = new WeakMap();
+  function reveal(page) {
+    if (pref.matches) return;
+    const parent = byId("page-"+(page==="quote" ? "evidence" : page));
+    parent.querySelectorAll(sequences[page]).forEach((item,i)=>{
+      running.get(item)?.cancel();
+      let start = {opacity:0, translate:"0 18px"};
+      if(item.matches("h1,.page-title")) start={opacity:.4,clipPath:"inset(0 0 100% 0)",translate:"0 12px"};
+      if(item.matches(".orbit-card,.export-cards .card")) start={opacity:0,transform:"perspective(700px) rotateX(-28deg) translateY(36px) scale(.95)"};
+      if(item.matches(".stage,#sidebar,.connection-row,#occ-switch button")) start={opacity:0,translate:"-24px 0"};
+      if(item.matches(".stat")) start={opacity:0,clipPath:"inset(0 0 90% 0)",translate:"0 24px"};
+      if(page==="quote") start={opacity:.3,translate:"16px 0"};
+      running.set(item,item.animate([start,{}],{duration:660,delay:Math.min(i,8)*55,easing:pop,fill:"backwards"}));
+    });
+    if(page==="results"){
+      parent.querySelectorAll(".distribution progress").forEach((p,i)=>{
+        p.animate([{scale:"0 1"},{scale:"1 1"}],{duration:720,delay:240+28*i,fill:"backwards",easing:pop});
+      });
+    }
+  }
+  window.atlasReveal = reveal;
+  document.addEventListener("atlas-ready",()=>reveal("home"));
+  const orbit = document.querySelector(".hero-orbit");
+  const cards = orbit.querySelectorAll(".orbit-card");
+  function move(x,y) {
+    cards.forEach((item,i)=>{
+      const k = [14,-20,26][i];
+      item.style.translate = x*k+"px "+y*k+"px";
+    });
+  }
+  orbit.addEventListener("pointermove",e=>{
+    if(pref.matches || e.pointerType!=="mouse") return;
+    const rect=orbit.getBoundingClientRect();
+    move((e.clientX-rect.left)/rect.width-.5,(e.clientY-rect.top)/rect.height-.5);
+  });
+  orbit.onpointerleave=()=>move(0,0);
+  pref.addEventListener("change",()=>move(0,0));
+  for (const id of ["deepseek-status","embedding-status","progress-paper","export-message","filter-count"]) {
+    const item=byId(id);
+    if (!item) continue;
+    let previous=item.textContent;
+    new MutationObserver(()=>{
+      if(previous===item.textContent)return;
+      previous=item.textContent;
+      if(!pref.matches && item.getClientRects().length)
+        item.animate([{opacity:.2,translate:"0 7px"},{opacity:1,translate:"0 0"}],{duration:360,easing:pop});
+    }).observe(item,{childList:true,characterData:true,subtree:true});
+  }
+})();
