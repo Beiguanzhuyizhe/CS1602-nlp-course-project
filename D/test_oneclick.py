@@ -41,12 +41,13 @@ class OneclickTests(unittest.TestCase):
     def test_doctor_does_not_print_secret(self):
         with TemporaryDirectory() as tmp:
             secret = Path(tmp) / "deepseek.key"
-            secret.write_text("sk-this-must-never-appear-in-logs-123456", encoding="utf-8")
+            sentinel = "sk-" + "fixture-should-stay-private-" + "0" * 12
+            secret.write_text(sentinel, encoding="utf-8")
             env = os.environ.copy()
             env["DEEPSEEK_API_KEY_FILE"] = str(secret)
             completed = subprocess.run([PYTHON, str(ROOT / "doctor.py")],
                                        cwd=REPO, capture_output=True, text=True, env=env)
-            self.assertNotIn("sk-this-must-never-appear-in-logs-123456", completed.stdout + completed.stderr)
+            self.assertNotIn(sentinel, completed.stdout + completed.stderr)
             self.assertIn("OK DEEPSEEK_API_KEY_FILE", completed.stdout)
 
     def test_replay_without_pack_fails_clearly(self):
