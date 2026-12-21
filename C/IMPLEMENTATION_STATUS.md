@@ -1,5 +1,12 @@
 # C · 实现与验收状态
 
+优先核验动作主体与贡献范围。已复现并修正独立余弦评测误删方法采用、前人使用被误当作本研究采用、具体概念借鉴丢失影响三类问题。
+
+
+## 2026-12-21 作者核验空值兼容
+
+`fix/d-online-investigation` 修复 `scholar.audit` 对 `author_id=null` 的处理，保留作者记录，并使用已有署名、机构和名录证据核验。新批次实际运行曾在此输入处中断，修复后从 62 处已完成判断续跑，生成 52 条作者核验记录及报告。D 新增对应回归，C 原测试 31 项通过。
+
 基线 [phase3-20261214](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/tree/phase3-20261214)。B、C、D 已完成固定样本联调与本机离线回放。独立双人标注和裁决尚未完成。
 
 ## 1. 已完成
@@ -19,6 +26,8 @@
 
 `summary.json` 的 `valid_sentiment` 和 `valid_impact` 排除隔离项。旧字段含 4 条隔离项，影响未知因此显示 5 条。语境数、独立论文对和作者人数不能混作同一个分母。
 
+[C-01 新版复核](docs/contribution-review.md)使用独立的输出目录。59 条中 4 条用途、评价或影响变化，7 条确认项均可定位，独立裁决待完成。
+
 ## 3. 真实证据如何改变判断
 
 DimeRec 的第 5 页列举备选方法，第 6 页涉及实际组件。原调查第 6 页回查一轮后重复提问，影响保留未知。后续独立原页复核提示组件采用，未回填原实验。Trigger-Guided LoRA 检索三轮，找到了使用相似度的陈述，未证明该指标源于目标论文。保留背景判断。
@@ -33,6 +42,8 @@ DimeRec 的第 5 页列举备选方法，第 6 页涉及实际组件。原调查
 
 C 的独立命令依赖 Python 标准库。真实调查还使用 B 的 BM25 关键词检索、NumPy、PyMuPDF 和 D 的模型与网络服务。作者核验尝试 ACL、AAAI、ACM、IEEE 和 CCF 等来源。目录可用性和年度覆盖不一，核对来源时间与论文发表时间后再表述。
 
+[C-02 同篇关联](docs/occurrences.md)已对 11 组 29 处完成两组同版本模型实测，逐段组 37 次、摘要组 34 次，合计 219605 token。两组各 29 处均有可定位短引，影响未知由 1 处变为 2 处。逐段组 5 处、摘要组 1 处检索回退 BM25，保留模型判断。未启用正式汇总。
+
 ## 6. 交接与人工复核
 
 D 读取 `evidence_review_final.json`、`cases/` 与作者核验记录生成报告。按[复核说明](review/README.md)查看真实证据。[#10](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/10) 由 A 牵头，C 维护判定口径，与 A 专审 7 条公开结论，并与 D 独立盲标分配到的半数新样本。授权补充的 11 条只在本地复核。
@@ -40,4 +51,4 @@ D 读取 `evidence_review_final.json`、`cases/` 与作者核验记录生成报�
 ## 7. 未完成与验收目标
 
 - [#6 贡献归属](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/6) 需提升重要争议的双向复核，确保所有重要结论可回原文。独立集目标为情感准确率 ≥80%、用途 Macro-F1 ≥0.70、正向影响精确率 ≥85%，同时报告召回率、未知率和分母。目前没有独立准确率。
-- [#7 同篇多次引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) 需比较独立判断与同篇位置摘要。当前调度按候选分组，语义仍逐条判断。固定样本 41 组关系中，11 组包含 29 处引用，须逐案核查归属与成本，再决定如何汇总。
+- [#7 同篇多次引用](https://github.com/Beiguanzhuyizhe/CS1602-nlp-course-project/issues/7) 已记录逐组差异与成本。完整混合检索需补齐缺失向量。DimeRec 组件来源和 LEVER 未来工作仍需复核，汇总口径待讨论。

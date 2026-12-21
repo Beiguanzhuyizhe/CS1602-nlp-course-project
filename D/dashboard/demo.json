@@ -1,0 +1,149 @@
+{
+  "data_kind": "sample",
+  "notice": "林洲汉 · 公开引用案例",
+  "scholar": {
+    "name": "林洲汉",
+    "english_name": "Zhouhan Lin",
+    "institution": "Shanghai Jiao Tong University"
+  },
+  "representatives": [
+    {
+      "id": "doi:10.48550/arxiv.1703.03130",
+      "title": "A Structured Self-attentive Sentence Embedding",
+      "year": 2017,
+      "paper": {
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "authors": [
+          "Zhouhan Lin",
+          "Minwei Feng",
+          "Cicero Nogueira dos Santos",
+          "Mo Yu",
+          "Bing Xiang",
+          "Bowen Zhou",
+          "Yoshua Bengio"
+        ],
+        "url": "https://arxiv.org/abs/1703.03130"
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2205.06983",
+      "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+      "year": 2022,
+      "paper": {
+        "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+        "year": 2022,
+        "authors": [
+          "Jiexing Qi",
+          "Jingyao Tang",
+          "Ziwei He",
+          "Xiangpeng Wan",
+          "Yu Cheng",
+          "Chenghu Zhou",
+          "Xinbing Wang",
+          "Quanshi Zhang",
+          "Zhouhan Lin"
+        ],
+        "url": "https://aclanthology.org/2022.emnlp-main.211/"
+      }
+    }
+  ],
+  "coverage": {
+    "candidate_papers": 1,
+    "fulltext_papers": 1,
+    "located_papers": 1,
+    "citation_occurrences": 2,
+    "valid_occurrences": 2,
+    "isolated_occurrences": 0,
+    "unique_pairs": 1,
+    "public_auto_pairs": 1,
+    "authorized_supplement_pairs": 0,
+    "human_assisted_identities": 0,
+    "public_auto_identities": 0
+  },
+  "progress": {
+    "status": "idle",
+    "stage": "待开始",
+    "percent": 0,
+    "stages": [],
+    "failures": []
+  },
+  "authors": [],
+  "pairs": [
+    {
+      "citing_id": "doi:10.1145/3701551.3703555",
+      "citing_title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+      "target_id": "doi:10.48550/arxiv.1703.03130",
+      "target_title": "A Structured Self-attentive Sentence Embedding",
+      "relation": "citation",
+      "impact": "confirmed",
+      "occurrences": [
+        {
+          "source": "https://arxiv.org/pdf/2408.12153v1",
+          "sentiment": "neutral",
+          "page": 5,
+          "id": "dimerec-1",
+          "section": "DimeRec Architecture",
+          "page_end": 5,
+          "usage": [
+            "background"
+          ],
+          "impact": "not_observed",
+          "scope": "single",
+          "quote": "powerful dynamic routing [22] or self-attentive [18] mechanisms",
+          "rationale": "作者列举引导提取模块可选用的机制，其中包括文献 [18] 的自注意力。"
+        },
+        {
+          "source": "https://arxiv.org/pdf/2408.12153v1",
+          "sentiment": "neutral",
+          "page": 5,
+          "id": "dimerec-2",
+          "section": "Guidance Extraction Module",
+          "page_end": 6,
+          "source_page": 6,
+          "usage": [
+            "method_adoption"
+          ],
+          "impact": "confirmed",
+          "scope": "shared_group",
+          "quote": "we apply the self-attentive mechanism to our guidance extraction module.",
+          "rationale": "作者在引导提取模块中采用了自注意力，并列引用文献 [18] 和 [2]。式 (16) 与式 (17) 给出注意力权重和加权汇总。"
+        }
+      ],
+      "citing_paper": {
+        "title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+        "authors": [
+          "Wuchao Li",
+          "Rui Huang",
+          "Haijun Zhao",
+          "Chi Liu",
+          "Kai Zheng",
+          "Qi Liu",
+          "Na Mou",
+          "Guorui Zhou",
+          "Defu Lian",
+          "Yang Song",
+          "Wentian Bao",
+          "Enyun Yu",
+          "Wenwu Ou"
+        ],
+        "year": 2024,
+        "url": "https://arxiv.org/abs/2408.12153v1"
+      },
+      "target_paper": {
+        "title": "A Structured Self-attentive Sentence Embedding",
+        "year": 2017,
+        "authors": [
+          "Zhouhan Lin",
+          "Minwei Feng",
+          "Cicero Nogueira dos Santos",
+          "Mo Yu",
+          "Bing Xiang",
+          "Bowen Zhou",
+          "Yoshua Bengio"
+        ],
+        "url": "https://arxiv.org/abs/1703.03130"
+      }
+    }
+  ]
+}

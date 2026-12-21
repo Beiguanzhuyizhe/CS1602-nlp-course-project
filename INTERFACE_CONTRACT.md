@@ -120,7 +120,7 @@ PDF page_start/page_end 从 1 起，为**所读文件物理页**；HTML 页码�
 
 兼容扩展：B可附加`citation_group`（is_group、完整marker、已解析members、target_entry_id、membership_complete）及`link_diagnostics`。members只记录有结构化链接依据的成员，不用数字推测缺失论文；书目年份混杂、公式误引、命名冲突应保留ambiguous。完整组标记仍须是quote的精确子串。
 
-C可附加`attribution`（scope=target/shared_group/uncertain、原文target_anchor、uncertainties）及`policy_downgrade`。shared_group只允许共同背景、neutral，不得用于声称单篇采用、扩展或正负评价；此时supported仅表示共同背景描述有依据。单篇强判断仍需独立归属。未知或贡献归属不明不能包装成具体方法扩展。旧消费者可忽略新增字段，但不能将共同背景提升成强主张。
+C可附加`attribution`（scope=target/shared_group/uncertain、原文target_anchor、uncertainties）及`policy_downgrade`。共同列举可为中性背景。原文明确肯定整组时，目标可记正面，保留 `shared_group` 限定。共同来源的组件采用需有实际使用动作与具体设计的双向证据。组合成绩只能归于组合。设计启发可有影响，不能据此宣称实现完整算法。资源复用单独计数，另有独立算法证据时才同时记录采用。
 
 ### 3.3 CandidateDocumentStatus（一候选一条当前状态）
 

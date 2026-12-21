@@ -1,0 +1,163 @@
+{
+  "doi:10.1016/j.xplc.2024.101223": {
+    "institutions": [
+      "Institute of Crop Sciences, Chinese Academy of Agricultural Sciences",
+      "China Agricultural University",
+      "Henan Agricultural University",
+      "Technical University Munich",
+      "Peking University Institute of Advanced Agricultural Sciences"
+    ],
+    "byline": [
+      ["Hao Wang", 1],
+      ["Shen Yan", 1],
+      ["Wenxi Wang", 2],
+      ["Yongming Chen", 2, 5],
+      ["Jingpeng Hong", 3],
+      ["Qiang He", 1],
+      ["Xianmin Diao", 1],
+      ["Yunan Lin", 4],
+      ["Yanqing Chen", 1],
+      ["Yongsheng Cao", 1],
+      ["Weilong Guo", 2],
+      ["Wei Fang", 1]
+    ]
+  },
+  "doi:10.1038/s41598-024-61886-7": {
+    "institutions": [
+      "Wuhan University",
+      "Sir Padampat Singhania University",
+      "Women University, Bagh",
+      "Wenzhou University"
+    ],
+    "byline": [
+      ["Kamran Aziz", 1],
+      ["Donghong Ji", 1],
+      ["Prasun Chakrabarti", 2],
+      ["Tulika Chakrabarti", 2],
+      ["Muhammad Shahid Iqbal", 3],
+      ["Rashid Abbasi", 4]
+    ]
+  },
+  "doi:10.1109/tmi.2024.3412402": {
+    "institutions": [
+      "Hangzhou Dianzi University",
+      "Tsinghua University",
+      "Hangzhou Normal University",
+      "Sir Run Run Shaw Hospital, College of Medicine, Zhejiang University",
+      "University of Chinese Academy of Sciences",
+      "Zhejiang Cancer Hospital",
+      "Zhejiang Normal University"
+    ],
+    "credentials": [
+      {
+        "author": "Qingming Huang",
+        "id": "s2:2237597856",
+        "name": "黄庆明",
+        "title": "IEEE Fellow",
+        "class_year": 2018,
+        "profile": "https://people.ucas.ac.cn/~qmhuang",
+        "announcement": "https://scs.ucas.ac.cn/index.php/zh-cn/news/news/zhnews/502-ieee-fellow",
+        "basis": "署名明确写明Fellow，单位和通讯邮箱与机构主页一致。2018届，主页记载2018年1月起。",
+        "announcement_year": 2017
+      },
+      {
+        "author": "Qingming Huang",
+        "id": "s2:2237597856",
+        "name": "黄庆明",
+        "title": "CCF会士",
+        "class_year": 2017,
+        "profile": "https://people.ucas.ac.cn/~qmhuang",
+        "announcement": "https://www.ccf.org.cn/Focus/2018-01-17/622429.shtml",
+        "basis": "同一作者，CCF公布2017年度评选，评选会于2018年1月举行，主页记载2018年起。不得按两个引用者计数。",
+        "announcement_year": 2018
+      }
+    ],
+    "byline": [
+      ["Yan Yang", 1],
+      ["Jun Yu", 1],
+      ["Zhenqi Fu", 2],
+      ["Ke Zhang", 1],
+      ["Ting Yu", 3],
+      ["Xianyun Wang", 1],
+      ["Hanliang Jiang", 4],
+      ["Junhui Lv", 4],
+      ["Qingming Huang", 5],
+      ["Weidong Han", 6, 7]
+    ]
+  },
+  "doi:10.48550/arxiv.2305.16265": {
+    "institutions": [
+      "AWS AI Labs"
+    ],
+    "byline": [
+      ["Wuwei Lan", 1],
+      ["Zhiguo Wang", 1],
+      ["Anuj Chauhan", 1],
+      ["Henghui Zhu", 1],
+      ["Alexander Li", 1],
+      ["Jiang Guo", 1],
+      ["Sheng Zhang", 1],
+      ["Chung-Wei Hang", 1],
+      ["Joseph Lilien", 1],
+      ["Yiqun Hu", 1],
+      ["Lin Pan", 1],
+      ["Mingwen Dong", 1],
+      ["Jun Wang", 1],
+      ["Jiarong Jiang", 1],
+      ["Stephen Ash", 1],
+      ["Vittorio Castelli", 1],
+      ["Patrick Ng", 1],
+      ["Bing Xiang", 1]
+    ]
+  },
+  "doi:10.18653/v1/2023.findings-emnlp.48": {
+    "institutions": [
+      "Institute of Computing Technology, Chinese Academy of Sciences",
+      "University of Chinese Academy of Sciences",
+      "Ant Group",
+      "Big Data Academy, Zhongke"
+    ],
+    "credentials": [
+      {
+        "author": "Yuanzhuo Wang",
+        "id": "s2:2219600",
+        "name": "王元卓",
+        "title": "CCF会士",
+        "class_year": 2025,
+        "profile": "https://klais.ict.ac.cn/yjspy/ds/bd/202404/t20240407_210229.html",
+        "announcement": "https://www.ccf.org.cn/Membership/Individual_member/Updates/2025-12-24/855538.shtml",
+        "basis": "署名、单位及机构主页邮箱与文内通讯信息相符。CCF公告晚于论文，不能写成引用时已有该头衔。",
+        "announcement_year": 2025
+      }
+    ],
+    "byline": [
+      ["Kun Zhang", 1, 2],
+      ["Xiexiong Lin", 3],
+      ["Yuanzhuo Wang", 1, 2, 4],
+      ["Xin Zhang", 3],
+      ["Fei Sun", 1, 2],
+      ["Jianhe Cen", 4],
+      ["Xuhui Jiang", 1, 2],
+      ["Hexiang Tan", 1, 2],
+      ["Huawei Shen", 1, 2]
+    ]
+  },
+  "doi:10.3390/electronics14010185": {
+    "institutions": [
+      "Shanghai Maritime University"
+    ],
+    "byline": [
+      ["Anqi Li", 1],
+      ["Lin Zhang", 1]
+    ]
+  },
+  "doi:10.48550/arxiv.2601.06932": {
+    "institutions": [
+      "University of London",
+      "University of Pittsburgh"
+    ],
+    "byline": [
+      ["Stephen Gadd", 1, 2]
+    ]
+  }
+}

@@ -1,8 +1,14 @@
 # C · 判断引用用途、评价与影响
 
+默认离线复现保留旧逻辑。可用 `--focused-review` 核查贡献范围，`--paper-context model --stage judge` 单独对照同篇位置。
+
+
 从 B 给出的具体引用位置出发，C 判断后续作者在做什么、怎样评价目标论文、能否确认实质影响。D 负责把模型、检索、作者核验和报告串起来。
 
 [验收状态](IMPLEMENTATION_STATUS.md) · [模型和校验流程](docs/model-flow.md) · [人工判定规范](docs/annotation-guide.md) · [复核网页](review/README.md)
+
+同一论文多次引用的两种实验入口、逐案结果和缓存限制见 [C-02 同篇关联](docs/occurrences.md)。
+固定公开包配对实验使用 [run_paired.py](run_paired.py)，默认只读缓存。两组首次请求仅相差同篇提示，比较工具会核查模型版本、两侧短引和其他位置的标记偏移。
 
 ## 选对入口
 
@@ -37,6 +43,10 @@ python D/baseline.py --reference D/runs/phase3/verified
 ```
 
 预期 59 条有效、4 条隔离。定位失败时先查 `stop_reason` 和 `cases/<context_id>.json`，再回到 `source_quotes` 所指的 B 语境、版本与页码。`people.json` 和 `supplemental_identities.json` 分别保存自动核验与辅助证据。`module_c validate` 只适用于旧版 C 包。
+
+### 贡献归属实验
+
+通过 D 的 `--focused-review` 运行 [C-01 贡献核验与回放对照](docs/contribution-review.md)。默认仍能回放原版。
 
 ### 重新调用模型时
 

@@ -13,8 +13,9 @@ REPO=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(REPO/x/'src') for x in 'ABC']
 from services import Services,save,load,key,digest,Limit
 from discovery.contributions import profile,rank
-from discovery.versions import discover,attachments
-from module_b.alternates import investigate
+from discovery.versions import attachments
+from discovery.recovery import recover as recover_fulltext
+from module_b.alternates import inspect_version
 from module_b.tables import table_rows
 from module_b.core import load_a,records
 from module_b.retrieval import Index,pdf_index,genre,section_kind,page_evidence
@@ -72,6 +73,7 @@ class Investigation:
         self.modes={}
         self.pdf_dir=None
         self.hints={}
+        self.packets={}
         self.flags={f:True for f in FLAGS}
 
     def init(self):
@@ -97,6 +99,17 @@ class Investigation:
                 self.indexes[k]=idx
             return self.indexes[k]
 
+    def search_index(self,k,question):
+        idx=self.index(k)
+        try:
+            return idx.search(question,3),self.modes.get(k,'hybrid' if self.vector else 'bm25')
+        except Exception as exc:
+            if str(exc)=='cache integrity failure':
+                raise
+            # A missing query vector does not invalidate the document index for later queries.
+            data=self.target_data[k] if k in self.target_data else load(self.package/self.docs[k]['index_path'])
+            return Index(data).search(question,3),'bm25:'+type(exc).__name__
+
     def single(self,ctx):
         cid=ctx['candidate_id']
         title=self.works[ctx['citing_work_id']]['title']
@@ -119,6 +132,9 @@ class Investigation:
                     meta['table_rows']=rows
             except (ValueError, RuntimeError, IndexError, AttributeError) as error:
                 meta['table_error']=type(error).__name__
+        packet=self.packets.get(ctx['context_id']) if self.flags.get('paper_context') else None
+        if packet and self.flags.get('paper_context')=='model':
+            meta['related_occurrences']=packet
         log=[]
         def search(question,level):
             hits=[]
@@ -129,16 +145,9 @@ class Investigation:
                     continue
                 self.seen[unit].add(sig)
                 self.actions[unit]+=1
-                idx=self.index(k)
-                try:
-                    found=idx.search(question,3)
-                except Exception as exc:
-                    if str(exc)=='cache integrity failure':
-                        raise
-                    self.modes[k]='bm25:'+type(exc).__name__
-                    found=Index(self.target_data[k] if k==target else load(self.package/doc['index_path'])).search(question,3)
+                found,mode=self.search_index(k,question)
                 log.append(dict(level=level,id=sig,work=k,query=question,starts=[x['start'] for x in found],
-                                mode=self.modes.get(k,'hybrid' if self.vector else 'bm25')))
+                                mode=mode))
                 for x in found:
                     ident=(ctx['context_id'],k,x['start'])
                     content=key([k,' '.join(x['text'].casefold().split())])
@@ -146,10 +155,21 @@ class Investigation:
                         self.seen[unit].update((ident,content))
                         hits.append(dict(x,source='target' if k==target else 'citing'))
             return sorted(hits,key=lambda x:x['rank'])[:5]
+        def sources():
+            import pymupdf
+            if doc['media_type']!='application/pdf':
+                return {}, ''
+            loc=ctx['location']
+            with pymupdf.open(self.package/doc['file_path']) as pdf:
+                pages={n:pdf[n-1].get_text() for n in range(loc['page_start'],loc['page_end']+1)
+                       if 1<=n<=len(pdf)}
+            return pages,self.target_data[target]['text']
+        focused=self.flags.get('focused_review',False)
         try:
             result=assess(ctx,profile,meta,self.s.ask,search,self.depth if self.flags['retrieval'] else 0,
                           use_llm=self.flags['use_llm'],validation=self.flags['validation'],
-                          matching=self.flags['contribution_matching'],review=self.flags['review'])
+                          matching=self.flags['contribution_matching'],review=self.flags['review'],
+                          focused=focused,sources=sources)
         except Limit as e:
             result=dict(abstain('调查工具未完成'),stop_reason='budget')
         except LookupError:
@@ -160,14 +180,22 @@ class Investigation:
             result=dict(abstain('调查工具未完成'),stop_reason=type(e).__name__)
         except Exception as e:
             result=dict(abstain('调查工具未完成'),stop_reason=type(e).__name__)
+        if focused and 'dimension_status' not in result and result.get('stop_reason'):
+            result['dimension_status']=dict.fromkeys(('intent','sentiment','contribution','impact'),'technical_failure')
         result.update(candidate_id=cid,context_ids=[ctx['context_id']],paper=title,document_ids=[ctx['document_id']],
                       target_work_id=target,citing_work_id=ctx['citing_work_id'],evidence_id='E_'+key(ctx['context_id'])[:16],
                       metadata=meta,actions=log)
+        if packet:
+            from module_c.occurrences import annotate
+            annotate(result,packet,profile.get('aliases',[]))
         save(path,result)
         print(ctx['context_id'],result['stop_reason'],result['usage_labels'],result['sentiment'],flush=True)
         return result
 
     def judge(self,contexts):
+        from module_c.occurrences import packets, pair_report
+        experiment=self.flags.get('paper_context')
+        self.packets=packets(contexts,lambda k: load(self.package/self.docs[k]['index_path'])) if experiment else {}
         jobs=defaultdict(list)
         for c in contexts:
             jobs[c['candidate_id']].append(c)
@@ -175,6 +203,9 @@ class Investigation:
             return [self.single(x) for x in items]
         with ThreadPoolExecutor(4) as executor:
             results=sum(executor.map(group,jobs.values()),[])
+        if experiment:
+            save(self.root/'paper_experiment.json',dict(mode=experiment,run_calls=self.s.run_calls,
+                 model=os.getenv('DEEPSEEK_MODEL','deepseek-v4-flash'),pairs=pair_report(results)))
         save(self.root/'evidence_review_final.json',results)
         save(self.root/'b_final_verified_path.json',dict(path=os.path.relpath(self.package,REPO).replace('\\','/')))
         return results
@@ -206,7 +237,10 @@ class Investigation:
             if not hints and out.exists() and 'web' not in self.s.online:
                 return load(out)['status']
             excluded={self.docs[d]['sha256'] for d in x['document_ids']}
-            t=investigate(self.works[x['citing_work_id']],self.s.fetch,discover,attachments,excluded=excluded,hints=hints)
+            work=self.works[x['citing_work_id']]
+            t=recover_fulltext(work,self.s.fetch,
+                lambda raw,source:inspect_version(work,raw,source,attachments),
+                excluded=excluded,hints=hints,initial_failure=x['status'])
             save(out,t)
             return t['status']
         with ThreadPoolExecutor(1 if self.pdf_dir else 4) as pool:
@@ -249,6 +283,7 @@ def main():
     ap.add_argument('--corroboration',type=Path,help='Supplemental reviewed identity sources, saved separately')
     ap.add_argument('--public-sources',type=Path,help='Reviewed public URLs, keyed by the citing work ID')
     ap.add_argument('--pdf-dir',type=Path,help='Authorized PDF files named by candidate ID, local use only')
+    ap.add_argument('--paper-context',choices=['local','model'],help='Experiment on related occurrences, judge only')
     ap.add_argument('--requested',type=Path,help='JSON array of author identifiers')
     ap.add_argument('--active',type=Path)
     ap.add_argument('--mode',choices=['online','hybrid','offline'],default='offline')
@@ -256,16 +291,31 @@ def main():
     ap.add_argument('--repair-pages',action='store_true')
     ap.add_argument('--stage',choices=['all','judge','recover','identity','report'],default='all')
     ap.add_argument('--bm25',action='store_true')
+    ap.add_argument('--focused-review',action='store_true',help='Check attribution and review only unresolved claims')
     ap.add_argument('--depth',type=int,choices=range(11),default=10)
     ap.add_argument('--limits',type=Path)
     for flag in FLAGS:
         ap.add_argument('--'+flag.replace('_','-'),type=boolean,default=True)
     args=ap.parse_args()
+    public_sources=load(args.public_sources) if args.public_sources else {}
+    if (not isinstance(public_sources,dict) or
+            any(not isinstance(urls,list) or
+                not all(isinstance(url,str) and url.startswith('https://') for url in urls)
+                for urls in public_sources.values())):
+        ap.error('Invalid public source list')
     flags={f:getattr(args,f) for f in FLAGS}
+    if args.focused_review:
+        if not all(flags[k] for k in ('use_llm','validation','contribution_matching')):
+            ap.error('--focused-review requires model, validation and profiles')
+        flags['focused_review']=True
     if args.bm25 or not flags['retrieval']:
         flags['embedding']=False
     args.bm25=not flags['embedding']
     channels={'online':['web','model','vector','identity'],'offline':[],'hybrid':args.enable}[args.mode]
+    if args.paper_context:
+        if args.stage!='judge' or not flags['use_llm'] or not flags['validation']:
+            ap.error('--paper-context requires --stage judge, model and validation')
+        flags['paper_context']=args.paper_context
     root=args.root
     if args.pdf_dir and (channels or args.cache or root.resolve().is_relative_to(REPO)):
         ap.error('Use a separate offline root outside the repository without a shared cache')
@@ -299,11 +349,8 @@ def main():
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     if args.public_sources:
-        app.hints=load(args.public_sources)
-        for wid,urls in app.hints.items():
-            if wid not in app.works or not isinstance(urls,list) or not all(isinstance(u,str) and u.startswith('https://') for u in urls):
-                ap.error('Invalid public source list')
-        save(root/'public_sources.json',app.hints)
+        app.hints={wid:urls for wid,urls in public_sources.items() if wid in app.works}
+        save(root/'public_sources.json',public_sources)
     if args.resume and args.stage=='all' and (root/'b_final_verified_path.json').exists():
         args.package=REPO/load(root/'b_final_verified_path.json')['path']
         app=Investigation(args.package,root,s,not args.bm25,args.depth)
@@ -331,7 +378,7 @@ def main():
                 app=Investigation(package,root,s,not args.bm25,args.depth)
         app.flags=flags
         app.resume=args.resume
-        if not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
+        if args.paper_context or not all(flags[k] for k in ('validation','use_llm','contribution_matching','review')):
             save(root/'experimental.json',flags)
         if flags['use_llm'] and flags['contribution_matching']:
             app.init()

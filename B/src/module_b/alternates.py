@@ -2,7 +2,7 @@
 from collections import deque
 import re
 from .retrieval import pdf_index
-from .recovery import classify_html, html_to_tei
+from .recovery import classify_html, html_to_tei, normalize, doi
 from .core import parse_tei
 
 
@@ -17,6 +17,31 @@ def check_pdf(work,raw):
         sum(t in first for t in terms)<.85*len(terms) or not (doi_match or any(re.search(r'\b'+re.escape(n)+r'(?=\b|\d{1,2}(?!\w))',first) for n in names))):
         raise ValueError('unconfirmed title, authors or incomplete PDF')
     return index
+
+
+def inspect_version(work, raw, source, attachments):
+    """Parse one response for A's recovery controller without issuing requests."""
+    if raw.startswith(b'%PDF'):
+        return dict(index=check_pdf(work,raw),kind='pdf',links=[])
+    page,diag=classify_html(raw,source['url'])
+    if diag['page_kind'] in ('challenge','access_page'):
+        return dict(kind=diag['page_kind'],error=diag['page_kind'],links=[])
+    links=list(dict.fromkeys(diag['redirects']+diag['pdf_urls']+list(attachments(raw,source['url']))))[:4]
+    try:
+        index=parse_tei(html_to_tei(page,work,diag))
+        return dict(index=index,kind=diag['page_kind'],links=links)
+    except ValueError as error:
+        # A landing page may provide a valid PDF link without a structured body.
+        # A declared conflicting identity invalidates its attachments too.
+        expected_doi=doi(work.get('external_ids',{}).get('doi'))
+        mismatch=bool(diag.get('declared_title') and
+                      normalize(diag['declared_title'])!=normalize(work['title']))
+        mismatch |= bool(expected_doi and diag.get('declared_doi') and
+                         doi(diag['declared_doi'])!=expected_doi)
+        failure='html_identity_mismatch' if mismatch else (
+            'html_metadata_incomplete' if str(error)=='html_identity_mismatch' else str(error))
+        return dict(kind=diag['page_kind'],error=failure,
+                    links=[] if mismatch else links)
 
 
 def investigate(work, fetch, discover, attachments, limit=12, excluded=(), hints=()):

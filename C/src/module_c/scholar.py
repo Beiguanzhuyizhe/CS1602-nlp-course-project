@@ -113,7 +113,7 @@ def audit(work,doc,page,lists,fetch,required=(),count=3):
             person=linked[0]
             aff.update(i['display_name'] for i in person['institutions'] if i.get('display_name'))
             ids.update({k:v for k,v in person['author'].items() if k in ('id','orcid') and v})
-        if actor.get('author_id','').startswith('s2:') and not ids.get('orcid'):
+        if (actor.get('author_id') or '').startswith('s2:') and not ids.get('orcid'):
             try:
                 row,raw=fetch('https://api.semanticscholar.org/graph/v1/author/'+quote(actor['author_id'][3:])+
                     '?fields=name,affiliations,externalIds,homepage,citationCount','identity')

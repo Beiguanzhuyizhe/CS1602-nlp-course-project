@@ -75,7 +75,7 @@ def focus(ctx):
     return text[max(0,i-450):j+210]
 
 
-def decide(ctx,obj,profile,matching=True):
+def decide(ctx,obj,profile,matching=True,*,independent_resource=False):
     q=exact(ctx['quote'],focus(ctx) if obj.get('quote')=='@focus' else obj.get('quote'))
     marker=ctx['callout']['marker']
     if not q or not marker or marker not in q['quote']:
@@ -110,7 +110,7 @@ def decide(ctx,obj,profile,matching=True):
         item=profile['items'][rid] if type(rid) is int and 0<=rid<len(profile['items']) else None
         phrase=obj.get('resource_phrase') or ''
         if (scope=='target' and item and item['type']=='resource' and len(phrase)>=3
-                and phrase in q['quote'] and phrase!=obj.get('use_phrase')):
+                and phrase in q['quote'] and (independent_resource or phrase!=obj.get('use_phrase'))):
             resource=item
         else:
             uses.remove('resource_reuse')
@@ -189,18 +189,41 @@ def baseline(ctx,obj):
                 rationale=obj['rationale'],limitations=obj.get('limitations',''),query=obj.get('query') or '')
 
 
-def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True,matching=True,review=True):
+def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True,matching=True,review=True,
+           focused=False,sources=None):
     if not 0<=depth<=10:
         raise ValueError('depth must be 0..10')
+    if focused:
+        from .contribution import verify, dimensions, FOCUS
     empty=0
     trace=[]
+    dispute=None
     def finish(row,reason):
+        pending=bool(row.get('query'))
+        failure=reason=='tool_error'
+        if focused and pending and dispute and review and reason not in ('invalid_quote','tool_error'):
+            initial, packet = dispute
+            try:
+                revised,tid=ask(SYSTEM,dict(packet,draft=initial,review=FOCUS),True)
+                trace.append(dict(action='focused_review',id=tid))
+                checked=classify(revised)
+                row=verify(ctx,revised,profile,checked,sources,bool(seen))
+                pending=bool(row.get('query'))
+            except (ValueError,TypeError,KeyError):
+                trace.append(dict(action='review_rejected',reason='invalid_evidence'))
+            except Exception as exc:
+                if str(exc)=='cache integrity failure':
+                    raise
+                failure=True
+                trace.append(dict(action='review_error',reason=type(exc).__name__))
         if row['impact']=='pending':
             row['impact']='unknown'
         row.pop('query',None)
         row.update(stop_reason=reason,trace=trace,sufficiency=dict(
             intent=bool(row['usage_labels']),sentiment=row['sentiment']!='unknown',
             contribution=bool(row.get('target_evidence')),impact=row['impact']!='unknown'))
+        if focused:
+            row['dimension_status']=dimensions(row,pending,failure)
         return row
     if ctx['citation_link_status']!='verified' or ctx.get('link_diagnostics'):
         return finish(abstain('引用归属冲突，已隔离。'+','.join(ctx.get('link_diagnostics',[]))),'link_conflict')
@@ -210,7 +233,7 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
         q=raw.get('quotes') or []
         return finish(baseline(ctx,dict(raw,quote=q[0]['quote'] if q else '')),'rules')
     def classify(draft):
-        return decide(ctx,draft,profile,matching) if validation else baseline(ctx,draft)
+        return decide(ctx,draft,profile,matching,independent_resource=focused) if validation else baseline(ctx,draft)
     payload=dict(meta,focus=focus(ctx),context=ctx['quote'],marker=ctx['callout']['marker'],group=ctx.get('citation_group'),
                  target=profile['title'],profile=[dict(id=i,type=x['type'],claim=x['claim'],quote=x['quote']) for i,x in enumerate(profile['items'])])
     if not matching:
@@ -220,7 +243,13 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
     for level in range(depth+1):
         row=None
         for attempt in range(2):
-            draft,trace_id=ask(SYSTEM,payload)
+            try:
+                draft,trace_id=ask(SYSTEM,payload)
+            except Exception as exc:
+                if not focused or str(exc)=='cache integrity failure':
+                    raise
+                trace.append(dict(action='judge_error',level=level,reason=type(exc).__name__))
+                return finish(previous or abstain('模型调用未完成'),'tool_error')
             trace.append(dict(action='judge',level=level,id=trace_id))
             try:
                 row=classify(draft)
@@ -237,7 +266,14 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
                 pass
         if not row:
             return finish(previous or abstain('原文短引未通过唯一定位校验'),'invalid_quote')
-        if review and (row['impact']=='confirmed' or row['sentiment'] in ('negative','mixed')):
+        if focused:
+            row=verify(ctx,draft,profile,row,sources,bool(seen))
+            important=set(draft['usage_labels']) & SUBSTANTIVE or draft['sentiment'] in ('positive','mixed','negative')
+            if important:
+                dispute=(draft,dict(payload))
+            elif dispute and row.get('query'):
+                dispute=(draft,dict(payload))
+        elif review and (row['impact']=='confirmed' or row['sentiment'] in ('negative','mixed')):
             reviewed,rid=ask(SYSTEM,dict(payload,draft=draft,review='Independently recheck actual actor, quote and concrete contribution. Explicitly check whether a generic metric or mechanism is the only link. If so choose other, no adoption. A format explicitly followed counts as local adoption. Include exact use_phrase or evaluation_phrase and return the same JSON schema.'),True)
             trace.append(dict(action='review',level=level,id=rid))
             # Check speaker attribution separately when an evaluative phrase describes
@@ -256,7 +292,7 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
                 row=classify(reviewed)
             except (KeyError,TypeError,ValueError):
                 return finish(previous or abstain('复核原文定位失败'),'review_failed')
-        if row['impact']=='confirmed' or (row['usage_labels'] and set(row['usage_labels']) <= {'background','result_comparison'} and row['sentiment']=='neutral' and not draft.get('query')):
+        if not focused and (row['impact']=='confirmed' or (row['usage_labels'] and set(row['usage_labels']) <= {'background','result_comparison'} and row['sentiment']=='neutral' and not draft.get('query'))):
             row['query']=''
         if not row['query']:
             return finish(row,'resolved')
@@ -266,12 +302,24 @@ def assess(ctx,profile,meta,ask,retrieve,depth=10,*,use_llm=True,validation=True
         if not signature or signature in seen:
             return finish(row,'repeated_query')
         seen.add(signature)
-        hits=retrieve(row['query'],level+1)
+        try:
+            hits=retrieve(row['query'],level+1)
+        except Exception as exc:
+            if not focused or str(exc)=='cache integrity failure':
+                raise
+            trace.append(dict(action='search_error',level=level+1,reason=type(exc).__name__))
+            return finish(row,'tool_error')
         trace.append(dict(action='search',query=row['query'],level=level+1,hits=hits))
         empty=0 if hits else empty+1
         if empty>=2:
             return finish(row,'no_new_material')
-        payload['evidence']=hits
+        if focused:
+            # The final review must also see the last search on a stop boundary.
+            payload['evidence'] = (payload.get('evidence', []) + hits)[-10:]
+            if dispute:
+                dispute = (dispute[0], dict(payload, question=row['query']))
+        else:
+            payload['evidence']=hits
         payload['question']=row['query']
         previous=row
     raise AssertionError
