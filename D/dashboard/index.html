@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>引迹 · 学者引用调查</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>引迹<small>CITATION ATLAS</small></span></div>
+    <nav class="nav">
+      <button data-page="home">调查入口</button>
+      <button data-page="progress">调查过程</button>
+      <button data-page="results">调查结果</button>
+      <button data-page="evidence">原文证据</button>
+    </nav>
+    <div class="toolbar">
+      <button id="open-setup" data-open-setup>连接设置 ↗</button>
+      <button id="theme" aria-label="切换深浅色">◐</button>
+      <button id="motion">减少动画</button>
+
+    </div>
+  </header>
+  <div class="banner" id="notice">正在载入公开示例或本地报告…</div>
+  <main>
+    <section id="page-home" class="hidden">
+      <div class="hero">
+        <div>
+          <h1>每一份影响，<br>都有迹可循。</h1>
+          <p class="muted hero-copy">从一位学者开始，梳理代表作的后续引用。<br>读到原句，看见语境，再理解学术影响。</p>
+          <div class="scholar-form">
+            <label>学者姓名 <input id="scholar" value="林洲汉"></label>
+            <label>所在机构 <input id="institution" value="Shanghai Jiao Tong University"></label>
+            <button class="primary hero-next" data-open-setup aria-label="继续到连接设置">↗</button>
+          </div>
+
+          <button class="text-button" id="browse-demo">浏览公开案例 ↗</button>
+          <span class="muted small">免登录</span>
+        </div>
+        <div class="hero-orbit" aria-label="从代表作到原文证据">
+          <canvas id="ascii-whale" aria-hidden="true"></canvas>
+          <div class="orbit-card"><small>代表作</small><span>A Structured Self-attentive Sentence Embedding</span></div>
+          <div class="orbit-card"><small>引用语境</small><span>DimeRec · 同一篇论文，两处引用</span></div>
+          <div class="orbit-card"><small>证据核对</small><span>原句、页码和判断依据</span></div>
+        </div>
+      </div>
+      <div class="home-bottom">
+        <div><b>找到学者与代表作</b><p>姓名、机构与公开身份来源交叉核对。</p></div>
+        <div><b>跟随引用脉络</b><p>区分论文与引用处，逐步显示调查进度。</p></div>
+        <div><b>核对原文证据</b><p>从关系节点回到原句、页码与回查记录。</p></div>
+      </div>
+    </section>
+
+    <section id="page-setup" class="hidden">
+      <h1>连接就绪，再开始。</h1>
+      <p class="muted"><span id="setup-scholar"></span> <button class="text-button" data-goto="home">修改调查对象 ↗</button></p>
+      <div id="connection-panel" class="setup-grid">
+        <div class="connection-fields">
+          <details><summary>学者个人主页（首次调查时填写）</summary><label>公开主页 <input id="homepage" type="url" placeholder="个人主页地址"></label></details>
+        <div class="connection-row">
+          <label for="deepseek-key">DeepSeek API Key（语境判断）</label>
+          <input id="deepseek-key" type="password" autocomplete="off" spellcheck="false" placeholder="输入 API Key">
+          <button data-verify="DEEPSEEK">验证 DeepSeek 连接</button>
+          <p id="deepseek-status" role="status" aria-live="polite">尚未检查</p>
+        </div>
+        <div class="connection-row">
+          <label for="embedding-key">Embedding API Key（证据检索）</label>
+          <input id="embedding-key" type="password" autocomplete="off" spellcheck="false" placeholder="输入 SiliconFlow API Key">
+          <button data-verify="EMBEDDING">验证 Embedding 连接</button>
+          <p id="embedding-status" role="status" aria-live="polite">尚未检查</p>
+        </div>
+          <p id="connection-summary" role="status" aria-live="polite">正在检查本机运行准备。</p>
+          <div class="row"><button class="text-button" data-goto="results">查看调查结果 ↗</button><button class="primary" id="start" disabled>开始在线调查 ↗</button></div>
+        </div>
+        <aside class="card">
+          <h2>本机运行环境</h2>
+          <div id="runtime-checks" aria-live="polite"></div>
+          <div class="toolbar"><button id="refresh-readiness">重新检查</button><button id="clear-connections">清除连接</button></div>
+          <p class="muted small">连接验证有效期为 15 分钟，验证请求按服务商计费。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-progress" class="hidden">
+      <h1 id="progress-title">调查过程</h1>
+      <p id="progress-meta" class="muted"></p>
+      <div class="process-layout">
+        <aside><div id="stages"></div><button class="text-button" data-open-setup>查看连接状态 ↗</button></aside>
+        <div>
+          <div class="work-paper">
+            <div class="row"><span id="progress-stage"></span><span id="progress-percent"></span></div>
+            <h2 id="progress-paper"></h2>
+            <progress id="progress-bar" max="100" value="0" aria-label="调查进度"></progress>
+          </div>
+          <section id="attention" class="hidden"><h2>需要处理</h2><div id="failures"></div></section>
+          <button class="text-button" data-goto="results">查看调查结果 ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-results" class="hidden">
+      <div class="row page-title">
+        <div><h1 id="results-scholar">调查结果</h1><p id="results-meta" class="muted"></p></div>
+        <div class="toolbar"><button id="toggle-list" aria-pressed="false">查看论文列表 ↗</button><button class="primary" data-goto="export">导出与复现 ↗</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <p class="muted" id="funnel"></p>
+      <div class="filters">
+        <select id="filter-work" aria-label="代表作"><option value="">全部代表作</option></select>
+        <select id="filter-usage" aria-label="用途">
+          <option value="">全部用途</option>
+          <option value="background">背景介绍</option>
+          <option value="result_comparison">结果对比</option>
+          <option value="method_adoption">方法采用</option>
+          <option value="method_extension">方法扩展</option>
+          <option value="resource_reuse">资源复用</option>
+        </select>
+        <select id="filter-mood" aria-label="情感">
+          <option value="">全部情感</option>
+          <option value="neutral">中性</option>
+          <option value="positive">正面</option>
+          <option value="negative">负面</option>
+          <option value="unknown">未知</option>
+        </select>
+        <select id="filter-impact" aria-label="影响">
+          <option value="">全部影响</option>
+          <option value="confirmed">正向影响</option>
+          <option value="not_observed">未体现</option>
+          <option value="unknown">未知</option>
+        </select>
+        <label class="muted"><input id="filter-isolated" type="checkbox"> 显示隔离记录</label>
+        <select id="filter-source" aria-label="证据来源"><option value="">全部来源</option><option value="public">公开自动</option><option value="authorized">授权补充</option></select>
+      </div>
+      <div class="layout" id="graph-layout">
+        <div>
+          <div class="graph-wrap">
+            <div class="graph-head row"><span class="muted small">引用关系</span><div class="toolbar"><button id="pause" aria-pressed="false">暂停</button><button id="zoom-in" aria-label="放大图谱">+</button><button id="zoom-out" aria-label="缩小图谱">−</button><button id="reset">全图</button></div></div>
+            <canvas id="graph" aria-label="引用关系图"></canvas>
+            <div id="graph-tip" class="graph-tip hidden" role="tooltip"></div>
+            <div class="graph-legend">● 学者与代表作　 · 引用论文　 ─ 引用　 ┄ 署名或身份</div>
+          </div>
+          <div class="grid-2">
+            <div class="card distribution-panel" id="usage-dist"></div>
+            <div class="card distribution-panel" id="mood-dist"></div>
+          </div>
+        </div>
+        <aside class="card" id="sidebar"></aside>
+      </div>
+      <div id="paper-list" class="hidden" aria-label="论文列表"></div>
+      <p class="muted small" id="filter-count" role="status"></p>
+      <details class="reference-list"><summary>文献来源</summary><ol id="references"></ol></details>
+    </section>
+
+    <section id="page-evidence" class="hidden">
+      <button class="text-button" id="back-graph">← 返回调查结果</button>
+      <h1>把判断，放回原文里。</h1>
+      <p id="evidence-meta" class="muted"></p>
+      <div class="evidence-grid">
+        <aside><h2>引用位置</h2><div id="occ-switch"></div></aside>
+        <div id="evidence-body"></div>
+      </div>
+      <div id="print-evidence" class="print-only"></div>
+    </section>
+
+    <section id="page-export" class="hidden">
+      <h1>带走结论，也带走依据。</h1>
+      <p class="muted">在没有网络的电脑上也能继续核对。</p>
+      <div class="setup-grid">
+        <div class="export-cards">
+          <section class="card">
+            <h2>公开调查报告</h2>
+            <p>学者、代表作、论文对、逐处原句和回查记录。</p>
+            <div class="toolbar"><button id="print-report">打印 / PDF</button><button class="primary" id="export">导出静态 HTML ↗</button></div>
+            <p id="export-message" class="muted small" role="status"></p>
+          </section>
+          <section class="card">
+            <h2>复现记录</h2>
+            <p>下载本次调查保留的输入版本、运行配置及调用量。</p>
+            <button id="export-manifest">下载公开复现清单</button>
+          </section>
+        </div>
+        <aside>
+          <h2>导出范围</h2>
+          <div class="reason"><b>公开自动结果</b><p>包含引用原文、出处及待核条目。</p></div>
+          <div class="reason"><b>人工辅助与授权材料</b><p>在本机查阅授权材料和人工核验记录。</p></div>
+          <div class="reason"><b>离线浏览</b><p>静态报告包含图谱、列表和证据详情。</p></div>
+        </aside>
+      </div>
+      <div id="print-report-content" class="print-only"></div>
+    </section>
+  </main>
+  <aside id="drawer" class="drawer hidden" aria-label="证据抽屉展开状态">
+    <button id="close-drawer">收起抽屉</button>
+    <div id="drawer-body"></div>
+  </aside>
+  <script src="motion.js"></script>
+  <script src="app.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

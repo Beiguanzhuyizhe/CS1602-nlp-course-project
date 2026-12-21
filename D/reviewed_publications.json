@@ -1,0 +1,52 @@
+{
+  "doi:10.48550/arxiv.1703.03130": {
+    "title": "A Structured Self-attentive Sentence Embedding",
+    "year": 2017,
+    "authors": [
+      "Zhouhan Lin",
+      "Minwei Feng",
+      "Cicero Nogueira dos Santos",
+      "Mo Yu",
+      "Bing Xiang",
+      "Bowen Zhou",
+      "Yoshua Bengio"
+    ],
+    "url": "https://arxiv.org/abs/1703.03130"
+  },
+  "doi:10.48550/arxiv.2205.06983": {
+    "title": "RASAT: Integrating Relational Structures into Pretrained Seq2Seq Model for Text-to-SQL",
+    "year": 2022,
+    "authors": [
+      "Jiexing Qi",
+      "Jingyao Tang",
+      "Ziwei He",
+      "Xiangpeng Wan",
+      "Yu Cheng",
+      "Chenghu Zhou",
+      "Xinbing Wang",
+      "Quanshi Zhang",
+      "Zhouhan Lin"
+    ],
+    "url": "https://aclanthology.org/2022.emnlp-main.211/"
+  },
+  "doi:10.1145/3701551.3703555": {
+    "title": "DimeRec: A Unified Framework for Enhanced Sequential Recommendation via Generative Diffusion Models",
+    "authors": [
+      "Wuchao Li",
+      "Rui Huang",
+      "Haijun Zhao",
+      "Chi Liu",
+      "Kai Zheng",
+      "Qi Liu",
+      "Na Mou",
+      "Guorui Zhou",
+      "Defu Lian",
+      "Yang Song",
+      "Wentian Bao",
+      "Enyun Yu",
+      "Wenwu Ou"
+    ],
+    "year": 2025,
+    "url": "https://doi.org/10.1145/3701551.3703555"
+  }
+}

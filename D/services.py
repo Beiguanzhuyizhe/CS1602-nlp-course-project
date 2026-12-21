@@ -11,6 +11,7 @@ import time
 from urllib.parse import urljoin, urlsplit
 from datetime import datetime, timezone
 import requests
+from credentials import read_key
 
 
 def digest(data):
@@ -33,11 +34,7 @@ def load(path):
 
 
 def secret(name):
-    text = Path(os.environ[name + '_API_KEY_FILE']).read_text(encoding='utf-8-sig')
-    tokens = re.findall(r'(?<![\w/])[\w-]{24,}', text, re.ASCII)
-    if len(tokens) != 1:
-        raise ValueError('Expected one API key in ' + name + '_API_KEY_FILE')
-    return tokens[0]
+    return read_key(name)
 
 
 class Limit(Exception):
@@ -211,11 +208,13 @@ class Services:
         obj,row=self.inference(False,req)
         save(self.root/'prompts'/(row['id']+'.json'),req)
         choice=obj['choices'][0]
-        if choice['finish_reason']=='length' and thinking:
-            req['max_tokens']=9000
+        if choice['finish_reason']=='length':
+            req['max_tokens']=10000
             obj,row=self.inference(False,req)
             save(self.root/'prompts'/(row['id']+'.json'),req)
             choice=obj['choices'][0]
+            if choice['finish_reason']=='length':
+                raise ValueError('model response exceeded 10000 output tokens')
         if choice['finish_reason']!='stop':
             raise ValueError('incomplete response')
         return json.loads(choice['message']['content']),row['id']

@@ -43,14 +43,14 @@ function choose(n){
  if(!n){node('p',panel,'当前筛选没有记录');return}
  node('small',panel,['调研对象','代表作','正向影响','引用论文','作者身份'][n.kind])
  node('h3',panel,n.title)
- if(n.kind===4){node('p',panel,n.detail);node('p',panel,'署名只说明参与论文，不能据此推断个人评价。')}
+ if(n.kind===4){node('p',panel,n.detail)}
  for(let r of rows.filter(r=>n.kind===0||n.id===r.target||n.id===r.citing||n.work===r.citing)){
   if(n.kind===4||n.kind===1||!n.kind)node('h4',panel,r.paper)
   node('small',panel,r.labels.map(l=>data.labels[l]).join(' / ')+' · '+data.moods[r.sentiment]+' · '+(r.location.page_start?'第 '+r.location.page_start+' 页':'网页段落'))
   for(let q of r.quotes)node('blockquote',panel,q.quote)
-  node('p',panel,r.reason);node('p',panel,r.limitations)
-  let a=node('a',panel,r.evidence_id+' · 核查原页 ↗');a.href=r.local;a.target='_blank';a.rel='noopener'
-  if(r.steps.length)node('p',panel,'回查　'+r.steps.join(' → ')+' → '+r.stop)
+  node('p',panel,r.reason)
+  let a=node('a',panel,'核查原页 ↗');a.href=r.local;a.target='_blank';a.rel='noopener'
+  if(r.steps.length)node('p',panel,'回查　'+r.steps.join(' → '))
   node('hr',panel,'')
  }
  panel.scrollTop=0

@@ -1,4 +1,5 @@
 """Provider adapters. OpenAlex URLs are built by the real PyAlex library."""
+import os
 from urllib.parse import quote
 from pyalex import Authors, Works
 from .transport import DiscoveryError
@@ -62,12 +63,30 @@ class OpenAlex:
 
     def _pages(self, query, limit):
         result, cursor, complete, total = [], "*", False, None
+        page, pagination = 1, "cursor"
+        page_size = min(200, limit)
         while len(result) < limit:
-            d, p = self.http.fetch(query.url, source=self.name,
-                                   params={"per-page": min(200, limit-len(result)), "cursor": cursor})
+            params = {"per-page": page_size, "page": page} if pagination == "page" else {
+                "per-page": min(200, limit-len(result)), "cursor": cursor}
+            try:
+                d, p = self.http.fetch(query.url, source=self.name, params=params)
+            except DiscoveryError as exc:
+                denied = str(exc).startswith("HTTP 401 ")
+                replay_miss = getattr(self.http, "offline", False) and str(exc).startswith("Offline cache miss:")
+                if (pagination == "cursor" and limit <= 10000
+                        and (replay_miss or (denied and not os.getenv("OPENALEX_API_KEY")))):
+                    pagination, page, result = "page", 1, []
+                    continue
+                raise
             rows = d.get("results", [])
-            result += [(x, p, x) for x in rows]
+            result += [(x, p, x) for x in rows[:limit-len(result)]]
             total = d.get("meta", {}).get("count")
+            if pagination == "page":
+                if len(rows) < page_size or (total is not None and len(result) >= total):
+                    complete = True
+                    break
+                page += 1
+                continue
             nxt = d.get("meta", {}).get("next_cursor")
             if not nxt or not rows or (total is not None and len(result) >= total):
                 complete = True
@@ -76,7 +95,8 @@ class OpenAlex:
                 raise DiscoveryError("Non-advancing OpenAlex cursor")
             cursor = nxt
         self.pages.append({"url": query.url, "retrieved_rows": len(result), "reported_total": total,
-                           "complete": complete, "limit": limit, "provider_order": "cited_by_count_desc"})
+                           "complete": complete, "limit": limit, "pagination": pagination,
+                           "provider_order": "cited_by_count_desc"})
         return result
 
     def works(self, author_id, limit):

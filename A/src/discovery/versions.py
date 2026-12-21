@@ -28,7 +28,64 @@ def publisher_urls(work):
         yield 'https://link.springer.com/content/pdf/'+doi+'.pdf'
 
 
-def discover(work, fetch):
+def _publication_year(record):
+    for field in ("published", "published-online", "published-print", "issued"):
+        date = record.get(field)
+        parts = date.get("date-parts") if isinstance(date, dict) else None
+        if not (isinstance(parts, list) and parts and isinstance(parts[0], list) and parts[0]):
+            continue
+        value = str(parts[0][0])
+        if re.fullmatch(r"[1-9][0-9]{3}", value):
+            return int(value)
+    return None
+
+
+def _related_versions(work, items, log, add):
+    """Screen one Crossref item at a time. Supplements are not paper versions."""
+    original = (work["external_ids"].get("doi") or "").casefold()
+
+    def skip(reason):
+        counts = log.setdefault("skipped", {})
+        counts[reason] = counts.get(reason, 0) + 1
+
+    for item in items:
+        if not isinstance(item, dict):
+            skip("malformed")
+            continue
+        relation = item.get("relation")
+        if item.get("type") == "component" or (isinstance(relation, dict) and relation.get("is-component-of")):
+            skip("component")
+            continue
+        doi = item.get("DOI")
+        if not isinstance(doi, str) or not re.fullmatch(r"10\.\d{4,9}/\S+", doi):
+            skip("missing_doi")
+            continue
+        if doi.casefold() == original:
+            continue
+        year = _publication_year(item)
+        titles = item.get("title")
+        authors = item.get("author")
+        families = []
+        if isinstance(authors, list):
+            for author in authors:
+                family = author.get("family") if isinstance(author, dict) else None
+                if isinstance(family, str) and family.strip():
+                    families.append(family.strip())
+        if not (year and families and isinstance(titles, list) and titles and
+                isinstance(titles[0], str) and titles[0].strip()):
+            skip("missing_metadata")
+            continue
+        if not matches(work, titles[0], families, year):
+            continue
+        add("https://doi.org/" + doi, "preprint:title_author_year")
+        links = item.get("link")
+        if isinstance(links, list):
+            for link in links:
+                if isinstance(link, dict) and isinstance(link.get("URL"), str):
+                    add(link["URL"], "preprint:link")
+
+
+def discover(work, fetch, *, providers=None, include_history=True):
     title=work['title']
     doi=work['external_ids'].get('doi','')
     q=quote(title,safe='')
@@ -47,6 +104,8 @@ def discover(work, fetch):
     for link in publisher_urls(work):
         add(link,'publisher:doi')
     for name,url in sources:
+        if providers is not None and name not in providers:
+            continue
         if not doi and name in ('crossref','openalex'):
             continue
         log=dict(provider=name,url=url)
@@ -68,11 +127,7 @@ def discover(work, fetch):
                         add(link,'openaire:doi')
                 continue
             if name=='related':
-                for alt in data['message']['items']:
-                    if alt['DOI'].lower()!=doi.lower() and matches(work,alt['title'][0],[v.get('family','') for v in alt.get('author',[])],alt['published']['date-parts'][0][0]):
-                        add('https://doi.org/'+alt['DOI'],'preprint:title_author_year')
-                        for entry in alt.get('link',[]):
-                            add(entry.get('URL'),'preprint:link')
+                _related_versions(work, data["message"]["items"], log, add)
                 continue
             if name=='crossref':
                 record=data['message']
@@ -94,13 +149,15 @@ def discover(work, fetch):
                         for k in ['pdf_url','landing_page_url']:
                             add(loc.get(k),name+(':doi' if same else ':title_author_year'))
         except Exception as e:
+            if type(e).__name__ in ('BudgetExceeded','Limit'):
+                raise
             log['error']=type(e).__name__
     for url in work.get('fulltext_urls',[]):
         add(url,'handoff')
     if doi:
         add('https://doi.org/'+doi,'doi')
     arxiv=work.get('external_ids',{}).get('arxiv') or doi.lower().removeprefix('10.48550/arxiv.')
-    if re.fullmatch(r'\d{4}\.\d{4,5}',arxiv):
+    if include_history and re.fullmatch(r'\d{4}\.\d{4,5}',arxiv):
         try:
             row,raw=fetch('https://arxiv.org/abs/'+arxiv)
             versions=sorted({int(v) for v in re.findall(rb'\[v(\d+)\]',raw)})
@@ -109,6 +166,8 @@ def discover(work, fetch):
             trace.append(dict(provider='arxiv_history',status=row['status'],versions=selected))
             links={**{'https://arxiv.org/pdf/'+arxiv+'v'+str(n):'history' for n in selected},**links}
         except Exception as exc:
+            if type(exc).__name__ in ('BudgetExceeded','Limit'):
+                raise
             trace.append(dict(provider='arxiv_history',error=type(exc).__name__))
     return links,trace
 

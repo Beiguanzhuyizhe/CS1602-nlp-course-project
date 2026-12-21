@@ -13,8 +13,9 @@ REPO=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(REPO/x/'src') for x in 'ABC']
 from services import Services,save,load,key,digest,Limit
 from discovery.contributions import profile,rank
-from discovery.versions import discover,attachments
-from module_b.alternates import investigate
+from discovery.versions import attachments
+from discovery.recovery import recover as recover_fulltext
+from module_b.alternates import inspect_version
 from module_b.tables import table_rows
 from module_b.core import load_a,records
 from module_b.retrieval import Index,pdf_index,genre,section_kind,page_evidence
@@ -206,7 +207,10 @@ class Investigation:
             if not hints and out.exists() and 'web' not in self.s.online:
                 return load(out)['status']
             excluded={self.docs[d]['sha256'] for d in x['document_ids']}
-            t=investigate(self.works[x['citing_work_id']],self.s.fetch,discover,attachments,excluded=excluded,hints=hints)
+            work=self.works[x['citing_work_id']]
+            t=recover_fulltext(work,self.s.fetch,
+                lambda raw,source:inspect_version(work,raw,source,attachments),
+                excluded=excluded,hints=hints,initial_failure=x['status'])
             save(out,t)
             return t['status']
         with ThreadPoolExecutor(1 if self.pdf_dir else 4) as pool:
@@ -261,6 +265,12 @@ def main():
     for flag in FLAGS:
         ap.add_argument('--'+flag.replace('_','-'),type=boolean,default=True)
     args=ap.parse_args()
+    public_sources=load(args.public_sources) if args.public_sources else {}
+    if (not isinstance(public_sources,dict) or
+            any(not isinstance(urls,list) or
+                not all(isinstance(url,str) and url.startswith('https://') for url in urls)
+                for urls in public_sources.values())):
+        ap.error('Invalid public source list')
     flags={f:getattr(args,f) for f in FLAGS}
     if args.bm25 or not flags['retrieval']:
         flags['embedding']=False
@@ -299,11 +309,8 @@ def main():
     s=Services(args.cache or root/'cache',channels,load(args.limits) if args.limits else None)
     app=Investigation(args.package,root,s,not args.bm25,args.depth)
     if args.public_sources:
-        app.hints=load(args.public_sources)
-        for wid,urls in app.hints.items():
-            if wid not in app.works or not isinstance(urls,list) or not all(isinstance(u,str) and u.startswith('https://') for u in urls):
-                ap.error('Invalid public source list')
-        save(root/'public_sources.json',app.hints)
+        app.hints={wid:urls for wid,urls in public_sources.items() if wid in app.works}
+        save(root/'public_sources.json',public_sources)
     if args.resume and args.stage=='all' and (root/'b_final_verified_path.json').exists():
         args.package=REPO/load(root/'b_final_verified_path.json')['path']
         app=Investigation(args.package,root,s,not args.bm25,args.depth)
