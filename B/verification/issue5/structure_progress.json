@@ -1,0 +1,75 @@
+{
+  "section_coverage": {
+    "classified": 58,
+    "total": 59
+  },
+  "original_section_score": 14,
+  "current_original_gold_score": 25,
+  "sample_size": 30,
+  "location_attribution_correct": 30,
+  "unresolved_section_disagreements": 0,
+  "paper_genre_evidence_count": 41,
+  "genre_candidate_counts": {
+    "survey": 3,
+    "research": 38,
+    "unknown": 0
+  },
+  "independent_genre_gold_count": 0,
+  "genre_tp": null,
+  "genre_fp": null,
+  "genre_fn": null,
+  "all_59_occurrence_offsets_verified": true,
+  "all_59_context_quotes_unchanged": true,
+  "baseline_conflicts_isolated": 4,
+  "dimerec_pages_5_6_and_number_candidates_16_17_present": true,
+  "table_grid_count": 44,
+  "status": "ready_for_team_review",
+  "caveat": "Scores after rule changes use the same observed 30 labels; not an independent held-out accuracy estimate.",
+  "regression_tests_passed": 36,
+  "location_coverage": {
+    "parsed_candidates": 41,
+    "located_candidates": 41,
+    "rate": 1.0,
+    "occurrence_count": 59,
+    "isolated_occurrences": 2,
+    "isolated_baseline_contexts": 4,
+    "basis": "structured_callout_rules_not_human_accuracy"
+  },
+  "genre_documentary_comparison": {
+    "title_only": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "total_papers": 41,
+      "positive_reference_count": 3,
+      "precision": 1.0,
+      "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+    },
+    "previous_any_survey_component": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "total_papers": 41,
+      "positive_reference_count": 3,
+      "precision": 0.75,
+      "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+    },
+    "primary_purpose_refined": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "total_papers": 41,
+      "positive_reference_count": 3,
+      "precision": 1.0,
+      "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+    }
+  },
+  "score_before_adjudication": 25,
+  "current_adjudicated_score": 30,
+  "section_sampling_passed_after_adjudication": true,
+  "location_sampling_passed": true,
+  "score_basis": "Original14 and improved-before-adjudication25 retained; current30 follows five explicit human revisions on the same fixed sample, not a blind holdout.",
+  "genre_documentary_reference_count": 41,
+  "genre_primary_purpose_policy": true,
+  "latest_local_snapshot": "B/work/b02_metadata_package03"
+}

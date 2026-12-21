@@ -1,0 +1,19 @@
+{
+  "valid_contexts": 59,
+  "isolated_contexts": 4,
+  "section_counts": {
+    "method": 18,
+    "intro": 11,
+    "background": 16,
+    "experiment": 11,
+    "unknown": 2,
+    "discussion": 1
+  },
+  "classified": 57,
+  "human_accuracy": null,
+  "genre_papers": 41,
+  "genre_precision": null,
+  "genre_recall": null,
+  "limitation": "Window counts are not citation occurrence counts. This audit does not close issue #5.",
+  "input_sha256": "4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287"
+}

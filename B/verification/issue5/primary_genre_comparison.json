@@ -1,0 +1,29 @@
+{
+  "title_only": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "total_papers": 41,
+    "positive_reference_count": 3,
+    "precision": 1.0,
+    "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+  },
+  "previous_any_survey_component": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 0,
+    "total_papers": 41,
+    "positive_reference_count": 3,
+    "precision": 0.75,
+    "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+  },
+  "primary_purpose_refined": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "total_papers": 41,
+    "positive_reference_count": 3,
+    "precision": 1.0,
+    "reference_type": "agent_documentary_review_non_blinded_not_independent_human_gold"
+  }
+}

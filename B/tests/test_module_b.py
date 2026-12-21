@@ -96,6 +96,18 @@ class ModuleTests(unittest.TestCase):
         self.assertEqual(execute_tool(request,self.a,expanded,repeated,True),0)
         self.assertEqual(len(records(repeated,'contexts')),2)
         self.assertEqual(records(out,'contexts')[0],c)
+        req=read(request);req['request_id']='different_request_same_range';write(request,req)
+        equivalent=self.root/'equivalent'
+        self.assertEqual(execute_tool(request,self.a,expanded,equivalent,True),0)
+        self.assertEqual(len(records(equivalent,'contexts')),2)
+        self.assertEqual(validate(self.a,equivalent),[])
+        section=records(equivalent,'contexts')[-1]
+        req['request_id']='shrink';req['args']=dict(context_id=section['context_id'],scope='paragraph');write(request,req)
+        shrink=self.root/'shrink'
+        self.assertEqual(execute_tool(request,self.a,equivalent,shrink,True),2)
+        self.assertEqual(len(records(shrink,'contexts')),2)
+        self.assertEqual(validate(self.a,shrink),[])
+
 
     def test_alternate_excludes_old_and_preserves_ready(self):
         out=self.package()
