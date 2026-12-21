@@ -1,0 +1,70 @@
+{
+  "runs": [
+    {
+      "run": "b01_v2_cold01",
+      "measurement": {
+        "started_at": "2026-12-20T11:10:16.706905+00:00",
+        "finished_at": "2026-12-20T11:12:33.461940+00:00",
+        "elapsed_seconds": 136.7499999999991,
+        "mode": "empty_cache_public_online",
+        "input_sha256": "4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287",
+        "candidate_count": 60,
+        "independent_acquired_and_parsed": 40,
+        "new_work_ids": [],
+        "lost_work_ids": [],
+        "target43_met": false,
+        "human_identity_review": "pending",
+        "local_import_count": 0,
+        "empty_output_enforced": true,
+        "receipt_replay": false,
+        "code_sha256": "fbd83edd9e68a7a17072e2d1c7414668359813f327eac970e38d7b1df009fbfc"
+      },
+      "status_counts": {
+        "no_verified_fulltext": 20,
+        "parsed": 40
+      },
+      "new_papers": [],
+      "lost_work_ids": [],
+      "verified_successful_sources": 40,
+      "parsed_media_counts": {
+        "pdf": 38,
+        "html_or_xml": 2
+      }
+    },
+    {
+      "run": "b01_v2_cold02",
+      "measurement": {
+        "started_at": "2026-12-20T11:12:55.869027+00:00",
+        "finished_at": "2026-12-20T11:15:00.706312+00:00",
+        "elapsed_seconds": 124.84399999999914,
+        "mode": "empty_cache_public_online",
+        "input_sha256": "4bcecd9fac66bb38531cda292f2d9bf24ec0122185ee38279d9a34a2007c6287",
+        "candidate_count": 60,
+        "independent_acquired_and_parsed": 40,
+        "new_work_ids": [],
+        "lost_work_ids": [],
+        "target43_met": false,
+        "human_identity_review": "pending",
+        "local_import_count": 0,
+        "empty_output_enforced": true,
+        "receipt_replay": false,
+        "code_sha256": "fbd83edd9e68a7a17072e2d1c7414668359813f327eac970e38d7b1df009fbfc"
+      },
+      "status_counts": {
+        "no_verified_fulltext": 20,
+        "parsed": 40
+      },
+      "new_papers": [],
+      "lost_work_ids": [],
+      "verified_successful_sources": 40,
+      "parsed_media_counts": {
+        "pdf": 38,
+        "html_or_xml": 2
+      }
+    }
+  ],
+  "same_code": true,
+  "both_target43_met": false,
+  "offline_papers_used": false,
+  "judgment_or_citation_location_not_measured": true
+}
