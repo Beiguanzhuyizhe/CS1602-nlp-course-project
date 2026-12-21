@@ -96,6 +96,36 @@ python -m venv .venv
 & '.\.venv\Scripts\python.exe' -m discovery.cli run --spec configs/lin_zhouhan.json --out runs/my_new_run --cache cache/http
 ```
 
+## 有限状态的全文补查
+
+`discovery.recovery.recover` 供 D/B 调用。每篇论文单独计数，默认最多 24 个动作、12 个正文请求、每个临时失败重试 1 次、总时长 300 秒。每一步写入 `trace`，停止原因写入 `stop_reason`。
+
+```mermaid
+flowchart TD
+    S[开始补查] --> H{已有候选地址}
+    H -->|有| F[fetch_document]
+    H -->|没有| M[discover_versions]
+    M --> I[inspect_metadata]
+    I --> F
+    F --> R{返回类型}
+    R -->|临时错误| T{重试次数未用尽}
+    T -->|是| F
+    T -->|否| M
+    R -->|访问拒绝| M
+    R -->|摘要页或身份不符| M
+    R -->|正文候选| P[校验标题、作者、DOI并解析]
+    P -->|通过| D[verified_fulltext]
+    P -->|失败但有附件| A[follow_attachment]
+    A --> F
+    P -->|失败且无候选| M
+    F --> B{是否触达步骤、正文请求或总时长上限}
+    M --> B
+    B -->|是| X[记录 step_limit、document_limit 或 time_limit]
+    B -->|否| S
+```
+
+状态机只负责选择下一步和停止，正文解析、身份核验和引用定位仍由 B/C 负责。
+
 已有输出目录禁止覆盖；请使用新目录名。也可运行 `scripts/run.ps1`，默认自动加时间戳。`configs/wu_xiaobao.json` 是另一位老师的配置，本次未做其完整引用调查。
 
 默认复用已有缓存，不把缓存复用冒充新抓取；每条 provenance 记录 `online` 或 `cache`。如确需刷新，改用一个新的 `--cache cache/new_snapshot` 目录。增加 `max_citing_scan` 后可以利用先前页面缓存继续补查，不会无条件重抓全部数据。
