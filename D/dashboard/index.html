@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>引迹<small>CITATION ATLAS</small></span></div>
+    <button class="brand" title="重播引文星系" aria-label="引迹 · 重播开场"><span class="brand-mark" aria-hidden="true"></span><span>引迹<small>CITATION ATLAS</small></span></button>
     <nav class="nav">
       <button data-page="home">调查入口</button>
       <button data-page="progress">调查过程</button>
@@ -18,7 +18,6 @@
     <div class="toolbar">
       <button id="open-setup" data-open-setup>连接设置 ↗</button>
       <button id="theme" aria-label="切换深浅色">◐</button>
-      <button id="motion">减少动画</button>
 
     </div>
   </header>
@@ -204,6 +203,13 @@
     <button id="close-drawer">收起抽屉</button>
     <div id="drawer-body"></div>
   </aside>
+  <div id="opening" hidden role="dialog" aria-label="引文星系">
+    <canvas aria-hidden="true"></canvas>
+    <div class="film-top"><span>引迹 <i>✳</i> CITATION ATLAS</span><button>跳过开场 ↗</button></div>
+    <div class="flyby"><small></small><strong></strong></div>
+    <div class="film-line"></div>
+  </div>
+  <script src="galaxy.js"></script>
   <script src="motion.js"></script>
   <script src="app.js"></script>
   <script src="onboarding.js"></script>
